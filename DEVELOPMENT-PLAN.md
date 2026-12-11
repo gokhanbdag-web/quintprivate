@@ -7,4 +7,7 @@ One development PR; no merge into main until final acceptance and explicit autho
 3. Frontend and content: approved navy/gold/white reference with chart hero, market strip, services, market overview, news, footer; responsive design, flag selector, English root and /fr/, /de/, /nl/ (Flemish); localized content, forms, SEO, sitemap, redirects. Import verified corporate content; do not publish unverified company, regulatory or performance claims.
 4. Automation and final QA: permitted RSS titles/summaries and source links, five unique stories/day, Azure Translator F0 three additional languages, quotas and retries, licensed actual market data with timestamps/cache, security and acceptance matrix, deployment docs. No paid fallback, investor accounts or payment systems.
 
-Current status: session 1 implementation; CI verification open. All later sessions remain planned.
+Current status: session 1 implementation passed its full CI matrix. Documentation-only closing commit CI is the remaining gate; sessions 2–4 remain planned. No merge.
+
+
+Core implementation verification: 24/24 successful CI jobs on `cb24651f718f202619225e2d5734e6f38e523790` (12 push + 12 pull request). [Push run](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48784985078) · [PR run](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48784985692). The documentation-only closing commit requires its own 24/24 verification before session 2 begins. Production web server/TLS validation remains a deployment prerequisite.
