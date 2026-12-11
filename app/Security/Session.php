@@ -33,10 +33,10 @@ final class Session
         return $token !== '' && isset($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], $token);
     }
 
-    public static function login(int $id): void
+    public static function login(int $id, string $fingerprint): void
     {
         session_regenerate_id(true);
-        $_SESSION = ['uid'=>$id,'login_at'=>time(),'last_activity'=>time()];
+        $_SESSION = ['uid'=>$id,'fingerprint'=>$fingerprint,'login_at'=>time(),'last_activity'=>time()];
     }
 
     public static function clear(): void

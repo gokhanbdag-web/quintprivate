@@ -46,7 +46,7 @@ final class Installer
                     $pdo->exec("INSERT IGNORE INTO roles (name) VALUES ('administrator'), ('editor')");
                     $id = (int) $pdo->query("SELECT id FROM roles WHERE name='administrator'")->fetchColumn();
                     $q = $pdo->prepare('INSERT IGNORE INTO role_permissions (role_id, permission) VALUES (?, ?)');
-                    foreach (['admin.access', 'content.manage', 'users.manage', 'settings.manage'] as $permission) {
+                    foreach (['admin.access', 'content.manage', 'users.manage', 'settings.manage', 'inquiries.manage', 'audit.view'] as $permission) {
                         $q->execute([$id, $permission]);
                     }
                     $editor = (int) $pdo->query("SELECT id FROM roles WHERE name='editor'")->fetchColumn();

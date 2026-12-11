@@ -8,6 +8,9 @@ final class Maintenance
     {
         $q = $db->prepare('DELETE FROM login_attempts WHERE window_id < ?');
         $q->execute([intdiv(time(),900)-96]);
+        $retention=(int)(new \Quint\Admin\Settings($db))->get('forms')['retention_days'];
+        $q=$db->prepare('DELETE FROM inquiries WHERE created_at < ?');
+        $q->execute([gmdate('Y-m-d H:i:s',time()-max(1,min(3650,$retention))*86400)]);
         $db->exec("DELETE FROM job_runs WHERE status<>'running' AND finished_at < UTC_TIMESTAMP() - INTERVAL 90 DAY");
     }
 }

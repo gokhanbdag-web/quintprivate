@@ -1,6 +1,6 @@
 # Test results
 
-Session 1 implementation commit: verified 24/24 successful. Closing commit acceptance remains subject to its own CI results.
+Session 1 implementation commit: verified 24/24 successful. Closing commit e7c19faa543a4d6c924402b045295f4f7ef23cae verified 24/24 before session 2.
 
 Configured matrix: PHP 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 × MySQL 8 and MariaDB 10.11 = 12 jobs per event (push and pull_request).
 
@@ -19,4 +19,8 @@ The built-in HTTP server tests the application routing; actual Apache/Nginx acce
 | 8.4 | Pass | Pass | Pass | Pass |
 | 8.5 | Pass | Pass | Pass | Pass |
 
-Core implementation verification: 24/24 successful CI jobs on `cb24651f718f202619225e2d5734e6f38e523790` (12 push + 12 pull request). [Push run](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48784985078) · [PR run](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48784985692). The documentation-only closing commit requires its own 24/24 verification before session 2 begins. Production web server/TLS validation remains a deployment prerequisite.
+Core implementation verification: 24/24 successful CI jobs on `cb24651f718f202619225e2d5734e6f38e523790` (12 push + 12 pull request). [Push run](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48784985078) · [PR run](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48784985692). Closing commit verified: [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48799817735), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48799826540). Production web server/TLS validation remains a deployment prerequisite.
+
+## Session 2 acceptance
+
+New head: CI pending; no result claimed before observation. Same 24 jobs. Added admin service and HTTP tests: localized CRUD and duplicate slug rollback, menu hierarchy/cycles and dependent records, feed rights and URL validation, news translations, string synchronization, secret encryption and masking, quota and license bounds, appearance, role grants and privilege escalation, account reset session revocation, inbox status/delete and isolation, email templates/header safety, audit, all admin routes, CSRF, public page readback, image upload and private paths, editor permission checks. Actual SMTP credentials and public form delivery are not tested in CI. Browser visual inspection and production TLS/web-server validation are not yet performed.

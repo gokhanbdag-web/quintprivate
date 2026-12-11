@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Sourced by integration.sh after Core assertions, using the same clean DB/server.
+expect "$(status "$base/admin/login")" 200
+login_csrf="$(csrf)"
+expect "$(status -X POST --data-urlencode "csrf=$login_csrf" --data 'email=admin@example.test&password=test-password-12345' "$base/admin/login")" 303
+for section in pages blocks menus header footer categories news rss markets templates legal form-labels strings identity appearance forms translation news-settings market-settings smtp seo users roles callback contact audit; do
+  expect "$(status "$base/admin/$section")" 200
+  grep -q 'panel-sidebar' "$body"
+done
+for section in pages blocks menus header footer categories news rss markets templates legal form-labels strings users roles; do
+  expect "$(status "$base/admin/$section/new")" 200
+  grep -q 'name="action" value="save"' "$body"
+done
+expect "$(status "$base/admin/pages/new")" 200
+token="$(csrf)"
+expect "$(status -X POST --data 'csrf=wrong&action=save' "$base/admin/pages/new")" 403
+args=(--data-urlencode "csrf=$token" --data 'action=save&record_key=http-page&enabled=1')
+for lang in en fr de nl; do
+  args+=(--data-urlencode "t[$lang][slug]=http-page-$lang" --data-urlencode "t[$lang][title]=HTTP $lang" --data-urlencode "t[$lang][body]=<script>test</script>")
+done
+expect "$(status -X POST "${args[@]}" "$base/admin/pages/new")" 303
+location="$(sed -n 's/^[Ll]ocation: //p' "$headers" | tr -d '\r')"
+expect "$(status "$base$location")" 200
+grep -q 'HTTP fr' "$body"
+for lang in en fr de nl; do
+  prefix="/$lang"; [[ "$lang" != en ]] || prefix=""
+  expect "$(status "$base$prefix/http-page-$lang")" 200
+  grep -q "HTTP $lang" "$body"
+  grep -q '&lt;script&gt;' "$body"
+done
+expect "$(status "$base/admin/translation")" 200
+token="$(csrf)"
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=save&data[enabled]=1&data[region]=westeurope&data[monthly_limit]=2000001&data[api_key]=test-http-secret' "$base/admin/translation")" 400
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=save&data[enabled]=1&data[region]=westeurope&data[monthly_limit]=1000000&data[api_key]=test-http-secret' "$base/admin/translation")" 303
+expect "$(status "$base/admin/translation")" 200
+! grep -q 'test-http-secret' "$body"
+grep -q 'Configured' "$body"
+expect "$(status "$base/admin/identity")" 200
+token="$(csrf)"
+printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+lmZsAAAAASUVORK5CYII=' | base64 -d > "$QUINT_STORAGE_DIR/pixel.png"
+printf '<?php echo 1;' > "$QUINT_STORAGE_DIR/not-image.php"
+expect "$(status -F "csrf=$token" -F 'action=upload' -F 'slot=logo' -F "image=@$QUINT_STORAGE_DIR/not-image.php" "$base/admin/identity")" 400
+expect "$(status -F "csrf=$token" -F 'action=upload' -F 'slot=logo' -F "image=@$QUINT_STORAGE_DIR/pixel.png" "$base/admin/identity")" 303
+expect "$(status "$base/media/logo/png")" 200
+grep -qi 'Content-Type: image/png' "$headers"
+expect "$(status "$base/media/logo/php")" 404
+expect "$(status "$base/storage/settings.key")" 403
+expect "$(status "$base/admin/roles/new")" 200
+token="$(csrf)"
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=save&name=web-editor&grants[]=content.manage' "$base/admin/roles/new")" 303
+role_location="$(sed -n 's/^[Ll]ocation: //p' "$headers" | tr -d '\r')"
+role_id="$(printf '%s' "$role_location" | sed -n 's|/admin/roles/\([0-9]*\).*|\1|p')"
+test -n "$role_id"
+expect "$(status "$base/admin/users/new")" 200
+token="$(csrf)"
+expect "$(status -X POST --data-urlencode "csrf=$token" --data-urlencode "role_id=$role_id" --data 'action=save&email=web-editor@example.test&active=1&password=editor-test-password' "$base/admin/users/new")" 303
+expect "$(status "$base/admin")" 200
+token="$(csrf)"
+expect "$(status -X POST --data-urlencode "csrf=$token" "$base/admin/logout")" 303
+expect "$(status "$base/admin/login")" 200
+token="$(csrf)"
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'email=web-editor@example.test&password=editor-test-password' "$base/admin/login")" 303
+expect "$(status "$base/admin/pages")" 200
+for section in users roles translation smtp identity callback contact audit; do expect "$(status "$base/admin/$section")" 403; done
+expect "$(status "$base/admin/pages/new")" 200
+token="$(csrf)"
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=save&data[enabled]=0' "$base/admin/translation")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" "$base/admin/logout")" 303
+echo "Admin HTTP and access-control assertions passed"

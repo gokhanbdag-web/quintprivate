@@ -51,5 +51,7 @@ for lang in en fr de nl; do
   ! grep -q '<script>alert' "$body"
 done
 expect "$(status "$base/fr/a/b")" 404
+php tests/admin.php
+source tests/admin-http.sh
 php bin/scheduler.php
 echo "HTTP integration assertions passed"

@@ -28,8 +28,9 @@ final class Application
         }
         if ($path === '/install') { Http::fail(404); return; }
         $db = Database::connect(Storage::config());
+        if (strpos($path,'/media/') === 0) { if ($method !== 'GET') { Http::fail(405); return; } \Quint\Admin\Media::serve($path); return; }
         if ($path === '/admin' || strpos($path,'/admin/') === 0) {
-            (new AdminController(new Auth($db)))->handle($path,$method);
+            (new AdminController(new Auth($db), $db))->handle($path,$method);
             return;
         }
         if ($method !== 'GET') { Http::fail(405); return; }
