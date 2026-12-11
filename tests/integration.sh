@@ -56,6 +56,7 @@ source tests/admin-http.sh
 if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node tests/admin-browser.cjs; fi
 php tests/site.php
 source tests/site-http.sh
+php tests/site-preview.php
 if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node tests/site-browser.cjs; fi
 php bin/scheduler.php
 echo "HTTP integration assertions passed"

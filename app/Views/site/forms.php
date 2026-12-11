@@ -1,6 +1,6 @@
 <?php if($notice!==''): ?><p role="status" class="form-notice"><?= $e($site->label('form.'.$notice)) ?></p><?php endif; ?>
 <div class="contact-grid">
-<?php foreach(['contact','callback'] as $kind): if(!$site->forms['privacy_confirmed']||!$site->forms[$kind.'_enabled']){continue;} ?>
+<?php foreach(['contact','callback'] as $kind): if(!$site->formsAvailable()||!$site->forms[$kind.'_enabled']){continue;} ?>
 <section class="contact-card" id="<?= $e($kind) ?>"><h2><?= $e($site->label('form.'.$kind)) ?></h2>
 <form method="post" action="<?= $e(($locale==='en'?'':'/'.$locale).'/form-submit/'.$kind) ?>">
 <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
@@ -15,4 +15,4 @@
 <button class="btn site-dark" type="submit"><?= $e($site->label('form.submit')) ?></button></form></section>
 <?php endforeach; ?>
 </div>
-<?php if(!$site->forms['privacy_confirmed']||(!$site->forms['contact_enabled']&&!$site->forms['callback_enabled'])): ?><p class="news-empty"><?= $e($site->label('form.unavailable')) ?></p><?php endif; ?>
+<?php if(!$site->formsAvailable()||(!$site->forms['contact_enabled']&&!$site->forms['callback_enabled'])): ?><p class="news-empty"><?= $e($site->label('form.unavailable')) ?></p><?php endif; ?>

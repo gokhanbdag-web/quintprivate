@@ -37,7 +37,7 @@ final class Registry
     {
         return [
             'identity'=>['Company identity','settings.manage',[
-                'brand'=>['Brand name','text'],'logo'=>['Logo URL or local asset path','link'],'favicon'=>['Favicon URL or local asset path','link'],'email'=>['Contact email','email'],'phone'=>['Contact telephone','text'],'website'=>['Canonical website URL','url'],
+                'brand'=>['Brand name','text'],'logo'=>['Logo local asset path','link'],'favicon'=>['Favicon local asset path','link'],'email'=>['Contact email','email'],'phone'=>['Contact telephone','text'],'website'=>['Canonical website URL','url'],
             ]],
             'appearance'=>['Appearance','settings.manage',[
                 'navy'=>['Primary color','color','#101D30'],'steel'=>['Secondary color','color','#20364D'],'gold'=>['Accent color','color','#B39A64'],'paper'=>['Background color','color','#F3F5F7'],'white'=>['Surface color','color','#FFFFFF'],'heading_font'=>['Heading font','select',['serif'=>'Georgia / serif','sans'=>'System sans']],'body_font'=>['Body font','select',['sans'=>'System sans','serif'=>'Georgia / serif']],

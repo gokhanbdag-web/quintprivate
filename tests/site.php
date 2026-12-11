@@ -16,7 +16,12 @@ $db=Database::connect(Storage::config());
 // Reset only the CI fixture created in tests/core.php; never run this test on a production database.
 $db->exec("UPDATE pages SET published=0 WHERE page_key='home'");
 $db->exec("UPDATE page_translations t JOIN pages p ON p.id=t.page_id SET t.title='',t.body='',t.seo_title='',t.seo_description='' WHERE p.page_key='home'");
+// Reset the admin test's brand and pixel upload only in the disposable CI database.
+$settings=new Settings($db);
+$settings->save('identity',['brand'=>'','logo'=>'','favicon'=>'']);
 Seeder::run($db);Seeder::run($db);
+testSite($settings->get('identity')['brand']==='Quint Private Equity','Seed brand');
+testSite($settings->get('identity')['logo']==='','No test logo in site preview');
 foreach(['en','fr','de','nl'] as $locale){
     $site=new SiteData($db,$locale);
     testSite($site->page('home')!==null,'Home language '.$locale);
@@ -35,9 +40,15 @@ deny(fn()=>$service->submit('contact','en',['name'=>'Test','email'=>'test@exampl
 deny(fn()=>$service->submit('contact','en',['name'=>'Test','email'=>'test@example.test','message'=>'Test','consent'=>'1','website'=>'spam'],'test-bot'));
 $id=$service->submit('contact','nl',['name'=>'Test user','email'=>'test@example.test','message'=>'CI only','consent'=>'1'],'test-valid');
 $q=$db->prepare('SELECT COUNT(*) FROM inquiry_notifications WHERE inquiry_id=?');$q->execute([$id]);testSite((int)$q->fetchColumn()===1,'Notification queue');
+$q=$db->prepare('SELECT consent_required,consent_given,notice_sha256 FROM inquiry_privacy_receipts WHERE inquiry_id=?');$q->execute([$id]);$receipt=$q->fetch();
+testSite((int)$receipt['consent_required']===1&&(int)$receipt['consent_given']===1&&strlen($receipt['notice_sha256'])===64,'Privacy receipt');
+$db->exec("UPDATE pages SET published=0 WHERE page_key='privacy'");
+deny(fn()=>$service->submit('contact','en',['name'=>'Test','email'=>'test@example.test','message'=>'Test','consent'=>'1'],'test-hidden-privacy'));
+$db->exec("UPDATE pages SET published=1 WHERE page_key='privacy'");
 $settings->save('smtp',['enabled'=>'0']);
 for($i=0;$i<5;$i++){$service->submit('callback','de',['name'=>'Test user','phone'=>'+123456789','consent'=>'1'],'rate-test');}
 deny(fn()=>$service->submit('callback','de',['name'=>'Test','phone'=>'+123456789','consent'=>'1'],'rate-test'));
+deny(fn()=>$settings->save('seo',['canonical'=>'https://example.test/path','indexable'=>'1']));
 $settings->save('seo',['canonical'=>'https://quintprivateequity.com','indexable'=>'1']);
 $settings->save('appearance',['navy'=>'#102030']);
 $site=new SiteData($db,'en');$markets=$site->markets('hero');$market=$markets[0]['id'];

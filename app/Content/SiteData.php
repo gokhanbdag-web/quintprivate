@@ -41,6 +41,16 @@ final class SiteData
     {
         $p=$this->page($key);return $p?Locale::url($this->locale,$p['slug']):'';
     }
+    public function formsAvailable():bool
+    {
+        $privacy=$this->page('privacy');
+        return !empty($this->forms['privacy_confirmed'])&&$privacy!==null&&trim($privacy['body'])!==''&&$this->page('contact')!==null;
+    }
+    public function asset(string $slot):string
+    {
+        $path=(string)($this->identity[$slot]??'');
+        return preg_match('#^/(?:assets/[a-zA-Z0-9_/-]+[.](?:png|svg)|media/(?:logo|favicon)/(?:png|jpg|webp))$#D',$path)&&strpos($path,'//')===false?$path:'';
+    }
     public function news():array
     {
         $rows=array_filter($this->records('news'),static fn(array $r):bool=>($r['data']['published_at']??'')<=gmdate('Y-m-d H:i:s'));

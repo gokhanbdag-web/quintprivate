@@ -1,6 +1,6 @@
 # Feature inventory
 
-Status: sessions 1–2 closed (24/24); session 3 implementation submitted, CI and visual acceptance pending.
+Status: sessions 1–2 closed (24/24); session 3 implementation verified 24/24; closing candidate acceptance pending.
 
 | Feature | Implementation status |
 |---|---|
@@ -26,12 +26,12 @@ Status: sessions 1–2 closed (24/24); session 3 implementation submitted, CI an
 | SMTP settings, TLS-only test sender and localized email templates | Implemented; live credentialed SMTP test requires operator configuration |
 | Accounts, configurable role permissions, session revocation, audit | Implemented; session 2 closing CI passed |
 | Global and page SEO settings | Implemented; public output session 3 |
-| Responsive navy/gold/white public layout and DB-driven theme | Implemented; CI pending |
-| Localized navigation, flag selector, six information topics, chart slots, news and footer | Implemented; CI pending |
+| Responsive navy/gold/white public layout and DB-driven theme | Implemented; initial CI passed, closing verification pending |
+| Localized navigation, flag selector, six information topics, chart slots, news and footer | Implemented; initial CI passed, closing verification pending |
 | Six four-language pages and 59 seed records; neutral informational content only | Implemented; identity/regulated claims require independent verification |
 | Source/timestamp market snapshot and chart rendering | Implemented; actual provider data session 4 |
 | Contact/callback forms, privacy gate, CSRF, spam/rate limits, notification queue | Implemented; disabled by default, live SMTP pending |
-| Canonical, hreflang, x-default, sitemap, robots, Open Graph and old page slug redirects | Implemented; CI pending |
+| Canonical, hreflang, x-default, sitemap, robots, Open Graph and old page slug redirects | Implemented; initial CI passed, closing verification pending |
 | RSS 5/day, Azure Translator F0 and licensed financial data | Planned session 4 |
 
 Technical setup/login messages are application UI, not editable corporate site content. Public content must come from the database. No client secrets or real company claims are seeded.
@@ -51,3 +51,6 @@ Enhanced session 2 commit `e456205ec6ad3cc8f67b89d17ffae7f1e716fe64`: verified 2
 Session 2 closing evidence: `6b981a130899933c1b007f7a758fe3baee4e7458` verified 24/24, [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48831554011), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48831565289); desktop/mobile browser acceptance and revised screenshot artifacts confirmed. Session 3 implementation is submitted; new-head CI and visual acceptance remain pending. No main merge.
 
 See docs/SITE.md for source review, seed installation and remaining operator requirements.
+
+
+Session 3 implementation commit `9b9731c103b6bbe209c1d46b42d7eb55b710ea27` verified 24/24 (12 push, 12 PR). [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48840920936) · [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48840931371). Both PHP 8.4/MySQL jobs confirmed admin/site service, HTTP and browser acceptance. [PR artifact](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48840931371/artifacts/16552717763): downloaded and visually reviewed ten public images (four localized homepages and German contact, each desktop/mobile). Layout readable; inherited CI pixel logo hid brand and synthetic news polluted preview. Closing candidate isolates preview fixtures, restores palette, shows wordmark even when image is unavailable, expands contact screenshots to all languages, exercises browser submissions, requires a published privacy notice, records consent receipt and validates canonical origins. New head requires fresh 24/24 and screenshot review. Verified corporate identity, live SMTP and licensed data remain outstanding; no live deployment or unverified claims.

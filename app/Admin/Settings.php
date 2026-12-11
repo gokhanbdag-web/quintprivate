@@ -34,6 +34,16 @@ final class Settings
                 else{$values[$name]=$previous[$name];}
             }else{$values[$name]=Validation::field($field,$input[$name]??$previous[$name]);}
         }
+        if($section==='identity'){
+            foreach(['logo','favicon'] as $slot){
+                if($values[$slot]!==''&&!preg_match('#^/(?:assets/[a-zA-Z0-9_/-]+[.](?:png|svg)|media/'. $slot .'/(?:png|jpg|webp))$#D',$values[$slot])){throw new \InvalidArgumentException('Use a local image or upload a brand asset.');}
+            }
+        }
+        if($section==='seo'){
+            $canonical=rtrim($values['canonical'],'/');$p=parse_url($canonical);
+            if($canonical!==''&&(!is_array($p)||($p['scheme']??'')!=='https'||!isset($p['host'])||!empty($p['path'])||isset($p['query'])||isset($p['fragment'])||isset($p['user'])||isset($p['pass']))){throw new \InvalidArgumentException('Canonical must be an HTTPS site origin.');}
+            if($values['indexable']&&$canonical===''){throw new \InvalidArgumentException('Set a canonical site origin before enabling indexing.');}
+        }
         if($section==='forms'&&($values['callback_enabled']||$values['contact_enabled'])&&!$values['privacy_confirmed']){throw new \InvalidArgumentException('Confirm identity and privacy notice before enabling public forms.');}
         if($section==='translation'&&$values['enabled']&&($values['api_key']===''||!preg_match('/^[a-z0-9-]{1,64}$/D',$values['region']))){throw new \InvalidArgumentException('Enabled Azure F0 needs a region and API key.');}
         if($section==='market-settings'&&$values['enabled']&&(!$values['license_confirmed']||$values['provider']==='')){throw new \InvalidArgumentException('A provider and confirmed display license are required.');}

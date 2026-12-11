@@ -27,7 +27,7 @@ final class SiteController
             $locale=$m[1]?:'en';$kind=$m[2];
             $site=new SiteData($this->db,$locale);
             $target=$site->pageUrl('contact');
-            if($target===''||empty($site->forms[$kind.'_enabled'])||empty($site->forms['privacy_confirmed'])){Http::fail(404);return;}
+            if($target===''||empty($site->forms[$kind.'_enabled'])||!$site->formsAvailable()){Http::fail(404);return;}
             if(!Session::valid(Http::post('csrf'))){Http::fail(403);return;}
             try{(new InquiryService($this->db))->submit($kind,$locale,$_POST,(string)($_SERVER['REMOTE_ADDR']??'unknown'));$_SESSION['form_notice']='success';}
             catch(\InvalidArgumentException $e){$_SESSION['form_notice']='invalid';}

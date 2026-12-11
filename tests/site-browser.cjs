@@ -15,6 +15,11 @@ const fs=require('node:fs');
     const root=lang==='en'?'/':'/'+lang+'/';
     const response=await page.goto(origin+root);assert.equal(response.status(),200);
     assert.equal(await page.locator('html').getAttribute('lang'),lang==='nl'?'nl-BE':lang);
+    assert.equal(await page.locator('.site-header .brand-wordmark').innerText(),'Quint Private Equity');
+    assert.equal(await page.locator('.site-header .brand-mark').count(),0);
+    assert.equal(await page.locator('.news-card').count(),0);
+    assert.equal(await page.locator('.news-empty').count(),1);
+    assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex, nofollow');
     assert.equal(await page.locator('.service-card').count(),6);
     assert.equal(await page.locator('.market-overview .market-chart').count(),3);
     assert.equal(await page.locator('.price-line').count(),0);
@@ -26,11 +31,19 @@ const fs=require('node:fs');
      await page.waitForURL(origin+'/nl/');
      assert.equal(await page.locator('html').getAttribute('lang'),'nl-BE');
     }
+    const contact=lang==='de'?'/de/kontakt':(lang==='en'?'/contact':'/'+lang+'/contact');
+    const contactResponse=await page.goto(origin+contact);assert.equal(contactResponse.status(),200);
+    assert.equal(await page.locator('.contact-card').count(),2);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+    await page.screenshot({path:path.join(out,label+'-contact-'+lang+'.png'),fullPage:true,animations:'disabled'});
    }
-   await page.goto(origin+'/de/kontakt');
-   assert.equal(await page.locator('.contact-card').count(),2);
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
-   await page.screenshot({path:path.join(out,label+'-contact-de.png'),fullPage:true,animations:'disabled'});
+   await page.goto(origin+'/contact');
+   await page.locator('#contact-name').fill('CI browser visitor');
+   await page.locator('#contact-email').fill('visitor@example.test');
+   await page.locator('#contact-message').fill('Isolated CI form test');
+   await page.locator('#contact input[name=consent]').check();
+   await Promise.all([page.waitForURL(origin+'/contact#contact'),page.locator('#contact button[type=submit]').click()]);
+   assert.equal(await page.locator('.form-notice').innerText(),'Your enquiry has been recorded.');
    if(label==='mobile'){await page.locator('.mobile-nav summary').click();assert.ok(await page.locator('.mobile-nav').evaluate(e=>e.open));}
    assert.deepEqual(errors,[]);await context.close();
   }
