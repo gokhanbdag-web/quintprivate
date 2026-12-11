@@ -86,7 +86,7 @@ $inquiries=new Inquiries($db);
 rejected(fn()=>$inquiries->change('contact',$inquiry,'save','resolved'),'Cross-kind inquiry changed');
 $inquiries->change('callback',$inquiry,'save','resolved');
 verify($inquiries->get('callback',$inquiry)['status']==='resolved','Inquiry status failed');
-$inquiries->delete('callback',$inquiry);verify($inquiries->get('callback',$inquiry)===null,'Inquiry deletion failed');
+$inquiries->change('callback',$inquiry,'delete','');verify($inquiries->get('callback',$inquiry)===null,'Inquiry deletion failed');
 $q->execute(['contact','fr','Test contact','contact@example.test','','FR','<script>literal</script>']);
 $q->execute(['callback','nl','Test callback','','12345','BE','Test message']);
 $template=$records->save('templates',0,['record_key'=>'contact-notification','enabled'=>'1','t'=>localized(['title'=>'Message {{name}}','body'=>'Hello {{name}}'])]);

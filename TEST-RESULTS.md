@@ -24,3 +24,5 @@ Core implementation verification: 24/24 successful CI jobs on `cb24651f718f20261
 ## Session 2 acceptance
 
 New head: CI pending; no result claimed before observation. Same 24 jobs. Added admin service and HTTP tests: localized CRUD and duplicate slug rollback, menu hierarchy/cycles and dependent records, feed rights and URL validation, news translations, string synchronization, secret encryption and masking, quota and license bounds, appearance, role grants and privilege escalation, account reset session revocation, inbox status/delete and isolation, email templates/header safety, audit, all admin routes, CSRF, public page readback, image upload and private paths, editor permission checks. Actual SMTP credentials and public form delivery are not tested in CI. Browser visual inspection and production TLS/web-server validation are not yet performed.
+
+First session 2 CI failure observed on PHP 8.1/MariaDB push: the test called a nonexistent Inquiries::delete method. Corrected the acceptance test to exercise the same change(..., 'delete', ...) path used by the panel. Corrected commit verification pending.
