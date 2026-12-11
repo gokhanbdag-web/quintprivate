@@ -33,7 +33,6 @@ final class Application
             (new AdminController(new Auth($db), $db))->handle($path,$method);
             return;
         }
-        if ($method !== 'GET') { Http::fail(405); return; }
-        (new SiteController(new Pages($db)))->handle($path);
+        (new SiteController($db))->handle($path,$method);
     }
 }

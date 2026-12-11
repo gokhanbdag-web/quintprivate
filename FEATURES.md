@@ -1,6 +1,6 @@
 # Feature inventory
 
-Status: session 1 closed (both commits 24/24); session 2 implementation passed 24/24; enhanced acceptance passed 24/24; final mobile usability verification pending.
+Status: sessions 1–2 closed (24/24); session 3 implementation submitted, CI and visual acceptance pending.
 
 | Feature | Implementation status |
 |---|---|
@@ -15,18 +15,23 @@ Status: session 1 closed (both commits 24/24); session 2 implementation passed 2
 | Published content only; no fabricated production seed content | Implemented |
 | Shared Bootstrap shell and design palette | Implemented; reference frontend session 3 |
 | CLI automatic task scheduler, lock, logging, retry and maintenance | Implemented |
-| Responsive Bootstrap admin dashboard and paginated records | Implemented; enhanced acceptance CI passed; closing CI pending |
-| Four-language page, SEO and localized records editor | Implemented; enhanced acceptance CI passed; closing CI pending |
-| Homepage blocks, menus with hierarchy, header/footer, legal/company text, form labels and UI strings | Implemented; enhanced acceptance CI passed; closing CI pending |
-| Brand identity, logo/favicon upload and palette/font settings | Implemented; enhanced acceptance CI passed; closing CI pending |
-| News categories/articles, RSS sources and rights confirmation | Implemented; enhanced acceptance CI passed; closing CI pending |
+| Responsive Bootstrap admin dashboard and paginated records | Implemented; session 2 closing CI passed |
+| Four-language page, SEO and localized records editor | Implemented; session 2 closing CI passed |
+| Homepage blocks, menus with hierarchy, header/footer, legal/company text, form labels and UI strings | Implemented; session 2 closing CI passed |
+| Brand identity, logo/favicon upload and palette/font settings | Implemented; session 2 closing CI passed |
+| News categories/articles, RSS sources and rights confirmation | Implemented; session 2 closing CI passed |
 | Azure F0 controls, encrypted secrets, quota bound and daily news limit | Implemented settings; live translation session 4 |
 | Market instruments, provider configuration and license gate | Implemented settings; live market integration session 4 |
 | Callback/contact inbox, status, deletion, configurable retention | Implemented admin; public forms session 3 |
 | SMTP settings, TLS-only test sender and localized email templates | Implemented; live credentialed SMTP test requires operator configuration |
-| Accounts, configurable role permissions, session revocation, audit | Implemented; enhanced acceptance CI passed; closing CI pending |
+| Accounts, configurable role permissions, session revocation, audit | Implemented; session 2 closing CI passed |
 | Global and page SEO settings | Implemented; public output session 3 |
-| Approved homepage, verified four-language content and migration | Planned session 3 |
+| Responsive navy/gold/white public layout and DB-driven theme | Implemented; CI pending |
+| Localized navigation, flag selector, six information topics, chart slots, news and footer | Implemented; CI pending |
+| Six four-language pages and 59 seed records; neutral informational content only | Implemented; identity/regulated claims require independent verification |
+| Source/timestamp market snapshot and chart rendering | Implemented; actual provider data session 4 |
+| Contact/callback forms, privacy gate, CSRF, spam/rate limits, notification queue | Implemented; disabled by default, live SMTP pending |
+| Canonical, hreflang, x-default, sitemap, robots, Open Graph and old page slug redirects | Implemented; CI pending |
 | RSS 5/day, Azure Translator F0 and licensed financial data | Planned session 4 |
 
 Technical setup/login messages are application UI, not editable corporate site content. Public content must come from the database. No client secrets or real company claims are seeded.
@@ -41,3 +46,8 @@ Browser acceptance added: Chromium at 1440×960 and 390×844, route coverage, ov
 
 
 Enhanced session 2 commit `e456205ec6ad3cc8f67b89d17ffae7f1e716fe64`: verified 24/24 (12 push + 12 PR), including real Chromium desktop/mobile acceptance in both PHP 8.4/MySQL jobs. [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48830152286), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48830164776). Both logs confirm successful admin service, HTTP/access-control, browser and Core tests. [PR screenshots](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48830164776/artifacts/16547188322): downloaded and inspected all 16 images (eight desktop and eight mobile). Findings: desktop layout legible; mobile navigation occupied excessive vertical space and narrow list tables could obscure actions. Closing candidate adds grouped navigation, mobile collapsed-by-default workspace menu and adaptive labeled table rows, with browser assertions for opening/navigation and visible unclipped actions. Fresh 24/24 CI and revised screenshot review are required before closing session 2. No production deployment or live SMTP credentials verified.
+
+
+Session 2 closing evidence: `6b981a130899933c1b007f7a758fe3baee4e7458` verified 24/24, [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48831554011), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48831565289); desktop/mobile browser acceptance and revised screenshot artifacts confirmed. Session 3 implementation is submitted; new-head CI and visual acceptance remain pending. No main merge.
+
+See docs/SITE.md for source review, seed installation and remaining operator requirements.

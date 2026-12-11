@@ -45,7 +45,7 @@ final class Records
         foreach (Locale::ALL as $locale) {
             foreach ($def[3] as $name=>$field) { $translations[$locale][$name]=Validation::field($field,$input['t'][$locale][$name]??''); }
             if ($enabled && trim((string)($translations[$locale]['title']??''))==='') { throw new \InvalidArgumentException('All four localized titles are required to enable an item.'); }
-            if ($section==='news' && $enabled && (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$translations[$locale]['slug']) || $translations[$locale]['body']==='')) { throw new \InvalidArgumentException('Published news needs slugs and summaries in every language.'); }
+            if ($section==='news' && $enabled && (strlen($translations[$locale]['slug'])>180 || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$translations[$locale]['slug']) || $translations[$locale]['body']==='')) { throw new \InvalidArgumentException('Published news needs slugs and summaries in every language.'); }
             if ($section==='menus' && $enabled && $translations[$locale]['url']==='') { throw new \InvalidArgumentException('Enabled menu items need all localized links.'); }
         }
         $this->db->beginTransaction();

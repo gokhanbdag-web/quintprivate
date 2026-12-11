@@ -15,6 +15,7 @@ final class Locale
         if (isset($parts[0]) && in_array($parts[0], self::ALL, true)) {
             $locale = array_shift($parts);
         }
+        if(count($parts)===2&&$parts[0]==='news'&&preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$parts[1])){return [$locale,'news/'.$parts[1]];}
         if (count($parts) > 1 || (isset($parts[0]) && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $parts[0]))) {
             return [$locale, null];
         }
@@ -23,7 +24,7 @@ final class Locale
 
     public static function url(string $locale, string $slug = ''): string
     {
-        if (!in_array($locale, self::ALL, true) || ($slug !== '' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $slug))) {
+        if (!in_array($locale, self::ALL, true) || ($slug !== '' && !preg_match('#^(?:news/)?[a-z0-9]+(?:-[a-z0-9]+)*$#D', $slug))) {
             throw new \InvalidArgumentException('Invalid locale or slug');
         }
         return '/' . ($locale === 'en' ? '' : $locale . '/') . $slug;

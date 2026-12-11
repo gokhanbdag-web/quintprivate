@@ -34,6 +34,7 @@ final class Settings
                 else{$values[$name]=$previous[$name];}
             }else{$values[$name]=Validation::field($field,$input[$name]??$previous[$name]);}
         }
+        if($section==='forms'&&($values['callback_enabled']||$values['contact_enabled'])&&!$values['privacy_confirmed']){throw new \InvalidArgumentException('Confirm identity and privacy notice before enabling public forms.');}
         if($section==='translation'&&$values['enabled']&&($values['api_key']===''||!preg_match('/^[a-z0-9-]{1,64}$/D',$values['region']))){throw new \InvalidArgumentException('Enabled Azure F0 needs a region and API key.');}
         if($section==='market-settings'&&$values['enabled']&&(!$values['license_confirmed']||$values['provider']==='')){throw new \InvalidArgumentException('A provider and confirmed display license are required.');}
         if($section==='smtp'&&$values['enabled']&&(!preg_match('/^[a-zA-Z0-9.-]{1,253}$/D',$values['host'])||$values['from_email']===''||($values['username']!==''&&$values['password']===''))){throw new \InvalidArgumentException('Valid SMTP host, sender and credentials required.');}

@@ -8,5 +8,5 @@ use Quint\Jobs\Scheduler;
 use Quint\Jobs\Maintenance;
 try {
     $db = Database::connect(Storage::config());
-    exit((new Scheduler($db, ['maintenance.cleanup'=>static function () use ($db): void { Maintenance::cleanup($db); }]))->run() === 0 ? 0 : 1);
+    exit((new Scheduler($db, ['maintenance.cleanup'=>static function () use ($db): void { Maintenance::cleanup($db); }, 'inquiries.notify'=>static function () use ($db): void { \Quint\Jobs\Notifications::run($db); }]))->run() === 0 ? 0 : 1);
 } catch (Throwable $e) { fwrite(STDERR, "Scheduler failed.\n"); exit(1); }

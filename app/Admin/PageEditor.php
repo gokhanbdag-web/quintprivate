@@ -27,12 +27,21 @@ final class PageEditor
         }
         $this->db->beginTransaction();
         try{
+            $this->db->query('SELECT id FROM roles ORDER BY id FOR UPDATE')->fetchAll();
+            $old=null;
             if($id){$old=$this->get($id);if(!$old||$old['record_key']!==$key){throw new \InvalidArgumentException('Page not found or immutable key changed.');}$q=$this->db->prepare('UPDATE pages SET published=? WHERE id=?');$q->execute([$enabled,$id]);}
             else{$q=$this->db->prepare('INSERT INTO pages(page_key,published) VALUES (?,?)');$q->execute([$key,$enabled]);$id=(int)$this->db->lastInsertId();}
             // Delete only this page's translations first; a collision with another page must fail, never update that other page.
             $d=$this->db->prepare('DELETE FROM page_translations WHERE page_id=?');$d->execute([$id]);
             $q=$this->db->prepare('INSERT INTO page_translations(page_id,locale,slug,title,body,seo_title,seo_description) VALUES (?,?,?,?,?,?,?)');
             foreach($translations as $locale=>$values){$q->execute(array_merge([$id,$locale],$values));}
+            $alias=$this->db->prepare('INSERT INTO page_redirects(locale,old_slug,page_id) VALUES (?,?,?) ON DUPLICATE KEY UPDATE page_id=VALUES(page_id)');
+            $remove=$this->db->prepare('DELETE FROM page_redirects WHERE locale=? AND old_slug=?');
+            foreach($translations as $locale=>$values){
+                $remove->execute([$locale,$values[0]]);
+                $prior=$old['translations'][$locale]['slug']??'';
+                if($prior!==''&&$prior!==$values[0]){$alias->execute([$locale,$prior,$id]);}
+            }
             Audit::log($this->db,'save','pages',(string)$id);$this->db->commit();return $id;
         }catch(\Throwable $e){$this->db->rollBack();throw $e;}
     }

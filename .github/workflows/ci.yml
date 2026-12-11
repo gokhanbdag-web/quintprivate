@@ -51,5 +51,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: admin-browser-${{ github.event_name }}
-          path: test-artifacts/admin
+          path: |
+            test-artifacts/admin
+            test-artifacts/site
           if-no-files-found: warn

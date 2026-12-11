@@ -1,0 +1,1562 @@
+{
+  "pages": [
+    {
+      "key": "home",
+      "t": {
+        "en": {
+          "slug": "",
+          "title": "Financial markets and information",
+          "body": "Explore general information about financial markets, economic developments and investment concepts. This website does not establish an advisory relationship or offer an investment product.",
+          "seo_title": "Financial markets and information | Quint Private Equity",
+          "seo_description": "Explore general information about financial markets, economic developments and investment concepts. This website does not establish an advisory relationship or offer an investment product."
+        },
+        "fr": {
+          "slug": "",
+          "title": "Marchés financiers et information",
+          "body": "Découvrez des informations générales sur les marchés financiers, l’économie et les notions d’investissement. Ce site ne crée pas de relation de conseil et ne propose aucun produit d’investissement.",
+          "seo_title": "Marchés financiers et information | Quint Private Equity",
+          "seo_description": "Découvrez des informations générales sur les marchés financiers, l’économie et les notions d’investissement. Ce site ne crée pas de relation de conseil et ne propose aucun produit d’investissement."
+        },
+        "de": {
+          "slug": "",
+          "title": "Finanzmärkte und Informationen",
+          "body": "Entdecken Sie allgemeine Informationen über Finanzmärkte, wirtschaftliche Entwicklungen und Anlagekonzepte. Diese Website begründet kein Beratungsverhältnis und bietet kein Anlageprodukt an.",
+          "seo_title": "Finanzmärkte und Informationen | Quint Private Equity",
+          "seo_description": "Entdecken Sie allgemeine Informationen über Finanzmärkte, wirtschaftliche Entwicklungen und Anlagekonzepte. Diese Website begründet kein Beratungsverhältnis und bietet kein Anlageprodukt an."
+        },
+        "nl": {
+          "slug": "",
+          "title": "Financiële markten en informatie",
+          "body": "Ontdek algemene informatie over financiële markten, economische ontwikkelingen en beleggingsbegrippen. Deze website creëert geen adviesrelatie en biedt geen beleggingsproduct aan.",
+          "seo_title": "Financiële markten en informatie | Quint Private Equity",
+          "seo_description": "Ontdek algemene informatie over financiële markten, economische ontwikkelingen en beleggingsbegrippen. Deze website creëert geen adviesrelatie en biedt geen beleggingsproduct aan."
+        }
+      }
+    },
+    {
+      "key": "about",
+      "t": {
+        "en": {
+          "slug": "about",
+          "title": "About this website",
+          "body": "This website presents general information about financial markets and investment concepts. Corporate registration, regulated activities, offices and credentials require independent verification before publication.",
+          "seo_title": "About this website | Quint Private Equity",
+          "seo_description": "This website presents general information about financial markets and investment concepts. Corporate registration, regulated activities, offices and credentials require independent verification before publication."
+        },
+        "fr": {
+          "slug": "a-propos",
+          "title": "À propos de ce site",
+          "body": "Ce site présente des informations générales sur les marchés financiers et les notions d’investissement. L’immatriculation, les activités réglementées, les bureaux et les qualifications doivent être vérifiés indépendamment avant publication.",
+          "seo_title": "À propos de ce site | Quint Private Equity",
+          "seo_description": "Ce site présente des informations générales sur les marchés financiers et les notions d’investissement. L’immatriculation, les activités réglementées, les bureaux et les qualifications doivent être vérifiés indépendammen"
+        },
+        "de": {
+          "slug": "ueber-uns",
+          "title": "Über diese Website",
+          "body": "Diese Website bietet allgemeine Informationen zu Finanzmärkten und Anlagekonzepten. Unternehmensregistrierung, regulierte Tätigkeiten, Standorte und Qualifikationen müssen vor Veröffentlichung unabhängig geprüft werden.",
+          "seo_title": "Über diese Website | Quint Private Equity",
+          "seo_description": "Diese Website bietet allgemeine Informationen zu Finanzmärkten und Anlagekonzepten. Unternehmensregistrierung, regulierte Tätigkeiten, Standorte und Qualifikationen müssen vor Veröffentlichung unabhängig geprüft werden."
+        },
+        "nl": {
+          "slug": "over-ons",
+          "title": "Over deze website",
+          "body": "Deze website biedt algemene informatie over financiële markten en beleggingsbegrippen. Bedrijfsregistratie, gereglementeerde activiteiten, kantoren en kwalificaties moeten vóór publicatie onafhankelijk worden geverifieerd.",
+          "seo_title": "Over deze website | Quint Private Equity",
+          "seo_description": "Deze website biedt algemene informatie over financiële markten en beleggingsbegrippen. Bedrijfsregistratie, gereglementeerde activiteiten, kantoren en kwalificaties moeten vóór publicatie onafhankelijk worden geverifieer"
+        }
+      }
+    },
+    {
+      "key": "markets",
+      "t": {
+        "en": {
+          "slug": "market-overview",
+          "title": "Market overview",
+          "body": "Prices and charts are displayed only when a configured data source provides timestamped observations and display rights have been confirmed. Prices may be delayed. Historical prices do not predict future results.",
+          "seo_title": "Market overview | Quint Private Equity",
+          "seo_description": "Prices and charts are displayed only when a configured data source provides timestamped observations and display rights have been confirmed. Prices may be delayed. Historical prices do not predict future results."
+        },
+        "fr": {
+          "slug": "apercu-marches",
+          "title": "Aperçu des marchés",
+          "body": "Les cours et graphiques ne sont affichés que si une source configurée fournit des observations horodatées et si les droits de diffusion sont confirmés. Les cours peuvent être différés. Les cours historiques ne préjugent pas des résultats futurs.",
+          "seo_title": "Aperçu des marchés | Quint Private Equity",
+          "seo_description": "Les cours et graphiques ne sont affichés que si une source configurée fournit des observations horodatées et si les droits de diffusion sont confirmés. Les cours peuvent être différés. Les cours historiques ne préjugent "
+        },
+        "de": {
+          "slug": "marktuebersicht",
+          "title": "Marktübersicht",
+          "body": "Kurse und Diagramme werden nur angezeigt, wenn eine konfigurierte Quelle zeitgestempelte Beobachtungen liefert und die Anzeigerechte bestätigt sind. Kurse können verzögert sein. Historische Kurse sagen keine künftigen Ergebnisse voraus.",
+          "seo_title": "Marktübersicht | Quint Private Equity",
+          "seo_description": "Kurse und Diagramme werden nur angezeigt, wenn eine konfigurierte Quelle zeitgestempelte Beobachtungen liefert und die Anzeigerechte bestätigt sind. Kurse können verzögert sein. Historische Kurse sagen keine künftigen Er"
+        },
+        "nl": {
+          "slug": "marktoverzicht",
+          "title": "Marktoverzicht",
+          "body": "Koersen en grafieken worden enkel getoond wanneer een ingestelde bron gegevens met tijdstempel levert en de weergaverechten bevestigd zijn. Koersen kunnen vertraagd zijn. Historische koersen voorspellen geen toekomstige resultaten.",
+          "seo_title": "Marktoverzicht | Quint Private Equity",
+          "seo_description": "Koersen en grafieken worden enkel getoond wanneer een ingestelde bron gegevens met tijdstempel levert en de weergaverechten bevestigd zijn. Koersen kunnen vertraagd zijn. Historische koersen voorspellen geen toekomstige "
+        }
+      }
+    },
+    {
+      "key": "news",
+      "t": {
+        "en": {
+          "slug": "market-news",
+          "title": "Market news",
+          "body": "Published market updates identify the original source and publication time. General information is not a recommendation to buy or sell.",
+          "seo_title": "Market news | Quint Private Equity",
+          "seo_description": "Published market updates identify the original source and publication time. General information is not a recommendation to buy or sell."
+        },
+        "fr": {
+          "slug": "actualites-marches",
+          "title": "Actualités des marchés",
+          "body": "Les actualités publiées indiquent la source originale et la date de publication. Les informations générales ne constituent pas une recommandation d’achat ou de vente.",
+          "seo_title": "Actualités des marchés | Quint Private Equity",
+          "seo_description": "Les actualités publiées indiquent la source originale et la date de publication. Les informations générales ne constituent pas une recommandation d’achat ou de vente."
+        },
+        "de": {
+          "slug": "marktnachrichten",
+          "title": "Marktnachrichten",
+          "body": "Veröffentlichte Marktnachrichten nennen die Originalquelle und den Veröffentlichungszeitpunkt. Allgemeine Informationen sind keine Kauf- oder Verkaufsempfehlung.",
+          "seo_title": "Marktnachrichten | Quint Private Equity",
+          "seo_description": "Veröffentlichte Marktnachrichten nennen die Originalquelle und den Veröffentlichungszeitpunkt. Allgemeine Informationen sind keine Kauf- oder Verkaufsempfehlung."
+        },
+        "nl": {
+          "slug": "marktnieuws",
+          "title": "Marktnieuws",
+          "body": "Gepubliceerde marktberichten vermelden de oorspronkelijke bron en publicatietijd. Algemene informatie is geen aanbeveling om te kopen of verkopen.",
+          "seo_title": "Marktnieuws | Quint Private Equity",
+          "seo_description": "Gepubliceerde marktberichten vermelden de oorspronkelijke bron en publicatietijd. Algemene informatie is geen aanbeveling om te kopen of verkopen."
+        }
+      }
+    },
+    {
+      "key": "contact",
+      "t": {
+        "en": {
+          "slug": "contact",
+          "title": "Contact",
+          "body": "Use an enabled contact form for a general enquiry. Do not share sensitive financial or identity information.",
+          "seo_title": "Contact | Quint Private Equity",
+          "seo_description": "Use an enabled contact form for a general enquiry. Do not share sensitive financial or identity information."
+        },
+        "fr": {
+          "slug": "contact",
+          "title": "Contact",
+          "body": "Utilisez un formulaire activé pour une demande générale. Ne communiquez pas de données financières ou d’identité sensibles.",
+          "seo_title": "Contact | Quint Private Equity",
+          "seo_description": "Utilisez un formulaire activé pour une demande générale. Ne communiquez pas de données financières ou d’identité sensibles."
+        },
+        "de": {
+          "slug": "kontakt",
+          "title": "Kontakt",
+          "body": "Nutzen Sie ein aktiviertes Formular für allgemeine Anfragen. Geben Sie keine sensiblen Finanz- oder Identitätsdaten an.",
+          "seo_title": "Kontakt | Quint Private Equity",
+          "seo_description": "Nutzen Sie ein aktiviertes Formular für allgemeine Anfragen. Geben Sie keine sensiblen Finanz- oder Identitätsdaten an."
+        },
+        "nl": {
+          "slug": "contact",
+          "title": "Contact",
+          "body": "Gebruik een actief formulier voor een algemene vraag. Deel geen gevoelige financiële of identiteitsgegevens.",
+          "seo_title": "Contact | Quint Private Equity",
+          "seo_description": "Gebruik een actief formulier voor een algemene vraag. Deel geen gevoelige financiële of identiteitsgegevens."
+        }
+      }
+    },
+    {
+      "key": "privacy",
+      "t": {
+        "en": {
+          "slug": "privacy",
+          "title": "Privacy information",
+          "body": "When enabled, contact forms collect the details you provide to process your enquiry. Access is limited to authorized administrators. The configured retention period applies. Do not send passwords, financial account details or identity documents. The data controller, lawful basis, rights contact and applicable jurisdiction must be verified before forms are activated.",
+          "seo_title": "Privacy information | Quint Private Equity",
+          "seo_description": "When enabled, contact forms collect the details you provide to process your enquiry. Access is limited to authorized administrators. The configured retention period applies. Do not send passwords, financial account detai"
+        },
+        "fr": {
+          "slug": "confidentialite",
+          "title": "Informations sur la confidentialité",
+          "body": "Lorsqu’ils sont activés, les formulaires recueillent les renseignements que vous fournissez afin de traiter votre demande. Seuls les administrateurs autorisés y ont accès. La durée de conservation configurée s’applique. Ne transmettez ni mots de passe, ni coordonnées de comptes financiers, ni pièces d’identité. Le responsable du traitement, la base légale, le contact pour exercer vos droits et la juridiction doivent être vérifiés avant activation.",
+          "seo_title": "Informations sur la confidentialité | Quint Private Equity",
+          "seo_description": "Lorsqu’ils sont activés, les formulaires recueillent les renseignements que vous fournissez afin de traiter votre demande. Seuls les administrateurs autorisés y ont accès. La durée de conservation configurée s’applique. "
+        },
+        "de": {
+          "slug": "datenschutz",
+          "title": "Datenschutzinformationen",
+          "body": "Aktivierte Kontaktformulare erfassen Ihre Angaben zur Bearbeitung Ihrer Anfrage. Nur berechtigte Administratoren haben Zugriff. Es gilt die konfigurierte Aufbewahrungsfrist. Übermitteln Sie keine Passwörter, Finanzkontodaten oder Ausweisdokumente. Verantwortlicher, Rechtsgrundlage, Kontakt für Betroffenenrechte und Rechtsordnung müssen vor Aktivierung geprüft werden.",
+          "seo_title": "Datenschutzinformationen | Quint Private Equity",
+          "seo_description": "Aktivierte Kontaktformulare erfassen Ihre Angaben zur Bearbeitung Ihrer Anfrage. Nur berechtigte Administratoren haben Zugriff. Es gilt die konfigurierte Aufbewahrungsfrist. Übermitteln Sie keine Passwörter, Finanzkontod"
+        },
+        "nl": {
+          "slug": "privacy",
+          "title": "Privacy-informatie",
+          "body": "Wanneer contactformulieren actief zijn, verzamelen ze de gegevens die u verstrekt om uw vraag te behandelen. Alleen bevoegde beheerders hebben toegang. De ingestelde bewaartermijn geldt. Verstuur geen wachtwoorden, financiële rekeninggegevens of identiteitsdocumenten. De verwerkingsverantwoordelijke, rechtsgrond, contact voor uw rechten en toepasselijke jurisdictie moeten vóór activering worden geverifieerd.",
+          "seo_title": "Privacy-informatie | Quint Private Equity",
+          "seo_description": "Wanneer contactformulieren actief zijn, verzamelen ze de gegevens die u verstrekt om uw vraag te behandelen. Alleen bevoegde beheerders hebben toegang. De ingestelde bewaartermijn geldt. Verstuur geen wachtwoorden, finan"
+        }
+      }
+    }
+  ],
+  "records": [
+    {
+      "section": "menus",
+      "key": "header-home",
+      "data": {
+        "location": "header",
+        "parent": ""
+      },
+      "t": {
+        "en": {
+          "title": "Home",
+          "url": "/"
+        },
+        "fr": {
+          "title": "Accueil",
+          "url": "/fr/"
+        },
+        "de": {
+          "title": "Startseite",
+          "url": "/de/"
+        },
+        "nl": {
+          "title": "Home",
+          "url": "/nl/"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "menus",
+      "key": "header-about",
+      "data": {
+        "location": "header",
+        "parent": ""
+      },
+      "t": {
+        "en": {
+          "title": "About this website",
+          "url": "/about"
+        },
+        "fr": {
+          "title": "À propos de ce site",
+          "url": "/fr/a-propos"
+        },
+        "de": {
+          "title": "Über diese Website",
+          "url": "/de/ueber-uns"
+        },
+        "nl": {
+          "title": "Over deze website",
+          "url": "/nl/over-ons"
+        }
+      },
+      "order": 10
+    },
+    {
+      "section": "menus",
+      "key": "header-markets",
+      "data": {
+        "location": "header",
+        "parent": ""
+      },
+      "t": {
+        "en": {
+          "title": "Market overview",
+          "url": "/market-overview"
+        },
+        "fr": {
+          "title": "Aperçu des marchés",
+          "url": "/fr/apercu-marches"
+        },
+        "de": {
+          "title": "Marktübersicht",
+          "url": "/de/marktuebersicht"
+        },
+        "nl": {
+          "title": "Marktoverzicht",
+          "url": "/nl/marktoverzicht"
+        }
+      },
+      "order": 20
+    },
+    {
+      "section": "menus",
+      "key": "header-news",
+      "data": {
+        "location": "header",
+        "parent": ""
+      },
+      "t": {
+        "en": {
+          "title": "Market news",
+          "url": "/market-news"
+        },
+        "fr": {
+          "title": "Actualités des marchés",
+          "url": "/fr/actualites-marches"
+        },
+        "de": {
+          "title": "Marktnachrichten",
+          "url": "/de/marktnachrichten"
+        },
+        "nl": {
+          "title": "Marktnieuws",
+          "url": "/nl/marktnieuws"
+        }
+      },
+      "order": 30
+    },
+    {
+      "section": "menus",
+      "key": "header-contact",
+      "data": {
+        "location": "header",
+        "parent": ""
+      },
+      "t": {
+        "en": {
+          "title": "Contact",
+          "url": "/contact"
+        },
+        "fr": {
+          "title": "Contact",
+          "url": "/fr/contact"
+        },
+        "de": {
+          "title": "Kontakt",
+          "url": "/de/kontakt"
+        },
+        "nl": {
+          "title": "Contact",
+          "url": "/nl/contact"
+        }
+      },
+      "order": 40
+    },
+    {
+      "section": "menus",
+      "key": "footer-about",
+      "data": {
+        "location": "footer",
+        "parent": ""
+      },
+      "t": {
+        "en": {
+          "title": "About this website",
+          "url": "/about"
+        },
+        "fr": {
+          "title": "À propos de ce site",
+          "url": "/fr/a-propos"
+        },
+        "de": {
+          "title": "Über diese Website",
+          "url": "/de/ueber-uns"
+        },
+        "nl": {
+          "title": "Over deze website",
+          "url": "/nl/over-ons"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "menus",
+      "key": "footer-contact",
+      "data": {
+        "location": "footer",
+        "parent": ""
+      },
+      "t": {
+        "en": {
+          "title": "Contact",
+          "url": "/contact"
+        },
+        "fr": {
+          "title": "Contact",
+          "url": "/fr/contact"
+        },
+        "de": {
+          "title": "Kontakt",
+          "url": "/de/kontakt"
+        },
+        "nl": {
+          "title": "Contact",
+          "url": "/nl/contact"
+        }
+      },
+      "order": 10
+    },
+    {
+      "section": "menus",
+      "key": "footer-privacy",
+      "data": {
+        "location": "footer",
+        "parent": ""
+      },
+      "t": {
+        "en": {
+          "title": "Privacy information",
+          "url": "/privacy"
+        },
+        "fr": {
+          "title": "Informations sur la confidentialité",
+          "url": "/fr/confidentialite"
+        },
+        "de": {
+          "title": "Datenschutzinformationen",
+          "url": "/de/datenschutz"
+        },
+        "nl": {
+          "title": "Privacy-informatie",
+          "url": "/nl/privacy"
+        }
+      },
+      "order": 20
+    },
+    {
+      "section": "menus",
+      "key": "utility-privacy",
+      "data": {
+        "location": "utility",
+        "parent": ""
+      },
+      "t": {
+        "en": {
+          "title": "Privacy information",
+          "url": "/privacy"
+        },
+        "fr": {
+          "title": "Informations sur la confidentialité",
+          "url": "/fr/confidentialite"
+        },
+        "de": {
+          "title": "Datenschutzinformationen",
+          "url": "/de/datenschutz"
+        },
+        "nl": {
+          "title": "Privacy-informatie",
+          "url": "/nl/privacy"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "header",
+      "key": "utility-label",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "General financial information"
+        },
+        "fr": {
+          "title": "Informations financières générales"
+        },
+        "de": {
+          "title": "Allgemeine Finanzinformationen"
+        },
+        "nl": {
+          "title": "Algemene financiële informatie"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "footer",
+      "key": "information",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "General financial information",
+          "body": "General information only. No guarantee of results or offer of financial services is implied."
+        },
+        "fr": {
+          "title": "Informations financières générales",
+          "body": "Informations générales uniquement. Aucune garantie de résultat ni offre de services financiers."
+        },
+        "de": {
+          "title": "Allgemeine Finanzinformationen",
+          "body": "Nur allgemeine Informationen. Keine Ergebnisgarantie und kein Angebot von Finanzdienstleistungen."
+        },
+        "nl": {
+          "title": "Algemene financiële informatie",
+          "body": "Enkel algemene informatie. Geen resultaatgarantie of aanbod van financiële diensten."
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "blocks",
+      "key": "hero",
+      "data": {
+        "region": "hero"
+      },
+      "t": {
+        "en": {
+          "title": "Financial markets and information",
+          "subtitle": "Markets",
+          "body": "Explore general information about financial markets, economic developments and investment concepts. This website does not establish an advisory relationship or offer an investment product.",
+          "button": "Explore market information",
+          "url": "/market-overview"
+        },
+        "fr": {
+          "title": "Marchés financiers et information",
+          "subtitle": "Marchés",
+          "body": "Découvrez des informations générales sur les marchés financiers, l’économie et les notions d’investissement. Ce site ne crée pas de relation de conseil et ne propose aucun produit d’investissement.",
+          "button": "Explorer les marchés",
+          "url": "/fr/apercu-marches"
+        },
+        "de": {
+          "title": "Finanzmärkte und Informationen",
+          "subtitle": "Märkte",
+          "body": "Entdecken Sie allgemeine Informationen über Finanzmärkte, wirtschaftliche Entwicklungen und Anlagekonzepte. Diese Website begründet kein Beratungsverhältnis und bietet kein Anlageprodukt an.",
+          "button": "Marktinformationen ansehen",
+          "url": "/de/marktuebersicht"
+        },
+        "nl": {
+          "title": "Financiële markten en informatie",
+          "subtitle": "Markten",
+          "body": "Ontdek algemene informatie over financiële markten, economische ontwikkelingen en beleggingsbegrippen. Deze website creëert geen adviesrelatie en biedt geen beleggingsproduct aan.",
+          "button": "Bekijk marktinformatie",
+          "url": "/nl/marktoverzicht"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "blocks",
+      "key": "topic-1",
+      "data": {
+        "region": "services"
+      },
+      "t": {
+        "en": {
+          "title": "Market analysis",
+          "body": "Understanding market trends and available information."
+        },
+        "fr": {
+          "title": "Analyse des marchés",
+          "body": "Comprendre les tendances et les informations disponibles."
+        },
+        "de": {
+          "title": "Marktanalyse",
+          "body": "Markttrends und verfügbare Informationen verstehen."
+        },
+        "nl": {
+          "title": "Marktanalyse",
+          "body": "Markttrends en beschikbare informatie begrijpen."
+        }
+      },
+      "order": 10
+    },
+    {
+      "section": "blocks",
+      "key": "topic-2",
+      "data": {
+        "region": "services"
+      },
+      "t": {
+        "en": {
+          "title": "Risk",
+          "body": "Understanding uncertainty and potential losses."
+        },
+        "fr": {
+          "title": "Risque",
+          "body": "Comprendre l’incertitude et les pertes possibles."
+        },
+        "de": {
+          "title": "Risiko",
+          "body": "Unsicherheit und mögliche Verluste verstehen."
+        },
+        "nl": {
+          "title": "Risico",
+          "body": "Onzekerheid en mogelijke verliezen begrijpen."
+        }
+      },
+      "order": 20
+    },
+    {
+      "section": "blocks",
+      "key": "topic-3",
+      "data": {
+        "region": "services"
+      },
+      "t": {
+        "en": {
+          "title": "Diversification",
+          "body": "How different assets may affect overall exposure."
+        },
+        "fr": {
+          "title": "Diversification",
+          "body": "Comment différents actifs peuvent influencer l’exposition globale."
+        },
+        "de": {
+          "title": "Diversifikation",
+          "body": "Wie verschiedene Anlagen die Gesamtexposition beeinflussen können."
+        },
+        "nl": {
+          "title": "Diversificatie",
+          "body": "Hoe verschillende activa de totale blootstelling kunnen beïnvloeden."
+        }
+      },
+      "order": 30
+    },
+    {
+      "section": "blocks",
+      "key": "topic-4",
+      "data": {
+        "region": "services"
+      },
+      "t": {
+        "en": {
+          "title": "Economic indicators",
+          "body": "The role of economic releases in market information."
+        },
+        "fr": {
+          "title": "Indicateurs économiques",
+          "body": "Le rôle des données économiques dans l’information de marché."
+        },
+        "de": {
+          "title": "Wirtschaftsindikatoren",
+          "body": "Die Rolle wirtschaftlicher Veröffentlichungen bei Marktinformationen."
+        },
+        "nl": {
+          "title": "Economische indicatoren",
+          "body": "De rol van economische cijfers bij marktinformatie."
+        }
+      },
+      "order": 40
+    },
+    {
+      "section": "blocks",
+      "key": "topic-5",
+      "data": {
+        "region": "services"
+      },
+      "t": {
+        "en": {
+          "title": "Long-term perspectives",
+          "body": "Distinguishing time horizons from short-term price changes."
+        },
+        "fr": {
+          "title": "Perspectives à long terme",
+          "body": "Distinguer les horizons temporels des variations à court terme."
+        },
+        "de": {
+          "title": "Langfristige Perspektiven",
+          "body": "Zeithorizonte von kurzfristigen Kursänderungen unterscheiden."
+        },
+        "nl": {
+          "title": "Langetermijnperspectieven",
+          "body": "Tijdshorizonten onderscheiden van kortetermijnkoersbewegingen."
+        }
+      },
+      "order": 50
+    },
+    {
+      "section": "blocks",
+      "key": "topic-6",
+      "data": {
+        "region": "services"
+      },
+      "t": {
+        "en": {
+          "title": "Source transparency",
+          "body": "Checking publication dates, sources and data limitations."
+        },
+        "fr": {
+          "title": "Transparence des sources",
+          "body": "Vérifier les dates, sources et limites des données."
+        },
+        "de": {
+          "title": "Quellentransparenz",
+          "body": "Veröffentlichungsdaten, Quellen und Datengrenzen prüfen."
+        },
+        "nl": {
+          "title": "Brontransparantie",
+          "body": "Publicatiedata, bronnen en databeperkingen controleren."
+        }
+      },
+      "order": 60
+    },
+    {
+      "section": "blocks",
+      "key": "information-callout",
+      "data": {
+        "region": "callback"
+      },
+      "t": {
+        "en": {
+          "title": "Contact",
+          "body": "Use an enabled contact form for a general enquiry. Do not share sensitive financial or identity information.",
+          "button": "Contact",
+          "url": "/contact"
+        },
+        "fr": {
+          "title": "Contact",
+          "body": "Utilisez un formulaire activé pour une demande générale. Ne communiquez pas de données financières ou d’identité sensibles.",
+          "button": "Contact",
+          "url": "/fr/contact"
+        },
+        "de": {
+          "title": "Kontakt",
+          "body": "Nutzen Sie ein aktiviertes Formular für allgemeine Anfragen. Geben Sie keine sensiblen Finanz- oder Identitätsdaten an.",
+          "button": "Kontakt",
+          "url": "/de/kontakt"
+        },
+        "nl": {
+          "title": "Contact",
+          "body": "Gebruik een actief formulier voor een algemene vraag. Deel geen gevoelige financiële of identiteitsgegevens.",
+          "button": "Contact",
+          "url": "/nl/contact"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "markets",
+      "key": "ticker-0",
+      "data": {
+        "symbol": "S&P 500",
+        "kind": "index",
+        "region": "ticker"
+      },
+      "t": {
+        "en": {
+          "title": "S&P 500"
+        },
+        "fr": {
+          "title": "S&P 500"
+        },
+        "de": {
+          "title": "S&P 500"
+        },
+        "nl": {
+          "title": "S&P 500"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "markets",
+      "key": "overview-0",
+      "data": {
+        "symbol": "S&P 500",
+        "kind": "index",
+        "region": "overview"
+      },
+      "t": {
+        "en": {
+          "title": "S&P 500"
+        },
+        "fr": {
+          "title": "S&P 500"
+        },
+        "de": {
+          "title": "S&P 500"
+        },
+        "nl": {
+          "title": "S&P 500"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "markets",
+      "key": "ticker-1",
+      "data": {
+        "symbol": "DAX",
+        "kind": "index",
+        "region": "ticker"
+      },
+      "t": {
+        "en": {
+          "title": "DAX"
+        },
+        "fr": {
+          "title": "DAX"
+        },
+        "de": {
+          "title": "DAX"
+        },
+        "nl": {
+          "title": "DAX"
+        }
+      },
+      "order": 10
+    },
+    {
+      "section": "markets",
+      "key": "overview-1",
+      "data": {
+        "symbol": "DAX",
+        "kind": "index",
+        "region": "overview"
+      },
+      "t": {
+        "en": {
+          "title": "DAX"
+        },
+        "fr": {
+          "title": "DAX"
+        },
+        "de": {
+          "title": "DAX"
+        },
+        "nl": {
+          "title": "DAX"
+        }
+      },
+      "order": 10
+    },
+    {
+      "section": "markets",
+      "key": "ticker-2",
+      "data": {
+        "symbol": "EURO STOXX 50",
+        "kind": "index",
+        "region": "ticker"
+      },
+      "t": {
+        "en": {
+          "title": "EURO STOXX 50"
+        },
+        "fr": {
+          "title": "EURO STOXX 50"
+        },
+        "de": {
+          "title": "EURO STOXX 50"
+        },
+        "nl": {
+          "title": "EURO STOXX 50"
+        }
+      },
+      "order": 20
+    },
+    {
+      "section": "markets",
+      "key": "overview-2",
+      "data": {
+        "symbol": "EURO STOXX 50",
+        "kind": "index",
+        "region": "overview"
+      },
+      "t": {
+        "en": {
+          "title": "EURO STOXX 50"
+        },
+        "fr": {
+          "title": "EURO STOXX 50"
+        },
+        "de": {
+          "title": "EURO STOXX 50"
+        },
+        "nl": {
+          "title": "EURO STOXX 50"
+        }
+      },
+      "order": 20
+    },
+    {
+      "section": "markets",
+      "key": "hero-sp500",
+      "data": {
+        "symbol": "S&P 500",
+        "kind": "index",
+        "region": "hero"
+      },
+      "t": {
+        "en": {
+          "title": "S&P 500"
+        },
+        "fr": {
+          "title": "S&P 500"
+        },
+        "de": {
+          "title": "S&P 500"
+        },
+        "nl": {
+          "title": "S&P 500"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "skip",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Skip to content"
+        },
+        "fr": {
+          "title": "Aller au contenu"
+        },
+        "de": {
+          "title": "Zum Inhalt springen"
+        },
+        "nl": {
+          "title": "Naar de inhoud"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "navigation",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Navigation"
+        },
+        "fr": {
+          "title": "Navigation"
+        },
+        "de": {
+          "title": "Navigation"
+        },
+        "nl": {
+          "title": "Navigatie"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "language",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Language"
+        },
+        "fr": {
+          "title": "Langue"
+        },
+        "de": {
+          "title": "Sprache"
+        },
+        "nl": {
+          "title": "Taal"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "contact",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Contact"
+        },
+        "fr": {
+          "title": "Contact"
+        },
+        "de": {
+          "title": "Kontakt"
+        },
+        "nl": {
+          "title": "Contact"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "privacy",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Privacy information"
+        },
+        "fr": {
+          "title": "Informations sur la confidentialité"
+        },
+        "de": {
+          "title": "Datenschutzinformationen"
+        },
+        "nl": {
+          "title": "Privacy-informatie"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "risk",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Investments can lose value. Information on this website is general and is not individual investment advice."
+        },
+        "fr": {
+          "title": "Les investissements peuvent perdre de la valeur. Les informations de ce site sont générales et ne constituent pas un conseil personnalisé."
+        },
+        "de": {
+          "title": "Anlagen können an Wert verlieren. Die Informationen sind allgemein und keine individuelle Anlageberatung."
+        },
+        "nl": {
+          "title": "Beleggingen kunnen in waarde dalen. De informatie op deze website is algemeen en vormt geen persoonlijk beleggingsadvies."
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "topics.eyebrow",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Information"
+        },
+        "fr": {
+          "title": "Information"
+        },
+        "de": {
+          "title": "Information"
+        },
+        "nl": {
+          "title": "Informatie"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "topics.title",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Financial market topics"
+        },
+        "fr": {
+          "title": "Thèmes des marchés financiers"
+        },
+        "de": {
+          "title": "Themen der Finanzmärkte"
+        },
+        "nl": {
+          "title": "Thema’s van de financiële markten"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "market.eyebrow",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Markets"
+        },
+        "fr": {
+          "title": "Marchés"
+        },
+        "de": {
+          "title": "Märkte"
+        },
+        "nl": {
+          "title": "Markten"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "market.title",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Market overview"
+        },
+        "fr": {
+          "title": "Aperçu des marchés"
+        },
+        "de": {
+          "title": "Marktübersicht"
+        },
+        "nl": {
+          "title": "Marktoverzicht"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "market.more",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Explore market information"
+        },
+        "fr": {
+          "title": "Explorer les marchés"
+        },
+        "de": {
+          "title": "Marktinformationen ansehen"
+        },
+        "nl": {
+          "title": "Bekijk marktinformatie"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "market.unavailable",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Market data is not currently available."
+        },
+        "fr": {
+          "title": "Les données de marché ne sont pas disponibles actuellement."
+        },
+        "de": {
+          "title": "Derzeit sind keine Marktdaten verfügbar."
+        },
+        "nl": {
+          "title": "Er zijn momenteel geen marktgegevens beschikbaar."
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "news.eyebrow",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Updates"
+        },
+        "fr": {
+          "title": "Actualités"
+        },
+        "de": {
+          "title": "Aktuelles"
+        },
+        "nl": {
+          "title": "Actualiteit"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "news.title",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Market news"
+        },
+        "fr": {
+          "title": "Actualités des marchés"
+        },
+        "de": {
+          "title": "Marktnachrichten"
+        },
+        "nl": {
+          "title": "Marktnieuws"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "news.more",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "View news"
+        },
+        "fr": {
+          "title": "Voir les actualités"
+        },
+        "de": {
+          "title": "Nachrichten ansehen"
+        },
+        "nl": {
+          "title": "Bekijk nieuws"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "news.unavailable",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "No published news is available at present."
+        },
+        "fr": {
+          "title": "Aucune actualité publiée pour le moment."
+        },
+        "de": {
+          "title": "Derzeit sind keine Nachrichten veröffentlicht."
+        },
+        "nl": {
+          "title": "Er is momenteel geen nieuws gepubliceerd."
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "news.source",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Original source"
+        },
+        "fr": {
+          "title": "Source originale"
+        },
+        "de": {
+          "title": "Originalquelle"
+        },
+        "nl": {
+          "title": "Oorspronkelijke bron"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "strings",
+      "key": "history",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Historical observations"
+        },
+        "fr": {
+          "title": "Observations historiques"
+        },
+        "de": {
+          "title": "Historische Beobachtungen"
+        },
+        "nl": {
+          "title": "Historische waarnemingen"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "contact",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Contact"
+        },
+        "fr": {
+          "title": "Contact"
+        },
+        "de": {
+          "title": "Kontakt"
+        },
+        "nl": {
+          "title": "Contact"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "callback",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Request a callback"
+        },
+        "fr": {
+          "title": "Demander un rappel"
+        },
+        "de": {
+          "title": "Rückruf anfragen"
+        },
+        "nl": {
+          "title": "Terugbelverzoek"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "name",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Name"
+        },
+        "fr": {
+          "title": "Nom"
+        },
+        "de": {
+          "title": "Name"
+        },
+        "nl": {
+          "title": "Naam"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "email",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Email"
+        },
+        "fr": {
+          "title": "E-mail"
+        },
+        "de": {
+          "title": "E-Mail"
+        },
+        "nl": {
+          "title": "E-mail"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "phone",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Telephone"
+        },
+        "fr": {
+          "title": "Téléphone"
+        },
+        "de": {
+          "title": "Telefon"
+        },
+        "nl": {
+          "title": "Telefoon"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "country",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Country"
+        },
+        "fr": {
+          "title": "Pays"
+        },
+        "de": {
+          "title": "Land"
+        },
+        "nl": {
+          "title": "Land"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "message",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Message"
+        },
+        "fr": {
+          "title": "Message"
+        },
+        "de": {
+          "title": "Nachricht"
+        },
+        "nl": {
+          "title": "Bericht"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "consent",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "I have read the privacy information and agree to the processing of this enquiry."
+        },
+        "fr": {
+          "title": "J’ai lu les informations sur la confidentialité et accepte le traitement de cette demande."
+        },
+        "de": {
+          "title": "Ich habe die Datenschutzinformationen gelesen und stimme der Verarbeitung dieser Anfrage zu."
+        },
+        "nl": {
+          "title": "Ik heb de privacy-informatie gelezen en stem in met de verwerking van deze vraag."
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "submit",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Send enquiry"
+        },
+        "fr": {
+          "title": "Envoyer la demande"
+        },
+        "de": {
+          "title": "Anfrage senden"
+        },
+        "nl": {
+          "title": "Vraag versturen"
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "success",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Your enquiry has been recorded."
+        },
+        "fr": {
+          "title": "Votre demande a été enregistrée."
+        },
+        "de": {
+          "title": "Ihre Anfrage wurde erfasst."
+        },
+        "nl": {
+          "title": "Uw vraag is geregistreerd."
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "invalid",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Please check the required details and consent."
+        },
+        "fr": {
+          "title": "Vérifiez les informations obligatoires et le consentement."
+        },
+        "de": {
+          "title": "Bitte prüfen Sie die Pflichtangaben und die Einwilligung."
+        },
+        "nl": {
+          "title": "Controleer de verplichte gegevens en toestemming."
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "error",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "The enquiry could not be recorded. Please try again."
+        },
+        "fr": {
+          "title": "La demande n’a pas pu être enregistrée. Réessayez."
+        },
+        "de": {
+          "title": "Die Anfrage konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+        },
+        "nl": {
+          "title": "De vraag kon niet worden geregistreerd. Probeer opnieuw."
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "form-labels",
+      "key": "unavailable",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "Contact forms are not currently available."
+        },
+        "fr": {
+          "title": "Les formulaires de contact ne sont pas disponibles actuellement."
+        },
+        "de": {
+          "title": "Kontaktformulare sind derzeit nicht verfügbar."
+        },
+        "nl": {
+          "title": "Contactformulieren zijn momenteel niet beschikbaar."
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "templates",
+      "key": "contact-notification",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "New website enquiry",
+          "body": "A new enquiry is available in the administration panel. Reference: {{reference}}."
+        },
+        "fr": {
+          "title": "Nouvelle demande sur le site",
+          "body": "Une demande est disponible dans l’administration. Référence : {{reference}}."
+        },
+        "de": {
+          "title": "Neue Website-Anfrage",
+          "body": "Eine Anfrage ist im Verwaltungsbereich verfügbar. Referenz: {{reference}}."
+        },
+        "nl": {
+          "title": "Nieuwe websitevraag",
+          "body": "Er is een vraag beschikbaar in het beheerpaneel. Referentie: {{reference}}."
+        }
+      },
+      "order": 0
+    },
+    {
+      "section": "templates",
+      "key": "callback-notification",
+      "data": {},
+      "t": {
+        "en": {
+          "title": "New website enquiry",
+          "body": "A new enquiry is available in the administration panel. Reference: {{reference}}."
+        },
+        "fr": {
+          "title": "Nouvelle demande sur le site",
+          "body": "Une demande est disponible dans l’administration. Référence : {{reference}}."
+        },
+        "de": {
+          "title": "Neue Website-Anfrage",
+          "body": "Eine Anfrage ist im Verwaltungsbereich verfügbar. Referenz: {{reference}}."
+        },
+        "nl": {
+          "title": "Nieuwe websitevraag",
+          "body": "Er is een vraag beschikbaar in het beheerpaneel. Referentie: {{reference}}."
+        }
+      },
+      "order": 0
+    }
+  ],
+  "identity": {
+    "brand": "Quint Private Equity"
+  },
+  "seo": {
+    "canonical": "https://quintprivateequity.com",
+    "indexable": 0
+  }
+}
