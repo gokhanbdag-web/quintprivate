@@ -1,0 +1,40 @@
+<?php
+declare(strict_types=1);
+namespace Quint\Http;
+use Quint\Core\Http;
+use Quint\Security\Auth;
+use Quint\Security\Session;
+
+final class AdminController
+{
+    private Auth $auth;
+    public function __construct(Auth $auth) { $this->auth = $auth; }
+
+    public function handle(string $path, string $method): void
+    {
+        if ($path === '/admin/login') {
+            if ($method === 'GET' && $this->auth->can('admin.access')) { Http::redirect('/admin'); return; }
+            $data = ['title'=>'Administrator sign in'];
+            if ($method === 'POST') {
+                if (!Session::valid(Http::post('csrf'))) { Http::fail(403); return; }
+                $result = $this->auth->login(Http::post('email'), Http::post('password'), (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+                if ($result === 'ok') { Http::redirect('/admin'); return; }
+                http_response_code($result === 'limited' ? 429 : 403);
+                $data['error'] = 'Sign in unsuccessful.';
+            }
+            View::render('login', $data);
+            return;
+        }
+        if ($path === '/admin/logout') {
+            if ($method !== 'POST') { Http::fail(405); return; }
+            if (!Session::valid(Http::post('csrf'))) { Http::fail(403); return; }
+            Session::clear();
+            Http::redirect('/admin/login');
+            return;
+        }
+        if ($path !== '/admin') { Http::fail(404); return; }
+        if ($method !== 'GET') { Http::fail(405); return; }
+        if (!$this->auth->can('admin.access')) { Http::redirect('/admin/login'); return; }
+        View::render('admin', ['title'=>'Administration']);
+    }
+}

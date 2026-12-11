@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export QUINT_STORAGE_DIR="$(mktemp -d)"
+export QUINT_ALLOW_HTTP=1
+port=8099
+base="http://127.0.0.1:$port"
+cookies="$QUINT_STORAGE_DIR/cookies"
+body="$QUINT_STORAGE_DIR/body"
+headers="$QUINT_STORAGE_DIR/headers"
+php -S "127.0.0.1:$port" tests/router.php >"$QUINT_STORAGE_DIR/server.log" 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true; rm -rf "$QUINT_STORAGE_DIR"' EXIT
+status() { curl -sS -b "$cookies" -c "$cookies" -D "$headers" -o "$body" -w '%{http_code}' "$@"; }
+csrf() { sed -n 's/.*name="csrf" value="\([a-f0-9]*\)".*/\1/p' "$body" | head -1; }
+expect() { if [[ "$1" != "$2" ]]; then echo "Unexpected HTTP status: $1 (expected $2)" >&2; cat "$QUINT_STORAGE_DIR/server.log" >&2; exit 1; fi; }
+for i in $(seq 1 30); do curl -s -o /dev/null "$base/" && break; sleep 1; done
+expect "$(status "$base/install")" 503
+token="$(php bin/install-token.php)"
+expect "$(status "$base/install")" 200
+install_csrf="$(csrf)"
+test -n "$install_csrf"
+expect "$(status -X POST --data 'csrf=wrong' "$base/install")" 403
+expect "$(status -X POST --data-urlencode "csrf=$install_csrf" --data 'token=wrong' "$base/install")" 403
+expect "$(status -X POST --data-urlencode "csrf=$install_csrf" --data-urlencode "token=$token" --data-urlencode "host=${DB_HOST:-127.0.0.1}" --data-urlencode "port=${DB_PORT:-3306}" --data-urlencode "name=${DB_NAME:-quint_test}" --data-urlencode "user=${DB_USER:-quint}" --data-urlencode "password=${DB_PASSWORD:-quint_ci_only}" --data-urlencode 'email=admin@example.test' --data-urlencode 'admin_password=test-password-12345' "$base/install")" 303
+test -f "$QUINT_STORAGE_DIR/config.json"
+test ! -f "$QUINT_STORAGE_DIR/install.token"
+expect "$(status "$base/install")" 404
+expect "$(status "$base/admin")" 303
+expect "$(status "$base/admin/login")" 200
+grep -qi 'Content-Security-Policy:' "$headers"
+login_csrf="$(csrf)"
+expect "$(status -X POST --data 'csrf=wrong' "$base/admin/login")" 403
+expect "$(status -X POST --data-urlencode "csrf=$login_csrf" --data 'email=admin@example.test&password=wrong' "$base/admin/login")" 403
+expect "$(status -X POST --data-urlencode "csrf=$login_csrf" --data 'email=admin@example.test&password=test-password-12345' "$base/admin/login")" 303
+expect "$(status "$base/admin")" 200
+logout_csrf="$(csrf)"
+expect "$(status "$base/admin/logout")" 405
+expect "$(status -X POST --data 'csrf=wrong' "$base/admin/logout")" 403
+expect "$(status -X POST --data-urlencode "csrf=$logout_csrf" "$base/admin/logout")" 303
+expect "$(status "$base/admin")" 303
+expect "$(status "$base/storage/config.json")" 403
+expect "$(status "$base/database/schema.sql")" 403
+expect "$(status "$base/")" 404
+php tests/core.php
+for lang in en fr de nl; do
+  path="/$lang/"
+  [[ "$lang" != en ]] || path="/"
+  expect "$(status "$base$path")" 200
+  grep -q "Test $lang" "$body"
+  grep -q '&lt;script&gt;' "$body"
+  ! grep -q '<script>alert' "$body"
+done
+expect "$(status "$base/fr/a/b")" 404
+php bin/scheduler.php
+echo "HTTP integration assertions passed"
