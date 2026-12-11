@@ -20,6 +20,7 @@ foreach([1,2,3] as $i){$xml.='<Cube time="'.gmdate('Y-m-d',time()-$i*86400).'"><
 $xml.='</Cube></gesmes:Envelope>';
 ecbReject(fn()=>EcbMarketProvider::parse('<not-an-ecb-feed/>'));
 ecbReject(fn()=>EcbMarketProvider::parse(str_replace('1.0855','-1',$xml)));
+$parsed=EcbMarketProvider::parse($xml);ecbCheck(count($parsed['EUR/USD']??[])===3,'Namespaced XML observations parsed');
 $http=new class($xml) implements Transport{
     public int $calls=0;public bool $fail=false;private string $xml;
     public function __construct(string $xml){$this->xml=$xml;}
@@ -32,10 +33,18 @@ $db->exec('DELETE FROM automation_cache');
 MarketJob::refreshEcb($db,$http);ecbCheck($http->calls===1,'One XML request for all currencies');
 MarketJob::refreshEcb($db,$http);ecbCheck($http->calls===1,'Cached daily rates');
 foreach(['en','fr','de','nl'] as $l){$market=(new SiteData($db,$l))->markets('hero')[0];$q=$market['quote'];ecbCheck($q!==null&&$q['source_name']===EcbMarketProvider::SOURCE&&$q['date_only']&&$q['currency']==='USD'&&(float)$q['price']===1.0855&&count($q['values'])===3,'Public daily rate '.$l);}
+foreach(['en','fr','de','nl'] as $l){
+    $site=new SiteData($db,$l);$market=$site->markets('hero')[0];$e=[\Quint\Core\Http::class,'escape'];
+    ob_start();require dirname(__DIR__).'/app/Views/site/chart.php';$html=ob_get_clean();
+    ecbCheck(strpos($html,'<polyline')!==false&&strpos($html,'ECB statistics')!==false&&strpos($html,'1.0855')!==false&&strpos($html,' UTC')===false,'Rendered daily chart '.$l);
+}
+$db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='markets.refresh'");
+$auto=new \Quint\Jobs\Scheduler($db,['markets.refresh'=>fn()=>MarketJob::run($db,$http),'maintenance.cleanup'=>static function():void{},'inquiries.notify'=>static function():void{}]);
+ecbCheck($auto->run()===0&&$http->calls===1&&$db->query("SELECT last_status FROM scheduled_jobs WHERE job_key='markets.refresh'")->fetchColumn()==='success','Automatic refresh through scheduler');
 ecbCheck((new SiteData($db,'en'))->markets('detail')[0]['quote']===null,'Unsupported custom instrument falsely quoted');
 $db->exec('DELETE FROM automation_cache');$http->fail=true;ecbReject(fn()=>MarketJob::refreshEcb($db,$http));
 ecbCheck((new SiteData($db,'en'))->markets('hero')[0]['quote']!==null,'Last good ECB rate lost');
 $db->exec("UPDATE market_snapshots SET observed_at=UTC_TIMESTAMP()-INTERVAL 8 DAY WHERE source_name='ECB statistics'");
 ecbCheck((new SiteData($db,'en'))->markets('hero')[0]['quote']===null,'Expired ECB rate visible');
 $s->save('market-settings',['enabled'=>'0']);$r->delete('markets',$custom);
-echo "Free ECB acceptance passed: no key, migration, one request, cache, date-only attribution, failure and expiry (isolated fixture)\n";
+echo "Free ECB acceptance passed: no key, migration, one request, cache, four-language chart rendering, scheduler, date-only attribution, failure and expiry (isolated fixture)\n";

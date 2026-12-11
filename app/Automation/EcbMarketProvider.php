@@ -24,16 +24,22 @@ final class EcbMarketProvider
             if(!is_array($days)||count($days)<2||count($days)>100){throw new \RuntimeException('ecb_invalid_days');}
             $out=[];$seen=[];$tz=new \DateTimeZone('UTC');
             foreach($days as $day){
-                $date=(string)$day['time'];$d=\DateTimeImmutable::createFromFormat('!Y-m-d',$date,$tz);
+                $date=(string)($day->xpath('@time')[0]??'');$d=\DateTimeImmutable::createFromFormat('!Y-m-d',$date,$tz);
                 if(!$d||$d->format('Y-m-d')!==$date||$d->getTimestamp()>time()||$d->getTimestamp()<time()-110*86400||isset($seen[$date])){throw new \RuntimeException('ecb_invalid_date');}
                 $seen[$date]=true;
-                foreach($day->children('http://www.ecb.int/vocabulary/2002-08-01/eurofxref') as $row){
-                    $symbol='EUR/'.(string)$row['currency'];if(!self::supported($symbol)){continue;}
-                    $rate=(string)$row['rate'];
+                $rows=$day->xpath('./*[local-name()="Cube" and namespace-uri()="http://www.ecb.int/vocabulary/2002-08-01/eurofxref"]');
+                if(!is_array($rows)||!$rows){throw new \RuntimeException('ecb_missing_rates');}
+                foreach($rows as $row){
+                    $currency=(string)($row->xpath('@currency')[0]??'');
+                    $rate=(string)($row->xpath('@rate')[0]??'');
+                    if(!preg_match('/^[A-Z]{3}$/D',$currency)){throw new \RuntimeException('ecb_invalid_currency');}
+                    $symbol='EUR/'.$currency;
+                    if(!self::supported($symbol)){continue;}
                     if(!preg_match('/^[0-9]+(?:\.[0-9]{1,8})?$/D',$rate)||!is_finite((float)$rate)||(float)$rate<=0||(float)$rate>=1000000000000||isset($out[$symbol][$d->getTimestamp()])){throw new \RuntimeException('ecb_invalid_rate');}
                     $out[$symbol][$d->getTimestamp()]=['time'=>$d->getTimestamp(),'value'=>(float)$rate];
                 }
             }
+            if(!$out){throw new \RuntimeException('ecb_missing_supported_rates');}
             return $out;
         }finally{libxml_clear_errors();libxml_use_internal_errors($old);}
     }
