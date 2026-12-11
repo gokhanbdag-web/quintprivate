@@ -1,0 +1,110 @@
+<?php
+declare(strict_types=1);
+namespace Quint\Admin;
+use PDO;
+use Quint\Core\Http;
+use Quint\Security\Auth;
+use Quint\Security\Session;
+
+final class Panel
+{
+    private PDO $db;
+    private Auth $auth;
+    public function __construct(PDO $db,Auth $auth){$this->db=$db;$this->auth=$auth;}
+    public function handle(string $path,string $method): void
+    {
+        if(!preg_match('#^/admin(?:/([a-z-]+)(?:/(new|[1-9][0-9]{0,17}))?)?$#D',$path,$m)){Http::fail(404);return;}
+        $section=$m[1]??'dashboard';$target=$m[2]??'';$id=ctype_digit($target)?(int)$target:0;
+        $records=Registry::records();$settings=Registry::settings();
+        $permissions=['dashboard'=>'admin.access','pages'=>'content.manage','users'=>'users.manage','roles'=>'users.manage','callback'=>'inquiries.manage','contact'=>'inquiries.manage','audit'=>'audit.view','automation'=>'settings.manage'];
+        foreach($records+$settings as $key=>$def){$permissions[$key]=$def[1];}
+        if(!isset($permissions[$section])){Http::fail(404);return;}
+        if(!$this->auth->can($permissions[$section])){Http::fail(403);return;}
+        if(($section==='dashboard'||$section==='audit'||$section==='automation'||isset($settings[$section]))&&$target!==''){Http::fail(404);return;}
+        if(in_array($section,['callback','contact'],true)&&$target==='new'){Http::fail(404);return;}
+        $error='';$notice='';
+        if($method==='POST'){
+            if(!Session::valid(Http::post('csrf'))){Http::fail(403);return;}
+            try{
+                $result=$this->mutate($section,$target,$id);
+                if($result===null){return;}
+                Http::redirect($result);return;
+            }catch(\InvalidArgumentException $e){http_response_code(400);$error=$e->getMessage();}
+            catch(\PDOException $e){http_response_code(409);$error='The change could not be saved. Check duplicate keys, links and concurrent updates.';}
+            catch(\Throwable $e){http_response_code(500);$error='The operation could not be completed. Check the configuration.';}
+        }
+        $this->render($section,$target,$id,$permissions,$error,$notice);
+    }
+    private function mutate(string $section,string $target,int $id): ?string
+    {
+        $action=Http::post('action');$path='/admin/'.$section;
+        if(isset(Registry::settings()[$section])){
+            if($action==='save'){(new Settings($this->db))->save($section,is_array($_POST['data']??null)?$_POST['data']:[],is_array($_POST['clear']??null)?$_POST['clear']:[]);return $path.'?saved=1';}
+            if($section==='identity'&&$action==='upload'){Media::upload($this->db,Http::post('slot'),is_array($_FILES['image']??null)?$_FILES['image']:[]);return $path.'?saved=1';}
+            if($section==='smtp'&&$action==='test'){
+                if(!$this->auth->consume('smtp-test',(string)$_SESSION['uid'],5)){throw new \InvalidArgumentException('Test email rate limit reached.');}
+                Mail::send((new Settings($this->db))->get('smtp',true),Http::post('recipient'),'Quint SMTP connection test','The SMTP test message was sent using your saved settings.');
+                Audit::log($this->db,'test','smtp','connection');return $path.'?saved=1';
+            }
+            Http::fail(405);return null;
+        }
+        if($section==='dashboard'||$section==='audit'||$section==='automation'||$target===''){Http::fail(405);return null;}
+        if(in_array($section,['callback','contact'],true)){
+            if(!$id){Http::fail(404);return null;}
+            (new Inquiries($this->db))->change($section,$id,$action,Http::post('status'));
+            return $action==='delete'?$path.'?saved=1':$path.'/'.$id.'?saved=1';
+        }
+        if(!in_array($action,['save','delete'],true)||($action==='delete'&&!$id)){Http::fail(405);return null;}
+        $repo=$section==='pages'?new PageEditor($this->db):($section==='users'?new Accounts($this->db):($section==='roles'?new Roles($this->db):new Records($this->db)));
+        if($action==='delete'){
+            if($repo instanceof Records){$repo->delete($section,$id);}else{$repo->delete($id);}
+            return $path.'?saved=1';
+        }
+        $id=$repo instanceof Records?$repo->save($section,$id,$_POST):$repo->save($id,$_POST);
+        return $path.'/'.$id.'?saved=1';
+    }
+    private function render(string $section,string $target,int $id,array $permissions,string $error,string $notice): void
+    {
+        $defs=Registry::records()+Registry::settings();
+        $labels=['dashboard'=>'Dashboard','pages'=>'Pages','users'=>'Users','roles'=>'Roles & permissions','callback'=>'Callback requests','contact'=>'Contact messages','audit'=>'Audit log','automation'=>'Automation status'];
+        foreach($defs as $key=>$def){$labels[$key]=$def[0];}
+        $nav=[];foreach($labels as $key=>$label){if($this->auth->can($permissions[$key])){$nav[$key]=$label;}}
+        $p=filter_var($_GET['p']??1,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100000]]);
+        $page=$p===false?1:$p;$offset=($page-1)*50;
+        $data=['title'=>$labels[$section],'section'=>$section,'nav'=>$nav,'error'=>$error,'notice'=>($_GET['saved']??'')==='1'&&$error===''?'Saved successfully.':$notice,'page'=>$page,'target'=>$target,'id'=>$id];
+        if($section==='dashboard'){$data['screen']='dashboard';$data['cards']=Dashboard::data($this->db,$this->auth);}
+        elseif(isset(Registry::settings()[$section])){$data['screen']='settings';$data['fields']=$defs[$section][2];$data['values']=(new Settings($this->db))->get($section);}
+        elseif($section==='automation'){
+            $data['screen']='automation';
+            $data['jobs']=$this->db->query('SELECT job_key,enabled,interval_seconds,next_run,last_status FROM scheduled_jobs ORDER BY job_key')->fetchAll();
+            $data['events']=$this->db->query('SELECT component,event_code,created_at FROM automation_events ORDER BY id DESC LIMIT 50')->fetchAll();
+            $q=$this->db->prepare('SELECT reserved_chars FROM translation_usage WHERE month_key=?');$q->execute([gmdate('Y-m')]);$data['usage']=(int)$q->fetchColumn();
+            $data['quota']=(new Settings($this->db))->get('translation')['monthly_limit'];
+            $data['imports']=(new \Quint\Automation\NewsImporter($this->db))->countToday();
+            $data['notifications']=$this->db->query('SELECT status,COUNT(*) AS total FROM inquiry_notifications GROUP BY status')->fetchAll();
+        }
+        elseif($section==='audit'){
+            $data['screen']='audit';$data['rows']=$this->db->query('SELECT id,actor_id,action,resource,resource_id,created_at FROM audit_log ORDER BY id DESC LIMIT 50 OFFSET '.$offset)->fetchAll();$data['total']=(int)$this->db->query('SELECT COUNT(*) FROM audit_log')->fetchColumn();
+        }
+        elseif(in_array($section,['callback','contact'],true)){
+            $repo=new Inquiries($this->db);
+            $data['screen']=$target===''?'inquiries':'inquiry';
+            if($target===''){$data['rows']=$repo->all($section,$offset);$data['total']=$repo->count($section);}else{$data['record']=$repo->get($section,$id);if(!$data['record']){Http::fail(404);return;}}
+        }
+        else{
+            $repo=$section==='pages'?new PageEditor($this->db):($section==='users'?new Accounts($this->db):($section==='roles'?new Roles($this->db):new Records($this->db)));
+            $data['screen']=$target===''?'list':($section==='users'?'user':($section==='roles'?'role':'editor'));
+            if($target===''){$data['rows']=$repo instanceof Records?$repo->all($section,$offset):$repo->all($offset);$data['total']=$repo instanceof Records?$repo->count($section):$repo->count();}
+            else{
+                $data['record']=$id?($repo instanceof Records?$repo->get($section,$id):$repo->get($id)):[];
+                if($id&&!$data['record']){Http::fail(404);return;}
+                if($section==='users'){$data['roles']=$repo->roles();}
+                elseif($section==='roles'){} 
+                elseif($section==='pages'){$data['common']=[];$data['localized']=['slug'=>['Localized URL slug','text'],'title'=>['Page title','text'],'body'=>['Page content (plain text)','textarea'],'seo_title'=>['SEO title','text'],'seo_description'=>['SEO description','textarea']];}
+                else{$data['common']=$defs[$section][2];$data['localized']=$defs[$section][3];}
+            }
+            if($section==='users'&&$target===''){$data['roles_matrix']=$repo->permissions();}
+        }
+        PanelView::render($data);
+    }
+}

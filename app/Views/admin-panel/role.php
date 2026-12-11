@@ -1,0 +1,7 @@
+<?php $record=$data['record'];$id=$data['id'];$url=$base.'/'.($id?:'new');$protected=($record['name']??'')==='administrator'; ?>
+<section class="panel-card"><form method="post" action="<?= $e($url) ?>"><input type="hidden" name="csrf" value="<?= $e($csrf) ?>"><input type="hidden" name="action" value="save">
+<label class="form-label" for="role-name">Role name</label><input class="form-control mb-3" name="name" id="role-name" value="<?= $e($record['name']??'') ?>" <?= $id?'readonly':'required' ?>>
+<p>Administration access is included. User and role management is reserved for the administrator role.</p>
+<?php foreach(\Quint\Admin\Roles::GRANTS as $grant): ?><label class="d-block mb-2"><input type="checkbox" name="grants[]" value="<?= $e($grant) ?>" <?= in_array($grant,$record['permissions']??[],true)?'checked':'' ?> <?= $protected?'disabled':'' ?>> <?= $e($grant) ?></label><?php endforeach; ?>
+<?php if(!$protected): ?><button class="btn btn-primary">Save role</button><?php else: ?><p>Built-in administrator permissions cannot be changed.</p><?php endif; ?></form></section>
+<?php if($id&&!in_array($record['name'],['administrator','editor'],true)): ?><details class="panel-card mt-3"><summary>Delete role</summary><p>Reassign any accounts using this role before deleting.</p><form method="post" action="<?= $e($url) ?>"><input type="hidden" name="csrf" value="<?= $e($csrf) ?>"><button class="btn btn-outline-danger" name="action" value="delete">Confirm deletion</button></form></details><?php endif; ?>

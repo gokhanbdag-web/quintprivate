@@ -1,0 +1,60 @@
+# Test results
+
+Session 1 implementation commit: verified 24/24 successful. Closing commit e7c19faa543a4d6c924402b045295f4f7ef23cae verified 24/24 before session 2.
+
+Configured matrix: PHP 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 × MySQL 8 and MariaDB 10.11 = 12 jobs per event (push and pull_request).
+
+Tests: PHP syntax; setup token and CSRF; single-use installation; authentication, bad password and logout; protected storage routes; locale routing and database-backed public content; HTML escaping; roles and revocation; persistent rate limiting; scheduler due execution, duplicate suppression, mutual exclusion and failure retry.
+
+The built-in HTTP server tests the application routing; actual Apache/Nginx access rules and HTTPS configuration must be verified on deployment. No live deployment or external API test is claimed.
+
+## Verified matrix — implementation commit
+
+| PHP | MySQL push | MySQL PR | MariaDB push | MariaDB PR |
+|---|---|---|---|---|
+| 8.0 | Pass | Pass | Pass | Pass |
+| 8.1 | Pass | Pass | Pass | Pass |
+| 8.2 | Pass | Pass | Pass | Pass |
+| 8.3 | Pass | Pass | Pass | Pass |
+| 8.4 | Pass | Pass | Pass | Pass |
+| 8.5 | Pass | Pass | Pass | Pass |
+
+Core implementation verification: 24/24 successful CI jobs on `cb24651f718f202619225e2d5734e6f38e523790` (12 push + 12 pull request). [Push run](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48784985078) · [PR run](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48784985692). Closing commit verified: [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48799817735), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48799826540). Production web server/TLS validation remains a deployment prerequisite.
+
+## Session 2 acceptance
+
+Initial session 2 and enhanced acceptance results verified below. Same 24 jobs. Added admin service and HTTP tests: localized CRUD and duplicate slug rollback, menu hierarchy/cycles and dependent records, feed rights and URL validation, news translations, string synchronization, secret encryption and masking, quota and license bounds, appearance, role grants and privilege escalation, account reset session revocation, inbox status/delete and isolation, email templates/header safety, audit, all admin routes, CSRF, public page readback, image upload and private paths, editor permission checks. Actual SMTP credentials and public form delivery are not tested in CI. Production TLS/web-server validation remains pending; browser screenshot review recorded below.
+
+First session 2 CI failure observed on PHP 8.1/MariaDB push: the test called a nonexistent Inquiries::delete method. Corrected the acceptance test to exercise the same change(..., 'delete', ...) path used by the panel. Corrected commit verified 24/24.
+
+
+Session 2 implementation evidence: `78451346d8aeabfe5cd8330e4b0ac9dbe9aa04db` passed all 24 jobs (12 push and 12 PR). [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48825283036), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48825294117). Subsequent browser and acceptance improvements require a fresh full CI verification. Live SMTP credentials, actual production HTTPS and third-party service integration remain deployment or later-session checks; no live test is claimed.
+
+Enhanced acceptance: added browser coverage within existing PHP 8.4/MySQL push and PR jobs (matrix stays 24), accessible tabs, screenshots, generic section CRUD, malformed grant rejection, local asset URL validation and partial settings persistence. Tests passed 24/24 on the enhanced commit.
+
+
+Enhanced session 2 commit `e456205ec6ad3cc8f67b89d17ffae7f1e716fe64`: verified 24/24 (12 push + 12 PR), including real Chromium desktop/mobile acceptance in both PHP 8.4/MySQL jobs. [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48830152286), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48830164776). Both logs confirm successful admin service, HTTP/access-control, browser and Core tests. [PR screenshots](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48830164776/artifacts/16547188322): downloaded and inspected all 16 images (eight desktop and eight mobile). Findings: desktop layout legible; mobile navigation occupied excessive vertical space and narrow list tables could obscure actions. Closing candidate adds grouped navigation, mobile collapsed-by-default workspace menu and adaptive labeled table rows, with browser assertions for opening/navigation and visible unclipped actions. Fresh 24/24 CI and revised screenshot review are required before closing session 2. No production deployment or live SMTP credentials verified.
+
+
+Session 2 closing evidence: `6b981a130899933c1b007f7a758fe3baee4e7458` verified 24/24, [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48831554011), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48831565289); desktop/mobile browser acceptance and revised screenshot artifacts confirmed. Session 3 implementation is submitted; new-head CI and visual acceptance remain pending. No main merge.
+
+## Session 3 acceptance
+
+New tests added: idempotent seed, four-language pages and navigation, six information tiles, three chart slots, no fabricated data, privacy gating, form validation, honeypot, rate limits, queue persistence, theme persistence, source/timestamp snapshot fixture, redirects, canonical/hreflang, sitemap/robots, localized news URLs, desktop/mobile public browser screenshots and flag navigation. All 24 jobs run HTTP and database tests; PHP 8.4/MySQL push and PR additionally run Playwright. Initial results observed and recorded below. Live corporate identity, regulated activity, SMTP and market-provider verification remain unresolved; no public deployment.
+
+
+Session 3 implementation commit `9b9731c103b6bbe209c1d46b42d7eb55b710ea27` verified 24/24 (12 push, 12 PR). [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48840920936) · [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48840931371). Both PHP 8.4/MySQL jobs confirmed admin/site service, HTTP and browser acceptance. [PR artifact](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48840931371/artifacts/16552717763): downloaded and visually reviewed ten public images (four localized homepages and German contact, each desktop/mobile). Layout readable; inherited CI pixel logo hid brand and synthetic news polluted preview. Closing candidate isolates preview fixtures, restores palette, shows wordmark even when image is unavailable, expands contact screenshots to all languages, exercises browser submissions, requires a published privacy notice, records consent receipt and validates canonical origins. New head requires fresh 24/24 and screenshot review. Verified corporate identity, live SMTP and licensed data remain outstanding; no live deployment or unverified claims.
+
+
+Session 3 closure: `759480ce4ffe6c83c6b81b2f9cf6f15cd1e72e95` verified 24/24 ([Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48865525600), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48865533088)); 16 public screenshots visually reviewed, recorded in [PR closure comment](https://github.com/gokhanbdag-web/quintprivate/pull/1#issuecomment-7634412328). Session 4 implementation submitted; final CI, browser review and live provider/deployment gates remain open.
+
+## Session 4 acceptance
+
+Added isolated provider fixture tests: SSRF destination validation and XML entity rejection, RSS/Atom parsing and deduplication, five-item daily cap, source permission withdrawal, F0/S1 tier and key verification before translation, quota reservation, four-language persistence, market symbol/time/value validation, caching and failure retention, stale hiding, SMTP retry and delivery state, idempotent scheduling and migration. Existing 24-job PHP/database matrix and browser acceptance remain in place; automation status route added. Implementation results verified below. No production provider credentials or public display license have been supplied; no live data or email delivery claimed.
+
+
+## Session 4 verified implementation evidence
+
+`51efabe263c677740467ec1aac605ae9a59f06de` passed 24/24 (12 Push + 12 PR, PHP 8.0–8.5, MySQL 8/MariaDB 10.11). [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48874730947) · [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48874738488). Both PHP 8.4/MySQL logs explicitly confirm Core/admin/site service and HTTP assertions, isolated automation acceptance, repeat migration and Playwright browser acceptance. [PR screenshots](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48874738488/artifacts/16569985867): downloaded and visually reviewed 34 images (18 admin, 16 public; desktop/mobile). Four-language home/contact layouts and automation screen are readable. The maintenance failure on the captured admin screen is an intentional earlier scheduler failure fixture, not production evidence. Public market/news empty states contain no fabricated data. CI logs contain upstream Node/action and database container warnings; no failed job.
+
+Closing follow-up adds a migration fixture that removes the four new empty automation tables, reapplies the schema and compares pre-existing application row digests; preflight is exercised with and without the development HTTP override. Scheduler reactivation/interval changes now make the next run due immediately; a regression test covers reactivation. Fresh full CI is required on this follow-up commit. This is local/CI evidence only, not a real legacy production backup restoration or load benchmark. Cache/request reduction is covered by fixtures, but production concurrency, latency and TLS remain unverified. No approved live feed, real Azure F0 credentials, Twelve Data public-display license/account or real SMTP receipt is available. Production identity/privacy/authorization verification is also open. Do not mark project fully accepted or merge before these gates.

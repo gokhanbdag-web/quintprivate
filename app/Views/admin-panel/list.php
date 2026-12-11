@@ -1,0 +1,6 @@
+<section class="panel-card"><div class="panel-toolbar"><h2>Records</h2><a class="btn btn-primary" href="<?= $e($base.'/new') ?>">Create new</a></div>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th><?= $section==='users'?'Email':'Key' ?></th><?php if($section==='users'): ?><th>Role</th><?php endif; ?><th>Status</th><th>Action</th></tr></thead><tbody>
+<?php foreach($data['rows'] as $row): ?><tr><td><?= $e($row['record_key']??$row['email']) ?></td><?php if($section==='users'): ?><td><?= $e($row['role']) ?></td><?php endif; ?><td><span class="status-pill"><?= (int)($row['enabled']??$row['active'])?'Enabled':'Disabled' ?></span></td><td><a class="btn btn-sm btn-outline-secondary" href="<?= $e($base.'/'.(int)$row['id']) ?>">Edit</a></td></tr><?php endforeach; ?>
+<?php if(!$data['rows']): ?><tr><td colspan="4">No records yet.</td></tr><?php endif; ?></tbody></table></div>
+<?php require $views.'/pagination.php'; ?></section>
+<?php if($section==='users'): ?><section class="panel-card mt-3"><h2>Role permission matrix</h2><div class="table-responsive"><table class="table"><thead><tr><th>Role</th><th>Permission</th></tr></thead><tbody><?php foreach($data['roles_matrix'] as $row): ?><tr><td><?= $e($row['name']) ?></td><td><?= $e($row['permission']) ?></td></tr><?php endforeach; ?></tbody></table></div></section><?php endif; ?>

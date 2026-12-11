@@ -1,0 +1,95 @@
+<?php
+declare(strict_types=1);
+namespace Quint\Content;
+use PDO;
+use Quint\Admin\Settings;
+use Quint\Core\Locale;
+
+final class SiteData
+{
+    private PDO $db;
+    private string $locale;
+    public array $identity;
+    public array $appearance;
+    public array $forms;
+    public array $seo;
+    public array $marketSettings;
+    private array $strings=[];
+    private array $recordCache=[];
+    public function __construct(PDO $db,string $locale)
+    {
+        $this->db=$db;$this->locale=$locale;
+        $settings=new Settings($db);
+        $this->identity=$settings->get('identity');$this->appearance=$settings->get('appearance');
+        $this->forms=$settings->get('forms');$this->seo=$settings->get('seo');$this->marketSettings=$settings->get('market-settings');
+        $q=$db->prepare('SELECT string_key,value FROM localized_strings WHERE locale=?');$q->execute([$locale]);$this->strings=$q->fetchAll(PDO::FETCH_KEY_PAIR);
+        foreach($this->records('form-labels') as $row){$this->strings['form.'.$row['key']]=$row['text']['body']?:$row['text']['title'];}
+    }
+    public function label(string $key): string{return (string)($this->strings[$key]??'');}
+    public function records(string $section): array
+    {
+        if(isset($this->recordCache[$section])){return $this->recordCache[$section];}
+        $q=$this->db->prepare('SELECT r.id,r.record_key,r.payload,t.payload AS translation FROM admin_records r JOIN admin_record_translations t ON t.record_id=r.id WHERE r.section=? AND r.enabled=1 AND t.locale=? ORDER BY r.sort_order,r.id');
+        $q->execute([$section,$this->locale]);$out=[];
+        foreach($q->fetchAll() as $row){$out[]=['id'=>(int)$row['id'],'key'=>$row['record_key'],'data'=>json_decode($row['payload'],true,512,JSON_THROW_ON_ERROR),'text'=>json_decode($row['translation'],true,512,JSON_THROW_ON_ERROR)];}
+        return $this->recordCache[$section]=$out;
+    }
+    public function group(string $section,string $field,string $value):array{return array_values(array_filter($this->records($section),static fn(array $r):bool=>($r['data'][$field]??'')===$value));}
+    public function page(string $key): ?array
+    {
+        $q=$this->db->prepare('SELECT p.id,p.page_key,t.* FROM pages p JOIN page_translations t ON p.id=t.page_id WHERE p.page_key=? AND p.published=1 AND t.locale=?');$q->execute([$key,$this->locale]);return $q->fetch()?:null;
+    }
+    public function pageUrl(string $key): string
+    {
+        $p=$this->page($key);return $p?Locale::url($this->locale,$p['slug']):'';
+    }
+    public function formsAvailable():bool
+    {
+        $privacy=$this->page('privacy');
+        return !empty($this->forms['privacy_confirmed'])&&$privacy!==null&&trim($privacy['body'])!==''&&$this->page('contact')!==null;
+    }
+    public function asset(string $slot):string
+    {
+        $path=(string)($this->identity[$slot]??'');
+        return preg_match('#^/(?:assets/[a-zA-Z0-9_/-]+[.](?:png|svg)|media/(?:logo|favicon)/(?:png|jpg|webp))$#D',$path)&&strpos($path,'//')===false?$path:'';
+    }
+    public function news():array
+    {
+        $imports=$this->db->query("SELECT i.record_id,r.enabled,r.payload FROM rss_imports i LEFT JOIN admin_records r ON r.id=i.source_id AND r.section='rss' WHERE i.record_id IS NOT NULL")->fetchAll();
+        $blocked=[];
+        foreach($imports as $import){$p=json_decode($import['payload']??'{}',true);if(empty($import['enabled'])||empty($p['rights'])){$blocked[(int)$import['record_id']]=true;}}
+        $rows=array_filter($this->records('news'),static fn(array $r):bool=>!isset($blocked[$r['id']])&&($r['data']['published_at']??'')<=gmdate('Y-m-d H:i:s'));
+        usort($rows,static fn(array $a,array $b):int=>strcmp($b['data']['published_at'],$a['data']['published_at']));
+        return array_values($rows);
+    }
+    public function article(string $slug):?array
+    {
+        foreach($this->news() as $item){if(($item['text']['slug']??'')===$slug){return $item;}}return null;
+    }
+    public function articleAlternatives(int $id):array
+    {
+        $q=$this->db->prepare('SELECT locale,payload FROM admin_record_translations WHERE record_id=?');$q->execute([$id]);$out=[];
+        foreach($q->fetchAll() as $row){$t=json_decode($row['payload'],true);if(!empty($t['slug'])&&preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$t['slug'])){$out[]=['locale'=>$row['locale'],'slug'=>'news/'.$t['slug']];}}
+        return $out;
+    }
+    public function markets(string $region):array
+    {
+        $rows=$this->group('markets','region',$region);
+        foreach($rows as &$row){
+            $row['quote']=null;
+            if(!$this->marketSettings['enabled']||!$this->marketSettings['license_confirmed']||$this->marketSettings['provider']!=='twelve-data'||$this->marketSettings['api_key']!=='configured'){continue;}
+            $q=$this->db->prepare('SELECT * FROM market_snapshots WHERE record_id=? AND observed_at<=UTC_TIMESTAMP() AND observed_at>=UTC_TIMESTAMP() - INTERVAL 7 DAY');$q->execute([$row['id']]);$quote=$q->fetch();
+            if(!$quote||$quote['source_name']!=='Twelve Data'||!filter_var($quote['source_url'],FILTER_VALIDATE_URL)||parse_url($quote['source_url'],PHP_URL_SCHEME)!=='https'||trim($quote['source_name'])===''||!preg_match('/^[A-Z]{3,12}$/D',$quote['currency'])){continue;}
+            $series=json_decode($quote['series_json'],true);
+            if(!is_array($series)||count($series)<2||count($series)>1000){continue;}
+            $last=0;$values=[];$valid=true;
+            foreach($series as $point){
+                if(!is_array($point)||!isset($point['time'],$point['value'])||!is_int($point['time'])||$point['time']<=$last||$point['time']>strtotime($quote['observed_at'].' UTC')||!is_numeric($point['value'])||!is_finite((float)$point['value'])){$valid=false;break;}
+                $last=$point['time'];$values[]=(float)$point['value'];
+            }
+            if(!$valid){continue;}
+            $quote['values']=$values;$row['quote']=$quote;
+        }
+        unset($row);return $rows;
+    }
+}

@@ -1,0 +1,1 @@
+<div class="dashboard-cards"><?php foreach($data['cards'] as [$label,$value,$url]): ?><a class="panel-card metric" href="<?= $e($url) ?>"><span><?= $e($label) ?></span><strong><?= (int)$value ?></strong><small>Open section</small></a><?php endforeach; ?></div>

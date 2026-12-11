@@ -1,0 +1,111 @@
+<?php
+declare(strict_types=1);
+namespace Quint\Admin;
+use PDO;
+use Quint\Core\Locale;
+
+final class Records
+{
+    private PDO $db;
+    public function __construct(PDO $db) { $this->db=$db; }
+    public function all(string $section,int $offset=0): array
+    {
+        $q=$this->db->prepare('SELECT id,record_key,enabled,sort_order FROM admin_records WHERE section=? ORDER BY sort_order,id LIMIT 50 OFFSET '.max(0,$offset));
+        $q->execute([$section]); return $q->fetchAll();
+    }
+    public function count(string $section): int
+    {
+        $q=$this->db->prepare('SELECT COUNT(*) FROM admin_records WHERE section=?');$q->execute([$section]);return (int)$q->fetchColumn();
+    }
+    public function get(string $section,int $id): ?array
+    {
+        $q=$this->db->prepare('SELECT * FROM admin_records WHERE section=? AND id=?');
+        $q->execute([$section,$id]);$row=$q->fetch();
+        if (!$row) { return null; }
+        $row['payload']=json_decode($row['payload'],true,512,JSON_THROW_ON_ERROR);
+        $q=$this->db->prepare('SELECT locale,payload FROM admin_record_translations WHERE record_id=?');
+        $q->execute([$id]);$row['translations']=[];
+        foreach ($q->fetchAll() as $t) { $row['translations'][$t['locale']]=json_decode($t['payload'],true,512,JSON_THROW_ON_ERROR); }
+        return $row;
+    }
+    public function byKey(string $section,string $key): ?array
+    {
+        $q=$this->db->prepare('SELECT id FROM admin_records WHERE section=? AND record_key=?');$q->execute([$section,$key]);$id=$q->fetchColumn();
+        return $id===false?null:$this->get($section,(int)$id);
+    }
+    public function save(string $section,int $id,array $input): int
+    {
+        $def=Registry::records()[$section]??null;
+        if (!$def) { throw new \InvalidArgumentException('Unknown section.'); }
+        $key=Validation::key($input['record_key']??'');
+        $sort=Validation::integer($input['sort_order']??'0',0,100000);
+        $enabled=($input['enabled']??'')==='1'?1:0;
+        $payload=[];$translations=[];
+        foreach ($def[2] as $name=>$field) { $payload[$name]=Validation::field($field,$input['data'][$name]??Registry::defaultValue($field)); }
+        foreach (Locale::ALL as $locale) {
+            foreach ($def[3] as $name=>$field) { $translations[$locale][$name]=Validation::field($field,$input['t'][$locale][$name]??''); }
+            if ($enabled && trim((string)($translations[$locale]['title']??''))==='') { throw new \InvalidArgumentException('All four localized titles are required to enable an item.'); }
+            if ($section==='news' && $enabled && (strlen($translations[$locale]['slug'])>180 || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$translations[$locale]['slug']) || $translations[$locale]['body']==='')) { throw new \InvalidArgumentException('Published news needs slugs and summaries in every language.'); }
+            if ($section==='menus' && $enabled && $translations[$locale]['url']==='') { throw new \InvalidArgumentException('Enabled menu items need all localized links.'); }
+        }
+        $this->db->beginTransaction();
+        try {
+            $this->db->query('SELECT id FROM roles ORDER BY id FOR UPDATE')->fetchAll();
+            $existing=$id?$this->get($section,$id):null;
+            if ($id&&!$existing) { throw new \InvalidArgumentException('Record not found.'); }
+            if ($existing && $key!==$existing['record_key']) { throw new \InvalidArgumentException('Record keys cannot be changed after creation.'); }
+            if ($section==='menus') { $this->validateMenu($key,$payload); }
+            if (in_array($section,['news','rss'],true) && $payload['category']!=='' && !$this->byKey('categories',$payload['category'])) { throw new \InvalidArgumentException('Unknown category key.'); }
+            if ($section==='rss' && $enabled && ($payload['url']===''||!$payload['rights'])) { throw new \InvalidArgumentException('An enabled feed requires a URL and reuse permission.'); }
+            if ($section==='markets' && $enabled && $payload['symbol']==='') { throw new \InvalidArgumentException('A symbol is required.'); }
+            if ($section==='news' && $enabled) {
+                $date=\DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$payload['published_at'],new \DateTimeZone('UTC'));
+                if (!$date||$date->format('Y-m-d H:i:s')!==$payload['published_at']||$payload['source']===''||$payload['source_url']==='') { throw new \InvalidArgumentException('Source, URL and valid UTC date required.'); }
+                $q=$this->db->prepare("SELECT t.locale,t.payload FROM admin_record_translations t JOIN admin_records r ON r.id=t.record_id WHERE r.section='news' AND r.id<>?");
+                $q->execute([$id]);foreach($q->fetchAll() as $other){$v=json_decode($other['payload'],true);if(($v['slug']??'')===$translations[$other['locale']]['slug']){throw new \InvalidArgumentException('News slug already used.');}}
+            }
+            $json=json_encode($payload,JSON_THROW_ON_ERROR);
+            if ($id) {
+                $q=$this->db->prepare('UPDATE admin_records SET sort_order=?,enabled=?,payload=? WHERE section=? AND id=?');$q->execute([$sort,$enabled,$json,$section,$id]);
+            } else {
+                $q=$this->db->prepare('INSERT INTO admin_records(section,record_key,sort_order,enabled,payload) VALUES (?,?,?,?,?)');$q->execute([$section,$key,$sort,$enabled,$json]);$id=(int)$this->db->lastInsertId();
+            }
+            $q=$this->db->prepare('INSERT INTO admin_record_translations(record_id,locale,payload) VALUES (?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)');
+            foreach ($translations as $locale=>$data) { $q->execute([$id,$locale,json_encode($data,JSON_THROW_ON_ERROR)]); }
+            if($section==='markets'&&$existing&&$existing['payload']['symbol']!==$payload['symbol']){$q=$this->db->prepare('DELETE FROM market_snapshots WHERE record_id=?');$q->execute([$id]);}
+            if($section==='strings'){
+                $q=$this->db->prepare('INSERT INTO localized_strings(locale,string_key,value) VALUES (?,?,?) ON DUPLICATE KEY UPDATE value=VALUES(value)');
+                $d=$this->db->prepare('DELETE FROM localized_strings WHERE locale=? AND string_key=?');
+                foreach($translations as $locale=>$data){if($enabled){$q->execute([$locale,$key,$data['body']!==''?$data['body']:$data['title']]);}else{$d->execute([$locale,$key]);}}
+            }
+            Audit::log($this->db,'save',$section,(string)$id);$this->db->commit();return $id;
+        } catch (\Throwable $e) { $this->db->rollBack();throw $e; }
+    }
+    private function validateMenu(string $key,array $payload): void
+    {
+        $parent=$payload['parent'];$seen=[$key=>true];
+        while ($parent!=='') {
+            if (isset($seen[$parent])) { throw new \InvalidArgumentException('Menu cycle.'); }
+            $seen[$parent]=true;$row=$this->byKey('menus',$parent);
+            if (!$row||$row['payload']['location']!==$payload['location']) { throw new \InvalidArgumentException('Parent must exist in the same menu.'); }
+            $parent=$row['payload']['parent'];
+        }
+        $q=$this->db->query("SELECT payload FROM admin_records WHERE section='menus'");
+        foreach($q->fetchAll() as $row){$v=json_decode($row['payload'],true);if(($v['parent']??'')===$key&&$v['location']!==$payload['location']){throw new \InvalidArgumentException('Move child items first.');}}
+    }
+    public function delete(string $section,int $id): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->db->query('SELECT id FROM roles ORDER BY id FOR UPDATE')->fetchAll();
+            $record=$this->get($section,$id);
+            if (!$record) { throw new \InvalidArgumentException('Record not found.'); }
+            $key=$record['record_key'];
+            $q=$this->db->query("SELECT section,payload FROM admin_records WHERE section IN ('menus','news','rss')");
+            foreach($q->fetchAll() as $row){$v=json_decode($row['payload'],true);if(($section==='menus'&&$row['section']==='menus'&&($v['parent']??'')===$key)||($section==='categories'&&in_array($row['section'],['news','rss'],true)&&($v['category']??'')===$key)){throw new \InvalidArgumentException('Remove dependent records first.');}}
+            $q=$this->db->prepare('DELETE FROM admin_records WHERE section=? AND id=?');$q->execute([$section,$id]);
+            if($section==='strings'){$q=$this->db->prepare('DELETE FROM localized_strings WHERE string_key=?');$q->execute([$key]);}
+            Audit::log($this->db,'delete',$section,(string)$id);$this->db->commit();
+        } catch (\Throwable $e) {$this->db->rollBack();throw $e;}
+    }
+}

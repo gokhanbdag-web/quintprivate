@@ -1,0 +1,9 @@
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule ^(?:app|config|database|storage|tests|bin|vendor|docs|\.git|\.github)(?:/|$) - [F,L,NC]
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(?:README|FEATURES|TEST-RESULTS|DEVELOPMENT-PLAN)\.md$ - [F,L,NC]
+RewriteRule ^assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:css|js|png|svg|woff2)$ - [L]
+RewriteRule ^index\.php$ - [L]
+RewriteRule ^ index.php [L,QSA]

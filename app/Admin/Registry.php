@@ -1,0 +1,71 @@
+<?php
+declare(strict_types=1);
+namespace Quint\Admin;
+
+// Stable technical field names are contracts for sessions 3 and 4, not public copy.
+final class Registry
+{
+    public static function records(): array
+    {
+        $text=['Title','text'];
+        $body=['Content','textarea'];
+        $link=['Link','link'];
+        return [
+            'blocks'=>['Homepage blocks','content.manage',
+                ['region'=>['Section','select',['hero'=>'Hero','markets'=>'Market strip','services'=>'Services','overview'=>'Market overview','news'=>'News','callback'=>'Callback','custom'=>'Custom']]],
+                ['title'=>$text,'subtitle'=>['Subtitle','text'],'body'=>$body,'button'=>['Button label','text'],'url'=>$link]],
+            'menus'=>['Navigation menus','content.manage',
+                ['location'=>['Location','select',['header'=>'Header','utility'=>'Utility','footer'=>'Footer']],'parent'=>['Parent record key (blank for top level)','text']],
+                ['title'=>['Label','text'],'url'=>$link]],
+            'header'=>['Header content','content.manage',[],['title'=>$text,'body'=>$body,'button'=>['Button label','text'],'url'=>$link]],
+            'footer'=>['Footer content','content.manage',[],['title'=>$text,'body'=>$body,'url'=>$link]],
+            'categories'=>['News categories','content.manage',[],['title'=>$text,'body'=>$body]],
+            'news'=>['News articles','content.manage',
+                ['category'=>['Category key','text'],'source'=>['Source name','text'],'source_url'=>['Original source URL','url'],'published_at'=>['Publication date (UTC YYYY-MM-DD HH:MM:SS)','text']],
+                ['title'=>$text,'slug'=>['Localized slug','text'],'body'=>['Permitted summary','textarea'],'seo_title'=>['SEO title','text'],'seo_description'=>['SEO description','textarea']]],
+            'rss'=>['RSS sources','settings.manage',
+                ['url'=>['HTTPS feed URL','url'],'language'=>['Source language','select',['en'=>'English','fr'=>'French','de'=>'German','nl'=>'Flemish']],'category'=>['Category key','text'],'rights'=>['Permitted reuse confirmed','bool']],['title'=>$text]],
+            'markets'=>['Market instruments','settings.manage',
+                ['symbol'=>['Provider symbol','text'],'kind'=>['Asset class','select',['index'=>'Index','equity'=>'Equity','currency'=>'Currency','commodity'=>'Commodity','crypto'=>'Crypto']],'region'=>['Placement','select',['hero'=>'Hero','ticker'=>'Ticker','overview'=>'Overview','detail'=>'Detail']]],['title'=>$text,'body'=>$body]],
+            'templates'=>['Email templates','settings.manage',[],['title'=>['Subject','text'],'body'=>['Message body','textarea']]],
+            'legal'=>['Legal & company content','content.manage',[],['title'=>$text,'body'=>$body,'url'=>$link]],
+            'form-labels'=>['Form labels & messages','content.manage',[],['title'=>$text,'body'=>$body]],
+            'strings'=>['Site interface strings','content.manage',[],['title'=>['Value','text'],'body'=>['Long value','textarea']]],
+        ];
+    }
+    public static function settings(): array
+    {
+        return [
+            'identity'=>['Company identity','settings.manage',[
+                'brand'=>['Brand name','text'],'logo'=>['Logo local asset path','link'],'favicon'=>['Favicon local asset path','link'],'email'=>['Contact email','email'],'phone'=>['Contact telephone','text'],'website'=>['Canonical website URL','url'],
+            ]],
+            'appearance'=>['Appearance','settings.manage',[
+                'navy'=>['Primary color','color','#101D30'],'steel'=>['Secondary color','color','#20364D'],'gold'=>['Accent color','color','#B39A64'],'paper'=>['Background color','color','#F3F5F7'],'white'=>['Surface color','color','#FFFFFF'],'heading_font'=>['Heading font','select',['serif'=>'Georgia / serif','sans'=>'System sans']],'body_font'=>['Body font','select',['sans'=>'System sans','serif'=>'Georgia / serif']],
+            ]],
+            'forms'=>['Form configuration','settings.manage',[
+                'privacy_confirmed'=>['Identity, privacy notice and data controller details verified','bool',0],'callback_enabled'=>['Callback enabled','bool',0],'contact_enabled'=>['Contact enabled','bool',0],'notify_email'=>['Notification recipient','email'],'retention_days'=>['Retention days','number',1,3650,90],'callback_consent'=>['Require consent','bool',1],'contact_consent'=>['Require consent','bool',1],'callback_email'=>['Show callback email field','bool',1],'callback_country'=>['Show callback country field','bool',1],'contact_phone'=>['Show contact phone field','bool',1],
+            ]],
+            'translation'=>['Azure Translator F0','settings.manage',[
+                'enabled'=>['Automatic translation enabled','bool',0],'resource_id'=>['Azure F0 resource ID','text'],'region'=>['Azure region','text'],'api_key'=>['API key','secret'],'monthly_limit'=>['Monthly character limit','number',1,2000000,2000000],
+            ]],
+            'news-settings'=>['News automation settings','settings.manage',[
+                'enabled'=>['Automatic news enabled','bool',0],'daily_limit'=>['Daily article limit (maximum 5)','number',1,5,5],'interval'=>['Fetch interval in minutes','number',15,1440,60],'auto_publish'=>['Publish completed translations automatically','bool',0],
+            ]],
+            'market-settings'=>['Financial data settings','settings.manage',[
+                'enabled'=>['Market data enabled','bool',0],'provider'=>['Provider identifier (twelve-data)','text'],'api_key'=>['API key','secret'],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,15],'license_confirmed'=>['Display license confirmed','bool',0],
+            ]],
+            'smtp'=>['SMTP settings','settings.manage',[
+                'enabled'=>['Notifications enabled','bool',0],'host'=>['SMTP host','text'],'port'=>['SMTP port','number',1,65535,587],'security'=>['TLS mode','select',['starttls'=>'STARTTLS','tls'=>'Implicit TLS']],'username'=>['SMTP username','text'],'password'=>['SMTP password','secret'],'from_email'=>['From email','email'],'from_name'=>['From name','text'],
+            ]],
+            'seo'=>['Global SEO settings','settings.manage',[
+                'indexable'=>['Allow search indexing','bool',0],'canonical'=>['Canonical base URL','url'],'default_image'=>['Default social image URL','link'],
+            ]],
+        ];
+    }
+    public static function defaultValue(array $field)
+    {
+        if ($field[1]==='number') { return $field[4]??$field[2]; }
+        if ($field[1]==='select') { return (string) array_key_first($field[2]); }
+        return $field[2]??'';
+    }
+}

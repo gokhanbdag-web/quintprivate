@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+for lang in en fr de nl; do
+  prefix="/$lang"; [[ "$lang" != en ]] || prefix=""
+  expect "$(status "$base$prefix/")" 200
+  grep -q 'class="hero"' "$body"
+  grep -q 'hreflang="nl-BE"' "$body"
+  grep -q 'rel="canonical"' "$body"
+  grep -q 'class="service-card"' "$body"
+  grep -q 'class="chart-empty"' "$body"
+  ! grep -q 'class="price-line"' "$body"
+done
+expect "$(status "$base/en/")" 301
+expect "$(status "$base/about")" 301
+grep -qi 'Location: /about-site' "$headers"
+expect "$(status "$base/sitemap.xml")" 200
+grep -q 'https://quintprivateequity.com/fr/' "$body"
+grep -q 'hreflang="nl-BE"' "$body"
+expect "$(status "$base/robots.txt")" 200
+grep -q 'Sitemap:' "$body"
+expect "$(status "$base/theme.css")" 200
+grep -q -- '--navy:#102030' "$body"
+expect "$(status "$base/news/market-update")" 200
+grep -q 'Test publisher' "$body"
+expect "$(status "$base/contact")" 200
+token="$(csrf)"
+expect "$(status -X POST --data 'csrf=wrong' "$base/form-submit/contact")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'name=Test+user&email=test%40example.test&message=CI+HTTP+test&consent=1' "$base/form-submit/contact")" 303
+expect "$(status "$base/contact")" 200
+grep -q 'Your enquiry has been recorded' "$body"
+expect "$(status "$base/fr/contact")" 200
+token="$(csrf)"
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'name=Test+user&phone=%2B123456789&consent=1' "$base/fr/form-submit/callback")" 303
+expect "$(status "$base/fr/contact")" 200
+grep -q 'Votre demande a été enregistrée' "$body"
+echo "Site HTTP acceptance passed"

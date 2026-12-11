@@ -1,0 +1,11 @@
+:root {
+  --quint-navy: #101d30;
+  --quint-steel: #20364d;
+  --quint-gold: #b39a64;
+  --quint-paper: #f3f5f7;
+  --quint-white: #ffffff;
+}
+body { background: var(--quint-paper); color: var(--quint-navy); font-family: system-ui, sans-serif; }
+h1, h2 { font-family: Georgia, serif; }
+.core-shell { max-width: 720px; margin: 3rem auto; background: var(--quint-white); padding: clamp(1rem, 4vw, 2.5rem); border-top: 3px solid var(--quint-gold); }
+.btn-primary { --bs-btn-bg: var(--quint-navy); --bs-btn-border-color: var(--quint-navy); --bs-btn-hover-bg: var(--quint-steel); }
