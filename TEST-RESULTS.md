@@ -63,3 +63,8 @@ Closing follow-up adds a migration fixture that removes the four new empty autom
 ## PR #2 — Browser-only setup
 
 Prepared a no-SSH setup flow with private File Manager authorization, requirement checks, atomic starter content seeding, HTTPS origin confirmation, installation lock and interruption recovery, authenticated domain change and missing-content import, and hosting Cron Jobs instructions. Existing installations retain their DB and storage. CI covers missing/invalid setup authorization, complete four-language install without a CLI token/seed command, private-path protection, installation lockout, and domain move preserving edited content. New commit CI and actual shared-hosting verification pending. See docs/SHARED-HOSTING.md.
+
+
+## PR #3 — Direct browser setup
+
+At the operator's request, removed the mandatory setup key, CLI token and manual file creation. The installer opens directly and uses normal CSRF protection, existing installation locking, empty database validation and interrupted-install recovery. Four-language content and domain transfer remain unchanged. This intentionally removes proof of hosting ownership before first installation: use prompt setup or optional temporary hosting access restrictions. Existing installed sites remain locked. Full CI verification pending.
