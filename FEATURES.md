@@ -81,3 +81,8 @@ Prepared a no-SSH setup flow with private File Manager authorization, requiremen
 ## PR #3 — Direct browser setup
 
 At the operator's request, removed the mandatory setup key, CLI token and manual file creation. The installer opens directly and uses normal CSRF protection, existing installation locking, empty database validation and interrupted-install recovery. Four-language content and domain transfer remain unchanged. This intentionally removes proof of hosting ownership before first installation: use prompt setup or optional temporary hosting access restrictions. Existing installed sites remain locked. Full CI verification pending.
+
+
+## PR #4 — Free official ECB rates
+
+Added direct keyless ECB daily reference-rate provider, per-refresh XML reuse and cache, date-only source attribution, authenticated opt-in migration of untouched starter market cards to EUR/USD, EUR/GBP and EUR/CHF, and manual refresh without SSH. Existing custom records are preserved; unsupported symbols remain without quotes. Optional Twelve Data still requires its credentials and display rights. No real-time stock-index data is claimed for the free mode. CI fixture acceptance added; actual provider connectivity and final CI pending.
