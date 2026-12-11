@@ -10,4 +10,4 @@ Logo/favicon can be uploaded as PNG, JPEG, WebP (2 MB, 3000 px); stored privatel
 
 SMTP test sends a real message only when requested, using saved settings, TLS certificate validation and a rate limit. External connection and credentials need operator verification. Mail templates use plain text with named placeholders such as {{name}}. Never put sensitive customer information in notification templates unless necessary and authorized. The audit records identifiers and actions, not credentials or submitted personal text.
 
-CI uses a real database, HTTP server and curl, not a visual browser. The responsive CSS is implemented; desktop/mobile visual acceptance and live deployment checks remain open. No main merge.
+CI uses a real database, HTTP server and curl plus a Chromium desktop/mobile browser suite in the PHP 8.4/MySQL jobs. Screenshot artifacts are uploaded for review; human visual acceptance and live deployment checks remain open until verified. No main merge.

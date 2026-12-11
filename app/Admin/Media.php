@@ -13,6 +13,9 @@ final class Media
         $info=@getimagesize($file['tmp_name']);
         $types=[IMAGETYPE_PNG=>'png',IMAGETYPE_JPEG=>'jpg',IMAGETYPE_WEBP=>'webp'];
         if(!$info||!isset($types[$info[2]])||$info[0]<1||$info[1]<1||$info[0]>3000||$info[1]>3000){throw new \InvalidArgumentException('Unsupported image or dimensions.');}
+        $mime=(new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        $expected=[IMAGETYPE_PNG=>'image/png',IMAGETYPE_JPEG=>'image/jpeg',IMAGETYPE_WEBP=>'image/webp'];
+        if($mime!==$expected[$info[2]]){throw new \InvalidArgumentException('Image type mismatch.');}
         $ext=$types[$info[2]];$name='media-'.$slot.'.'.$ext;$tmp=tempnam(Storage::directory(),'upload-');
         if($tmp===false){throw new \RuntimeException('Upload unavailable.');}
         try{

@@ -27,7 +27,7 @@ final class Validation
     {
         $v=self::string($value,2048);
         if ($v==='') { return ''; }
-        if ($local && preg_match('#^/(?!/)[a-zA-Z0-9/_-]*$#D',$v)) { return $v; }
+        if ($local && preg_match('#^/(?!/)[a-zA-Z0-9/_.-]*$#D',$v) && !preg_match('#(?:^|/)\\.{1,2}(?:/|$)#D',$v) && strpos($v,'//')===false) { return $v; }
         $p=parse_url($v);
         if (!filter_var($v,FILTER_VALIDATE_URL) || !is_array($p) || ($p['scheme']??'')!=='https' || isset($p['user']) || isset($p['pass']) || !isset($p['host'])) {
             throw new \InvalidArgumentException('Use HTTPS or an allowed local path.');

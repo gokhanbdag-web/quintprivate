@@ -53,5 +53,6 @@ done
 expect "$(status "$base/fr/a/b")" 404
 php tests/admin.php
 source tests/admin-http.sh
+if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node tests/admin-browser.cjs; fi
 php bin/scheduler.php
 echo "HTTP integration assertions passed"

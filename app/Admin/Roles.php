@@ -19,7 +19,8 @@ final class Roles
     {
         $name=Validation::key($input['name']??'');if(strlen($name)>64||$name==='administrator'){throw new \InvalidArgumentException('Protected or invalid role name.');}
         $grants=$input['grants']??[];
-        if(!is_array($grants)||array_diff($grants,self::GRANTS)){throw new \InvalidArgumentException('Invalid role permission.');}
+        if(!is_array($grants)){throw new \InvalidArgumentException('Invalid role permission.');}
+        foreach($grants as $grant){if(!is_string($grant)||!in_array($grant,self::GRANTS,true)){throw new \InvalidArgumentException('Invalid role permission.');}}
         $this->db->beginTransaction();try{
             $this->db->query('SELECT id FROM roles ORDER BY id FOR UPDATE')->fetchAll();
             if($id){$old=$this->get($id);if(!$old||$old['name']==='administrator'||$old['name']!==$name){throw new \InvalidArgumentException('Protected role or changed name.');}}

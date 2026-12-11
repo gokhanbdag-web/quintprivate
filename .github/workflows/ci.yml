@@ -36,7 +36,20 @@ jobs:
           coverage: none
       - name: PHP syntax
         run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Set up browser acceptance
+        if: matrix.php == '8.4' && matrix.database == 'mysql:8.0'
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1 bootstrap@5.3.3
+          npx playwright install --with-deps chromium
       - name: Core integration
         env:
           DB_PORT: ${{ job.services.db.ports[3306] }}
+          QUINT_BROWSER_TEST: ${{ matrix.php == '8.4' && matrix.database == 'mysql:8.0' && '1' || '0' }}
         run: bash tests/integration.sh
+      - name: Upload browser screenshots
+        if: always() && matrix.php == '8.4' && matrix.database == 'mysql:8.0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-browser-${{ github.event_name }}
+          path: test-artifacts/admin
+          if-no-files-found: warn

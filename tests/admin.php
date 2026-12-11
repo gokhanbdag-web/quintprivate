@@ -95,4 +95,20 @@ verify(strpos(Mail::message('sender@example.test','Test','recipient@example.test
 rejected(fn()=>Mail::message('sender@example.test','Test','recipient@example.test',"Subject\r\nBcc: attacker@example.test",'Text'),'Mail header injection accepted');
 verify((int)$db->query('SELECT COUNT(*) FROM audit_log')->fetchColumn()>10,'Audit entries missing');
 verify(!(int)$db->query("SELECT COUNT(*) FROM audit_log WHERE resource_id LIKE '%test-secret%'")->fetchColumn(),'Audit leaked secret');
+foreach(['blocks','header','footer','legal','form-labels','markets'] as $section){
+    $common=$section==='markets'?['symbol'=>'TEST','kind'=>'index','region'=>'hero']:($section==='blocks'?['region'=>'hero']:[]);
+    $item=$records->save($section,0,['record_key'=>'coverage-'.$section,'enabled'=>'1','data'=>$common,'t'=>localized([])]);
+    $saved=$records->get($section,$item);
+    verify(count($saved['translations'])===4 && (int)$saved['enabled']===1,'Record create '.$section);
+    $records->save($section,$item,['record_key'=>'coverage-'.$section,'enabled'=>'0','data'=>$common,'t'=>localized(['title'=>'Updated'])]);
+    verify((int)$records->get($section,$item)['enabled']===0,'Record update '.$section);
+    $records->delete($section,$item);
+    verify($records->get($section,$item)===null,'Record delete '.$section);
+}
+verify(\Quint\Admin\Validation::url('/assets/logo.png',true)==='/assets/logo.png','Local image URL');
+rejected(fn()=>\Quint\Admin\Validation::url('/assets/../storage/key',true),'Traversal URL accepted');
+rejected(fn()=>$roles->save(0,['name'=>'nested','grants'=>[['content.manage']]]),'Nested grant accepted');
+$settings->save('identity',['logo'=>'/assets/logo.png','brand'=>'Test brand']);
+$settings->save('identity',['phone'=>'12345']);
+verify($settings->get('identity')['brand']==='Test brand','Partial save reset settings');
 echo "Admin service assertions passed\n";

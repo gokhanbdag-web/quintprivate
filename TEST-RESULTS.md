@@ -25,4 +25,9 @@ Core implementation verification: 24/24 successful CI jobs on `cb24651f718f20261
 
 New head: CI pending; no result claimed before observation. Same 24 jobs. Added admin service and HTTP tests: localized CRUD and duplicate slug rollback, menu hierarchy/cycles and dependent records, feed rights and URL validation, news translations, string synchronization, secret encryption and masking, quota and license bounds, appearance, role grants and privilege escalation, account reset session revocation, inbox status/delete and isolation, email templates/header safety, audit, all admin routes, CSRF, public page readback, image upload and private paths, editor permission checks. Actual SMTP credentials and public form delivery are not tested in CI. Browser visual inspection and production TLS/web-server validation are not yet performed.
 
-First session 2 CI failure observed on PHP 8.1/MariaDB push: the test called a nonexistent Inquiries::delete method. Corrected the acceptance test to exercise the same change(..., 'delete', ...) path used by the panel. Corrected commit verification pending.
+First session 2 CI failure observed on PHP 8.1/MariaDB push: the test called a nonexistent Inquiries::delete method. Corrected the acceptance test to exercise the same change(..., 'delete', ...) path used by the panel. Corrected commit verified 24/24.
+
+
+Session 2 implementation evidence: `78451346d8aeabfe5cd8330e4b0ac9dbe9aa04db` passed all 24 jobs (12 push and 12 PR). [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48825283036), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48825294117). Subsequent browser and acceptance improvements require a fresh full CI verification. Live SMTP credentials, actual production HTTPS and third-party service integration remain deployment or later-session checks; no live test is claimed.
+
+Enhanced acceptance: added browser coverage within existing PHP 8.4/MySQL push and PR jobs (matrix stays 24), accessible tabs, screenshots, generic section CRUD, malformed grant rejection, local asset URL validation and partial settings persistence. Tests not yet executed on the enhanced commit.
