@@ -33,7 +33,7 @@ final class Records
         $q=$this->db->prepare('SELECT id FROM admin_records WHERE section=? AND record_key=?');$q->execute([$section,$key]);$id=$q->fetchColumn();
         return $id===false?null:$this->get($section,(int)$id);
     }
-    public function save(string $section,int $id,array $input): int
+    public function save(string $section,int $id,array $input,bool $withinTransaction=false): int
     {
         $def=Registry::records()[$section]??null;
         if (!$def) { throw new \InvalidArgumentException('Unknown section.'); }
@@ -48,7 +48,8 @@ final class Records
             if ($section==='news' && $enabled && (strlen($translations[$locale]['slug'])>180 || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$translations[$locale]['slug']) || $translations[$locale]['body']==='')) { throw new \InvalidArgumentException('Published news needs slugs and summaries in every language.'); }
             if ($section==='menus' && $enabled && $translations[$locale]['url']==='') { throw new \InvalidArgumentException('Enabled menu items need all localized links.'); }
         }
-        $this->db->beginTransaction();
+        if($withinTransaction&&!$this->db->inTransaction()){throw new \LogicException('Missing outer transaction');}
+        if(!$withinTransaction){$this->db->beginTransaction();}
         try {
             $this->db->query('SELECT id FROM roles ORDER BY id FOR UPDATE')->fetchAll();
             $existing=$id?$this->get($section,$id):null;
@@ -78,8 +79,8 @@ final class Records
                 $d=$this->db->prepare('DELETE FROM localized_strings WHERE locale=? AND string_key=?');
                 foreach($translations as $locale=>$data){if($enabled){$q->execute([$locale,$key,$data['body']!==''?$data['body']:$data['title']]);}else{$d->execute([$locale,$key]);}}
             }
-            Audit::log($this->db,'save',$section,(string)$id);$this->db->commit();return $id;
-        } catch (\Throwable $e) { $this->db->rollBack();throw $e; }
+            Audit::log($this->db,'save',$section,(string)$id);if(!$withinTransaction){$this->db->commit();}return $id;
+        } catch (\Throwable $e) { if(!$withinTransaction&&$this->db->inTransaction()){$this->db->rollBack();}throw $e; }
     }
     private function validateMenu(string $key,array $payload): void
     {

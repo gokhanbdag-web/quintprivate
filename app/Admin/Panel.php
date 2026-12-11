@@ -16,11 +16,11 @@ final class Panel
         if(!preg_match('#^/admin(?:/([a-z-]+)(?:/(new|[1-9][0-9]{0,17}))?)?$#D',$path,$m)){Http::fail(404);return;}
         $section=$m[1]??'dashboard';$target=$m[2]??'';$id=ctype_digit($target)?(int)$target:0;
         $records=Registry::records();$settings=Registry::settings();
-        $permissions=['dashboard'=>'admin.access','pages'=>'content.manage','users'=>'users.manage','roles'=>'users.manage','callback'=>'inquiries.manage','contact'=>'inquiries.manage','audit'=>'audit.view','automation'=>'settings.manage'];
+        $permissions=['dashboard'=>'admin.access','pages'=>'content.manage','users'=>'users.manage','roles'=>'users.manage','callback'=>'inquiries.manage','contact'=>'inquiries.manage','audit'=>'audit.view','automation'=>'settings.manage','site-maintenance'=>'settings.manage'];
         foreach($records+$settings as $key=>$def){$permissions[$key]=$def[1];}
         if(!isset($permissions[$section])){Http::fail(404);return;}
         if(!$this->auth->can($permissions[$section])){Http::fail(403);return;}
-        if(($section==='dashboard'||$section==='audit'||$section==='automation'||isset($settings[$section]))&&$target!==''){Http::fail(404);return;}
+        if(($section==='dashboard'||$section==='audit'||$section==='automation'||$section==='site-maintenance'||isset($settings[$section]))&&$target!==''){Http::fail(404);return;}
         if(in_array($section,['callback','contact'],true)&&$target==='new'){Http::fail(404);return;}
         $error='';$notice='';
         if($method==='POST'){
@@ -38,6 +38,11 @@ final class Panel
     private function mutate(string $section,string $target,int $id): ?string
     {
         $action=Http::post('action');$path='/admin/'.$section;
+        if($section==='site-maintenance'){
+            if($action==='origin'){SiteMaintenance::changeOrigin($this->db,Http::post('origin'));return $path.'?saved=1';}
+            if($action==='seed'){SiteMaintenance::seed($this->db);return $path.'?saved=1';}
+            Http::fail(405);return null;
+        }
         if(isset(Registry::settings()[$section])){
             if($action==='save'){(new Settings($this->db))->save($section,is_array($_POST['data']??null)?$_POST['data']:[],is_array($_POST['clear']??null)?$_POST['clear']:[]);return $path.'?saved=1';}
             if($section==='identity'&&$action==='upload'){Media::upload($this->db,Http::post('slot'),is_array($_FILES['image']??null)?$_FILES['image']:[]);return $path.'?saved=1';}
@@ -48,7 +53,7 @@ final class Panel
             }
             Http::fail(405);return null;
         }
-        if($section==='dashboard'||$section==='audit'||$section==='automation'||$target===''){Http::fail(405);return null;}
+        if($section==='dashboard'||$section==='audit'||$section==='automation'||$section==='site-maintenance'||$target===''){Http::fail(405);return null;}
         if(in_array($section,['callback','contact'],true)){
             if(!$id){Http::fail(404);return null;}
             (new Inquiries($this->db))->change($section,$id,$action,Http::post('status'));
@@ -66,7 +71,7 @@ final class Panel
     private function render(string $section,string $target,int $id,array $permissions,string $error,string $notice): void
     {
         $defs=Registry::records()+Registry::settings();
-        $labels=['dashboard'=>'Dashboard','pages'=>'Pages','users'=>'Users','roles'=>'Roles & permissions','callback'=>'Callback requests','contact'=>'Contact messages','audit'=>'Audit log','automation'=>'Automation status'];
+        $labels=['dashboard'=>'Dashboard','pages'=>'Pages','users'=>'Users','roles'=>'Roles & permissions','callback'=>'Callback requests','contact'=>'Contact messages','audit'=>'Audit log','automation'=>'Automation status','site-maintenance'=>'Site setup & migration'];
         foreach($defs as $key=>$def){$labels[$key]=$def[0];}
         $nav=[];foreach($labels as $key=>$label){if($this->auth->can($permissions[$key])){$nav[$key]=$label;}}
         $p=filter_var($_GET['p']??1,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100000]]);
@@ -74,6 +79,11 @@ final class Panel
         $data=['title'=>$labels[$section],'section'=>$section,'nav'=>$nav,'error'=>$error,'notice'=>($_GET['saved']??'')==='1'&&$error===''?'Saved successfully.':$notice,'page'=>$page,'target'=>$target,'id'=>$id];
         if($section==='dashboard'){$data['screen']='dashboard';$data['cards']=Dashboard::data($this->db,$this->auth);}
         elseif(isset(Registry::settings()[$section])){$data['screen']='settings';$data['fields']=$defs[$section][2];$data['values']=(new Settings($this->db))->get($section);}
+        elseif($section==='site-maintenance'){
+            $data['screen']='site-maintenance';$data['origin']=(new Settings($this->db))->get('seo')['canonical'];
+            $data['detected']=\Quint\Install\Requirements::detectedOrigin();$data['checks']=\Quint\Install\Requirements::checks();
+            $data['cron_path']=dirname(__DIR__,2).'/bin/scheduler.php';
+        }
         elseif($section==='automation'){
             $data['screen']='automation';
             $data['jobs']=$this->db->query('SELECT job_key,enabled,interval_seconds,next_run,last_status FROM scheduled_jobs ORDER BY job_key')->fetchAll();

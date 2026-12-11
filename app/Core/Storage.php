@@ -40,7 +40,8 @@ final class Storage
 
     public static function installed(): bool
     {
-        return is_file(self::path('config.json'));
+        $dir=getenv('QUINT_STORAGE_DIR') ?: dirname(__DIR__,2).'/storage';
+        return is_file($dir.'/config.json');
     }
 
     public static function config(): array
