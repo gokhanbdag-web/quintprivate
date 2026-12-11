@@ -14,16 +14,24 @@ status() { curl -sS -b "$cookies" -c "$cookies" -D "$headers" -o "$body" -w '%{h
 csrf() { sed -n 's/.*name="csrf" value="\([a-f0-9]*\)".*/\1/p' "$body" | head -1; }
 expect() { if [[ "$1" != "$2" ]]; then echo "Unexpected HTTP status: $1 (expected $2)" >&2; cat "$QUINT_STORAGE_DIR/server.log" >&2; exit 1; fi; }
 for i in $(seq 1 30); do curl -s -o /dev/null "$base/" && break; sleep 1; done
-expect "$(status "$base/install")" 503
-token="$(php bin/install-token.php)"
 expect "$(status "$base/install")" 200
+grep -q 'Authorize the first installation' "$body"
+grep -q 'storage/install-key.php' "$body"
+install_csrf="$(csrf)"
+expect "$(status -X POST --data-urlencode "csrf=$install_csrf" --data 'token=not-authorized' "$base/install")" 403
+token="ci-only-file-manager-setup-secret-1234567890"
+printf '<?php exit; ?>\n%s\n' "$token" > "$QUINT_STORAGE_DIR/install-key.php"
+expect "$(status "$base/storage/install-key.php")" 403
+expect "$(status "$base/install")" 200
+grep -q 'Install website' "$body"
 install_csrf="$(csrf)"
 test -n "$install_csrf"
 expect "$(status -X POST --data 'csrf=wrong' "$base/install")" 403
 expect "$(status -X POST --data-urlencode "csrf=$install_csrf" --data 'token=wrong' "$base/install")" 403
-expect "$(status -X POST --data-urlencode "csrf=$install_csrf" --data-urlencode "token=$token" --data-urlencode "host=${DB_HOST:-127.0.0.1}" --data-urlencode "port=${DB_PORT:-3306}" --data-urlencode "name=${DB_NAME:-quint_test}" --data-urlencode "user=${DB_USER:-quint}" --data-urlencode "password=${DB_PASSWORD:-quint_ci_only}" --data-urlencode 'email=admin@example.test' --data-urlencode 'admin_password=test-password-12345' "$base/install")" 303
+expect "$(status -X POST --data-urlencode "csrf=$install_csrf" --data-urlencode "token=$token" --data-urlencode "origin=https://quint.kodvadisi.com.tr" --data-urlencode "host=${DB_HOST:-127.0.0.1}" --data-urlencode "port=${DB_PORT:-3306}" --data-urlencode "name=${DB_NAME:-quint_test}" --data-urlencode "user=${DB_USER:-quint}" --data-urlencode "password=${DB_PASSWORD:-quint_ci_only}" --data-urlencode 'email=admin@example.test' --data-urlencode 'admin_password=test-password-12345' "$base/install")" 303
 test -f "$QUINT_STORAGE_DIR/config.json"
 test ! -f "$QUINT_STORAGE_DIR/install.token"
+test ! -f "$QUINT_STORAGE_DIR/install-key.php"
 expect "$(status "$base/install")" 404
 expect "$(status "$base/admin")" 303
 expect "$(status "$base/admin/login")" 200
@@ -40,6 +48,12 @@ expect "$(status -X POST --data-urlencode "csrf=$logout_csrf" "$base/admin/logou
 expect "$(status "$base/admin")" 303
 expect "$(status "$base/storage/config.json")" 403
 expect "$(status "$base/database/schema.sql")" 403
+for lang in en fr de nl; do
+  path="/$lang/"; [[ "$lang" != en ]] || path="/"
+  expect "$(status "$base$path")" 200
+  grep -q 'class="hero"' "$body"
+done
+php tests/web-install.php
 expect "$(status "$base/")" 404
 php tests/core.php
 php tests/upgrade.php prepare

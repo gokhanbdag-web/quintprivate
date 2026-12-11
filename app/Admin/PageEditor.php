@@ -15,7 +15,7 @@ final class PageEditor
         $q=$this->db->prepare('SELECT id,page_key AS record_key,published AS enabled FROM pages WHERE id=?');$q->execute([$id]);$row=$q->fetch();if(!$row){return null;}
         $q=$this->db->prepare('SELECT * FROM page_translations WHERE page_id=?');$q->execute([$id]);$row['translations']=[];foreach($q->fetchAll() as $t){$row['translations'][$t['locale']]=$t;}return $row;
     }
-    public function save(int $id,array $input): int
+    public function save(int $id,array $input,bool $withinTransaction=false): int
     {
         $key=Validation::key($input['record_key']??'');$enabled=($input['enabled']??'')==='1'?1:0;$translations=[];
         foreach(Locale::ALL as $locale){
@@ -25,7 +25,8 @@ final class PageEditor
             if($enabled&&$title===''){throw new \InvalidArgumentException('All four titles required to publish.');}
             $translations[$locale]=[$slug,$title,Validation::string($t['body']??'',60000),Validation::string($t['seo_title']??'',255),Validation::string($t['seo_description']??'',320)];
         }
-        $this->db->beginTransaction();
+        if($withinTransaction&&!$this->db->inTransaction()){throw new \LogicException('Missing outer transaction');}
+        if(!$withinTransaction){$this->db->beginTransaction();}
         try{
             $this->db->query('SELECT id FROM roles ORDER BY id FOR UPDATE')->fetchAll();
             $old=null;
@@ -42,8 +43,8 @@ final class PageEditor
                 $prior=$old['translations'][$locale]['slug']??'';
                 if($prior!==''&&$prior!==$values[0]){$alias->execute([$locale,$prior,$id]);}
             }
-            Audit::log($this->db,'save','pages',(string)$id);$this->db->commit();return $id;
-        }catch(\Throwable $e){$this->db->rollBack();throw $e;}
+            Audit::log($this->db,'save','pages',(string)$id);if(!$withinTransaction){$this->db->commit();}return $id;
+        }catch(\Throwable $e){if(!$withinTransaction&&$this->db->inTransaction()){$this->db->rollBack();}throw $e;}
     }
     public function delete(int $id): void
     {

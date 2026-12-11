@@ -22,7 +22,6 @@ final class Application
         Session::start();
         if (!Storage::installed()) {
             if ($path !== '/install') { Http::redirect('/install'); return; }
-            if (!is_file(Storage::path('install.token'))) { Http::fail(503); return; }
             (new InstallController())->handle($method);
             return;
         }

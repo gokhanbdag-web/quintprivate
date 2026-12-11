@@ -22,7 +22,7 @@ final class Settings
         }
         return $out;
     }
-    public function save(string $section,array $input,array $clear=[]): void
+    public function save(string $section,array $input,array $clear=[],bool $withinTransaction=false): void
     {
         $def=Registry::settings()[$section]??null;if(!$def){throw new \InvalidArgumentException('Unknown settings group.');}
         $previous=$this->get($section);$values=[];$encrypted=[];
@@ -48,15 +48,16 @@ final class Settings
         if($section==='translation'&&$values['enabled']&&($values['api_key']===''||!preg_match('/^[a-z0-9-]{1,64}$/D',$values['region']))){throw new \InvalidArgumentException('Enabled Azure F0 needs a region and API key.');}
         if($section==='market-settings'&&$values['enabled']&&(!$values['license_confirmed']||$values['provider']!=='twelve-data'||$values['api_key']==='')){throw new \InvalidArgumentException('Twelve Data credentials and confirmed display license are required.');}
         if($section==='smtp'&&$values['enabled']&&(!preg_match('/^[a-zA-Z0-9.-]{1,253}$/D',$values['host'])||$values['from_email']===''||!in_array((int)$values['port'],[25,465,587,2525],true)||($values['username']!==''&&$values['password']===''))){throw new \InvalidArgumentException('Valid SMTP host, sender and credentials required.');}
-        $this->db->beginTransaction();
+        if($withinTransaction&&!$this->db->inTransaction()){throw new \LogicException('Missing outer transaction');}
+        if(!$withinTransaction){$this->db->beginTransaction();}
         try{
             $q=$this->db->prepare('INSERT INTO settings(setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
             foreach($def[2] as $name=>$field){
                 if($field[1]==='secret'){if(array_key_exists($name,$encrypted)){$q->execute([$section.'.'.$name,$encrypted[$name]]);}continue;}
                 $q->execute([$section.'.'.$name,json_encode($values[$name],JSON_THROW_ON_ERROR)]);
             }
-            Audit::log($this->db,'save','settings',$section);$this->db->commit();
-        }catch(\Throwable $e){$this->db->rollBack();throw $e;}
+            Audit::log($this->db,'save','settings',$section);if(!$withinTransaction){$this->db->commit();}
+        }catch(\Throwable $e){if(!$withinTransaction&&$this->db->inTransaction()){$this->db->rollBack();}throw $e;}
     }
     public function setAsset(string $slot,string $path): void
     {

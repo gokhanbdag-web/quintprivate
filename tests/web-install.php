@@ -1,0 +1,49 @@
+<?php
+declare(strict_types=1);
+if(PHP_SAPI!=='cli'||getenv('QUINT_ALLOW_HTTP')!=='1'||!getenv('QUINT_STORAGE_DIR')||strpos((string)realpath(getenv('QUINT_STORAGE_DIR')),sys_get_temp_dir().DIRECTORY_SEPARATOR)!==0){exit(1);}
+require dirname(__DIR__).'/bootstrap.php';
+use Quint\Core\Database;
+use Quint\Core\Storage;
+use Quint\Content\SiteData;
+use Quint\Admin\Settings;
+use Quint\Admin\SiteMaintenance;
+$db=Database::connect(Storage::config());$s=new Settings($db);
+function verifyInstall(bool $ok,string $why):void{if(!$ok){throw new RuntimeException($why);}}
+verifyInstall((int)$db->query('SELECT COUNT(*) FROM page_translations')->fetchColumn()===24,'Four languages auto seeded');
+foreach(['en','fr','de','nl'] as $l){$site=new SiteData($db,$l);verifyInstall($site->page('home')!==null&&count($site->group('blocks','region','services'))===6,'Localized starter content '.$l);}
+verifyInstall($s->get('seo')['canonical']==='https://quint.kodvadisi.com.tr'&&$s->get('identity')['website']==='https://quint.kodvadisi.com.tr','Temporary domain saved');
+foreach(['translation','market-settings','news-settings','smtp'] as $section){verifyInstall(!$s->get($section)['enabled'],'External provider enabled');}
+verifyInstall(!$s->get('forms')['contact_enabled']&&!$s->get('seo')['indexable'],'Public defaults unsafe');
+$before=$db->query('SELECT COUNT(*) FROM admin_records')->fetchColumn();
+$db->exec("UPDATE page_translations SET body='Preserve edited content' WHERE locale='en' AND page_id=(SELECT id FROM pages WHERE page_key='home')");
+SiteMaintenance::changeOrigin($db,'https://quintprivateequity.com');
+SiteMaintenance::seed($db);SiteMaintenance::seed($db);
+verifyInstall($s->get('seo')['canonical']==='https://quintprivateequity.com'&&$s->get('identity')['website']==='https://quintprivateequity.com','Move domain');
+verifyInstall((new SiteData($db,'en'))->page('home')['body']==='Preserve edited content'&&$before===$db->query('SELECT COUNT(*) FROM admin_records')->fetchColumn(),'Existing edits preserved');
+verifyInstall(!is_file(Storage::path('install-key.php'))&&!is_file(Storage::path('install.pending')),'Setup key consumed');
+// Simulate a committed DB with a failed config publication, then verify recovery is restricted.
+$config=Storage::config();$proof=(string)$db->query("SELECT setting_value FROM settings WHERE setting_key='installation.proof'")->fetchColumn();
+$secret='ci-only-recovery-key-12345678901234567890';
+Storage::writeExclusive('install-key.php',"<?php exit; ?>\n".$secret."\n");
+Storage::writeExclusive('install.pending',json_encode(['db'=>$config,'origin'=>'https://quint.kodvadisi.com.tr','nonce'=>$proof],JSON_THROW_ON_ERROR));
+rename(Storage::path('config.json'),Storage::path('config.backup'));
+try{
+    $installer=new \Quint\Install\Installer();
+    $denied=false;
+    try{$installer->install($config,'admin@example.test','incorrect-password',$secret,'https://quint.kodvadisi.com.tr');}catch(RuntimeException $e){$denied=true;}
+    verifyInstall($denied&&!Storage::installed(),'Recovery without administrator password accepted');
+    $installer->install($config,'admin@example.test','test-password-12345',$secret,'https://quint.kodvadisi.com.tr');
+    verifyInstall(Storage::installed()&&(int)$db->query('SELECT COUNT(*) FROM administrators')->fetchColumn()===1,'Recovery duplicated administrator');
+    verifyInstall((new SiteData($db,'en'))->page('home')['body']==='Preserve edited content','Recovery overwrote content');
+}finally{if(!Storage::installed()){rename(Storage::path('config.backup'),Storage::path('config.json'));}else{unlink(Storage::path('config.backup'));}}
+echo "Interrupted installation recovery passed\n";
+echo "Browser-only installation, four languages and domain migration acceptance passed\n";
+// Restore the old isolated Core/admin fixtures after proving the complete browser installation.
+// Never run this script on a production database.
+$db->exec("DELETE FROM admin_records");
+$db->exec("DELETE FROM localized_strings");
+$db->exec("DELETE FROM pages WHERE page_key<>'home'");
+$db->exec("UPDATE pages SET published=0 WHERE page_key='home'");
+$db->exec("UPDATE page_translations SET title='',body='',seo_title='',seo_description=''");
+$db->exec("DELETE FROM settings WHERE setting_key LIKE 'identity.%' OR setting_key LIKE 'seo.%'");
+$db->exec("DELETE FROM scheduled_jobs WHERE job_key<>'maintenance.cleanup'");

@@ -3,10 +3,15 @@
 expect "$(status "$base/admin/login")" 200
 login_csrf="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$login_csrf" --data 'email=admin@example.test&password=test-password-12345' "$base/admin/login")" 303
-for section in pages blocks menus header footer categories news rss markets templates legal form-labels strings identity appearance forms translation news-settings market-settings smtp seo users roles callback contact audit automation; do
+for section in pages blocks menus header footer categories news rss markets templates legal form-labels strings identity appearance forms translation news-settings market-settings smtp seo users roles callback contact audit automation site-maintenance; do
   expect "$(status "$base/admin/$section")" 200
   grep -q 'panel-sidebar' "$body"
 done
+expect "$(status "$base/admin/site-maintenance")" 200
+token="$(csrf)"
+expect "$(status -X POST --data 'csrf=wrong&action=origin&origin=https%3A%2F%2Fexample.test' "$base/admin/site-maintenance")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=origin&origin=https%3A%2F%2Fexample.test%2Fpath' "$base/admin/site-maintenance")" 400
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=origin&origin=https%3A%2F%2Fquint.kodvadisi.com.tr' "$base/admin/site-maintenance")" 303
 for section in pages blocks menus header footer categories news rss markets templates legal form-labels strings users roles; do
   expect "$(status "$base/admin/$section/new")" 200
   grep -q 'name="action" value="save"' "$body"
