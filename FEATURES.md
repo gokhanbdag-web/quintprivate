@@ -1,6 +1,6 @@
 # Feature inventory
 
-Status: sessions 1–3 technical acceptance closed (24/24); session 4 automation implementation submitted; final acceptance pending.
+Status: sessions 1–3 technical acceptance closed; session 4 implementation CI verified 24/24 and visual review completed; final migration/preflight follow-up CI and external release gates remain open.
 
 | Feature | Implementation status |
 |---|---|
@@ -26,16 +26,16 @@ Status: sessions 1–3 technical acceptance closed (24/24); session 4 automation
 | SMTP settings, TLS-only test sender and localized email templates | Implemented; live credentialed SMTP test requires operator configuration |
 | Accounts, configurable role permissions, session revocation, audit | Implemented; session 2 closing CI passed |
 | Global and page SEO settings | Implemented; public output session 3 |
-| Responsive navy/gold/white public layout and DB-driven theme | Implemented; initial CI passed, closing verification pending |
-| Localized navigation, flag selector, six information topics, chart slots, news and footer | Implemented; initial CI passed, closing verification pending |
+| Responsive navy/gold/white public layout and DB-driven theme | Implemented; session 3 closing CI passed |
+| Localized navigation, flag selector, six information topics, chart slots, news and footer | Implemented; session 3 closing CI passed |
 | Six four-language pages and 59 seed records; neutral informational content only | Implemented; identity/regulated claims require independent verification |
 | Source/timestamp market snapshot and chart rendering | Implemented; actual provider data session 4 |
 | Contact/callback forms, privacy gate, CSRF, spam/rate limits, notification queue | Implemented; disabled by default, live SMTP pending |
-| Canonical, hreflang, x-default, sitemap, robots, Open Graph and old page slug redirects | Implemented; initial CI passed, closing verification pending |
-| RSS/Atom, persistent deduplication, max five/day, source rights gate and opt-in publication | Implemented; new CI and live approved feeds pending |
-| Azure F0 verification, key matching, atomic conservative quota and four-language translation | Implemented; new CI and real F0 account pending |
+| Canonical, hreflang, x-default, sitemap, robots, Open Graph and old page slug redirects | Implemented; session 3 closing CI passed |
+| RSS/Atom, persistent deduplication, max five/day, source rights gate and opt-in publication | Implemented; fixture CI passed, live approved feeds pending |
+| Azure F0 verification, key matching, atomic conservative quota and four-language translation | Implemented; fixture CI passed, real F0 account pending |
 | Twelve Data hourly historical snapshots, cache, source timestamps and expiry | Implemented; licensed live account and symbols pending |
-| Scheduler integration, bounded retries, automation events and status dashboard | Implemented; new CI pending |
+| Scheduler integration, bounded retries, automation events and status dashboard | Implemented; fixture CI passed |
 | SMTP queue, TLS/public destination guard and retry events | Implemented; actual SMTP receipt pending |
 | Additive upgrade, preflight and deployment checklist | Implemented; production server pending |
 
@@ -64,3 +64,10 @@ Session 3 implementation commit `9b9731c103b6bbe209c1d46b42d7eb55b710ea27` verif
 Session 3 closure: `759480ce4ffe6c83c6b81b2f9cf6f15cd1e72e95` verified 24/24 ([Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48865525600), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48865533088)); 16 public screenshots visually reviewed, recorded in [PR closure comment](https://github.com/gokhanbdag-web/quintprivate/pull/1#issuecomment-7634412328). Session 4 implementation submitted; final CI, browser review and live provider/deployment gates remain open.
 
 See docs/AUTOMATION.md for operator configuration, source documentation and remaining external verification. No credentials, data license or external live service success claimed.
+
+
+## Session 4 verified implementation evidence
+
+`51efabe263c677740467ec1aac605ae9a59f06de` passed 24/24 (12 Push + 12 PR, PHP 8.0–8.5, MySQL 8/MariaDB 10.11). [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48874730947) · [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48874738488). Both PHP 8.4/MySQL logs explicitly confirm Core/admin/site service and HTTP assertions, isolated automation acceptance, repeat migration and Playwright browser acceptance. [PR screenshots](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48874738488/artifacts/16569985867): downloaded and visually reviewed 34 images (18 admin, 16 public; desktop/mobile). Four-language home/contact layouts and automation screen are readable. The maintenance failure on the captured admin screen is an intentional earlier scheduler failure fixture, not production evidence. Public market/news empty states contain no fabricated data. CI logs contain upstream Node/action and database container warnings; no failed job.
+
+Closing follow-up adds a migration fixture that removes the four new empty automation tables, reapplies the schema and compares pre-existing application row digests; preflight is exercised with and without the development HTTP override. Scheduler reactivation/interval changes now make the next run due immediately; a regression test covers reactivation. Fresh full CI is required on this follow-up commit. This is local/CI evidence only, not a real legacy production backup restoration or load benchmark. Cache/request reduction is covered by fixtures, but production concurrency, latency and TLS remain unverified. No approved live feed, real Azure F0 credentials, Twelve Data public-display license/account or real SMTP receipt is available. Production identity/privacy/authorization verification is also open. Do not mark project fully accepted or merge before these gates.

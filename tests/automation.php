@@ -105,4 +105,9 @@ $settings->save('smtp',['enabled'=>'0']);$settings->save('translation',['enabled
 Setup::sync($db);Setup::sync($db);
 ok((int)$db->query("SELECT COUNT(*) FROM scheduled_jobs WHERE job_key IN ('rss.import','markets.refresh','inquiries.notify')")->fetchColumn()===3,'Idempotent scheduler');
 ok((int)$db->query("SELECT COUNT(*) FROM automation_events WHERE component='markets' AND event_code='fetch_failed'")->fetchColumn()>0,'Provider errors persisted');
+$settings->save('news-settings',['enabled'=>'1','interval'=>'15']);
+$db->exec("UPDATE scheduled_jobs SET enabled=0,next_run=UTC_TIMESTAMP()+INTERVAL 1 DAY WHERE job_key='rss.import'");
+Setup::sync($db);
+ok((int)$db->query("SELECT COUNT(*) FROM scheduled_jobs WHERE job_key='rss.import' AND enabled=1 AND next_run<=UTC_TIMESTAMP()")->fetchColumn()===1,'Reenabled job scheduled immediately');
+$settings->save('news-settings',['enabled'=>'0']);Setup::sync($db);
 echo "Automation acceptance passed (isolated provider fixtures, no external requests)\n";

@@ -42,6 +42,9 @@ expect "$(status "$base/storage/config.json")" 403
 expect "$(status "$base/database/schema.sql")" 403
 expect "$(status "$base/")" 404
 php tests/core.php
+php tests/upgrade.php prepare
+php bin/migrate-admin.php
+php tests/upgrade.php verify
 for lang in en fr de nl; do
   path="/$lang/"
   [[ "$lang" != en ]] || path="/"
@@ -60,6 +63,8 @@ php tests/automation.php
 php bin/migrate-admin.php
 php bin/migrate-admin.php
 php tests/site-preview.php
+if php bin/preflight.php; then echo 'Unsafe HTTP override was accepted' >&2; exit 1; fi
+QUINT_ALLOW_HTTP=0 php bin/preflight.php
 if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node tests/site-browser.cjs; fi
 php bin/scheduler.php
 echo "HTTP integration assertions passed"
