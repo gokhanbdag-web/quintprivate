@@ -17,7 +17,7 @@ Nginx: explicitly deny private paths, serve only known assets, and route all oth
     }
 Block direct access to bootstrap.php and Markdown files (the catchall must route them to the front controller, never serve the source).
 
-Use a dedicated empty database. The preferred setup authorization is a private File Manager key; the legacy CLI token remains supported. See SHARED-HOSTING.md. If it is lost before setup, remove only install.token as the authorized server operator and generate another. If database initialization succeeds but private config creation fails, do not reinstall over the existing database; inspect permissions and recover the original configuration securely or restore a clean database backup. Keep private storage backups encrypted and access controlled.
+Use a dedicated empty database. The browser installer requires no setup key. Anyone reaching an uninstalled site can attempt setup; install promptly and optionally restrict access at the hosting panel. See SHARED-HOSTING.md. If database initialization succeeds but private config creation fails, do not reinstall over the existing database; inspect permissions and recover the original configuration securely or restore a clean database backup. Keep private storage backups encrypted and access controlled.
 
 Cron example (adapt paths and PHP binary):
     * * * * * /usr/bin/php /path/to/quintprivate/bin/scheduler.php
@@ -28,7 +28,7 @@ Bootstrap CSS is version-pinned with SRI via jsDelivr. Production needs CDN acce
 ## Final installation checklist
 
 1. PHP 8.0–8.5 with pdo_mysql, openssl, fileinfo, curl, simplexml and mbstring; MySQL 8 or MariaDB 10.11. Configure trusted HTTPS and private storage outside document root.
-2. Fresh installation: use the browser/File Manager flow in SHARED-HOSTING.md; all four language versions are installed automatically. Upgrade: back up DB and storage (including settings.key), stop cron, run php bin/migrate-admin.php then php bin/seed-site.php to insert missing content without overwriting edited records. Restore the prior DB and application release together if rollback is necessary.
+2. Fresh installation: use the direct browser flow in SHARED-HOSTING.md; all four language versions are installed automatically. Upgrade: back up DB and storage (including settings.key), stop cron, run php bin/migrate-admin.php then php bin/seed-site.php to insert missing content without overwriting edited records. Restore the prior DB and application release together if rollback is necessary.
 3. Run php bin/preflight.php; independently test HTTPS, private paths, static assets, login, four language routes, forms only after operator approval, and backups. Protect the application and cron environment secrets. Keep PHP/database security updates current.
 4. Configure approved RSS feeds, dedicated Azure F0 resource and scoped verification principal, licensed Twelve Data account and actual symbols, SMTP. See AUTOMATION.md. Start cron only with correct storage/env. Observe Automation status, verify real provider output/rights and test mail receipt. No credentials are committed.
 5. Keep forms and search indexing off until verified identity, privacy notices, authorization and production review. Verify deployment on the actual server; CI does not validate production configuration or external service rights.

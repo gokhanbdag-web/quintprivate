@@ -9,14 +9,12 @@ use PDO;
 
 final class Installer
 {
-    public static function tokenValid(string $token):bool{return SetupKey::valid($token);}
-
-    public function install(array $db,string $email,string $password,string $token,string $origin):void
+    public function install(array $db,string $email,string $password,string $origin):void
     {
         $lock=fopen(Storage::path('install.lock'),'c');
         if(!$lock||!flock($lock,LOCK_EX|LOCK_NB)){throw new \RuntimeException('Installation locked');}
         try{
-            if(Storage::installed()||!self::tokenValid($token)){throw new \RuntimeException('Installation not authorized');}
+            if(Storage::installed()){throw new \RuntimeException('Installation already completed');}
             if(in_array(false,Requirements::checks(),true)){throw new \RuntimeException('Requirements not met');}
             $origin=Requirements::origin($origin);
             $email=strtolower(trim($email));
@@ -66,7 +64,8 @@ final class Installer
                     $pdo->commit();
                 }catch(\Throwable $e){if($pdo->inTransaction()){$pdo->rollBack();}throw $e;}
                 Storage::writeExclusive('config.json',json_encode($db,JSON_THROW_ON_ERROR));
-                SetupKey::consume();
+                // Clear any obsolete authorization files left by the previous release.
+                foreach(['install.token','install-key.php'] as $name){$path=Storage::path($name);if(is_file($path)){@unlink($path);}}
                 @unlink($pendingPath);
             }finally{$stmt=$pdo->prepare('SELECT RELEASE_LOCK(?)');$stmt->execute([$lockName]);}
         }finally{flock($lock,LOCK_UN);fclose($lock);}

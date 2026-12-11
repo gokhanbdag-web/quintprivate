@@ -20,24 +20,25 @@ SiteMaintenance::changeOrigin($db,'https://quintprivateequity.com');
 SiteMaintenance::seed($db);SiteMaintenance::seed($db);
 verifyInstall($s->get('seo')['canonical']==='https://quintprivateequity.com'&&$s->get('identity')['website']==='https://quintprivateequity.com','Move domain');
 verifyInstall((new SiteData($db,'en'))->page('home')['body']==='Preserve edited content'&&$before===$db->query('SELECT COUNT(*) FROM admin_records')->fetchColumn(),'Existing edits preserved');
-verifyInstall(!is_file(Storage::path('install-key.php'))&&!is_file(Storage::path('install.pending')),'Setup key consumed');
+verifyInstall(!is_file(Storage::path('install-key.php'))&&!is_file(Storage::path('install.pending')),'No setup key required and no pending file');
 // Simulate a committed DB with a failed config publication, then verify recovery is restricted.
 $config=Storage::config();$proof=(string)$db->query("SELECT setting_value FROM settings WHERE setting_key='installation.proof'")->fetchColumn();
-$secret='ci-only-recovery-key-12345678901234567890';
-Storage::writeExclusive('install-key.php',"<?php exit; ?>\n".$secret."\n");
-Storage::writeExclusive('install.pending',json_encode(['db'=>$config,'origin'=>'https://quint.kodvadisi.com.tr','nonce'=>$proof],JSON_THROW_ON_ERROR));
 rename(Storage::path('config.json'),Storage::path('config.backup'));
 try{
     $installer=new \Quint\Install\Installer();
     $denied=false;
-    try{$installer->install($config,'admin@example.test','incorrect-password',$secret,'https://quint.kodvadisi.com.tr');}catch(RuntimeException $e){$denied=true;}
+    try{$installer->install($config,'other@example.test','different-password-123','https://quint.kodvadisi.com.tr');}catch(RuntimeException $e){$denied=true;}
+    verifyInstall($denied&&!Storage::installed()&&!is_file(Storage::path('install.pending')),'Existing database adopted without pending proof');
+    Storage::writeExclusive('install.pending',json_encode(['db'=>$config,'origin'=>'https://quint.kodvadisi.com.tr','nonce'=>$proof],JSON_THROW_ON_ERROR));
+    $denied=false;
+    try{$installer->install($config,'admin@example.test','incorrect-password','https://quint.kodvadisi.com.tr');}catch(RuntimeException $e){$denied=true;}
     verifyInstall($denied&&!Storage::installed(),'Recovery without administrator password accepted');
-    $installer->install($config,'admin@example.test','test-password-12345',$secret,'https://quint.kodvadisi.com.tr');
+    $installer->install($config,'admin@example.test','test-password-12345','https://quint.kodvadisi.com.tr');
     verifyInstall(Storage::installed()&&(int)$db->query('SELECT COUNT(*) FROM administrators')->fetchColumn()===1,'Recovery duplicated administrator');
     verifyInstall((new SiteData($db,'en'))->page('home')['body']==='Preserve edited content','Recovery overwrote content');
 }finally{if(!Storage::installed()){rename(Storage::path('config.backup'),Storage::path('config.json'));}else{unlink(Storage::path('config.backup'));}}
 echo "Interrupted installation recovery passed\n";
-echo "Browser-only installation, four languages and domain migration acceptance passed\n";
+echo "Keyless browser installation, four languages and domain migration acceptance passed\n";
 // Restore the old isolated Core/admin fixtures after proving the complete browser installation.
 // Never run this script on a production database.
 $db->exec("DELETE FROM admin_records");
