@@ -6,10 +6,13 @@
 <body class="panel-body"><a class="skip-link" href="#main">Skip to content</a>
 <div class="panel-grid">
 <aside class="panel-sidebar"><a class="panel-brand" href="/admin">Administration<span>CONTENT MANAGEMENT</span></a>
-<nav aria-label="Administration"><details open><summary>Workspace</summary>
-<?php foreach($data['nav'] as $key=>$label): ?>
-<a href="<?= $e($key==='dashboard'?'/admin':'/admin/'.$key) ?>" <?= $section===$key?'aria-current="page"':'' ?>><?= $e($label) ?></a>
-<?php endforeach; ?></details></nav>
+<nav aria-label="Administration"><details open data-workspace-menu><summary>Workspace menu</summary>
+<?php $groups=['Overview'=>['dashboard'],'Content'=>['pages','blocks','menus','header','footer','strings','legal','form-labels'],'News & markets'=>['news','categories','rss','news-settings','markets','market-settings','translation'],'Communications'=>['callback','contact','forms','smtp','templates'],'Configuration'=>['identity','appearance','seo'],'Access & security'=>['users','roles','audit']]; ?>
+<?php foreach($groups as $group=>$keys): $available=array_intersect_key($data['nav'],array_flip($keys)); if(!$available){continue;} ?>
+<div class="panel-nav-group"><p><?= $e($group) ?></p>
+<?php foreach($keys as $key): if(!isset($available[$key])){continue;} ?>
+<a href="<?= $e($key==='dashboard'?'/admin':'/admin/'.$key) ?>" <?= $section===$key?'aria-current="page"':'' ?>><?= $e($available[$key]) ?></a>
+<?php endforeach; ?></div><?php endforeach; ?></details></nav>
 </aside>
 <div class="panel-main"><header class="panel-top"><span>Management workspace</span><div class="panel-top-actions"><a href="/" class="btn btn-sm btn-outline-secondary">View site</a>
 <form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="<?= $e($csrf) ?>"><button class="btn btn-sm btn-outline-secondary">Sign out</button></form></div></header>

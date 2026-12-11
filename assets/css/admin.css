@@ -21,3 +21,21 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #b3
 @media(max-width:760px){.panel-grid{grid-template-columns:1fr}.panel-sidebar{height:auto;position:static;padding:14px}.panel-brand{margin:0 8px 10px}.panel-sidebar nav details[open]{max-height:245px;overflow:auto}.panel-content{padding:16px}.panel-top{padding:12px 16px;flex-wrap:wrap}.panel-card{padding:14px}.panel-heading{align-items:flex-start;flex-wrap:wrap}}
 
 .locale-nav a[aria-selected=true]{background:#101d30;color:#fff;border-color:#101d30}.locale-section[hidden]{display:none!important}.panel-card,.panel-content,.locale-section{min-width:0}.panel-card td{overflow-wrap:anywhere}.panel-sidebar a:focus-visible{outline-offset:0}
+
+.panel-nav-group{border-top:1px solid #304156;padding-top:8px;margin-top:8px}
+.panel-nav-group p{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#b9c7d6;margin:3px 12px}
+.panel-sidebar summary{cursor:pointer;padding:8px 4px;font-weight:600}
+@media(max-width:760px){
+.panel-sidebar nav details[open]{max-height:min(65vh,520px);overflow:auto}
+.panel-sidebar nav summary{min-height:40px;margin:0 8px}
+.panel-sidebar nav a{min-height:44px;display:flex;align-items:center}
+.panel-table-adaptive table,.panel-table-adaptive tbody{display:block;width:100%;min-width:0}
+.panel-table-adaptive thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.panel-table-adaptive tbody tr{display:block;border:1px solid #dce2e8;border-radius:6px;padding:8px;margin-bottom:10px}
+.panel-table-adaptive .panel-data-row td{display:grid;grid-template-columns:minmax(76px,34%) minmax(0,1fr);gap:10px;align-items:start;text-align:left;padding:8px 4px;border-bottom:1px solid #edf1f5;overflow-wrap:anywhere;min-width:0}
+.panel-table-adaptive .panel-data-row td:last-child{border-bottom:0}
+.panel-table-adaptive .panel-data-row td::before{content:attr(data-label);font-size:.76rem;color:#586779;font-weight:600}
+.panel-table-adaptive .panel-data-row td .btn{justify-self:start;min-height:36px}
+.panel-table-adaptive tbody tr:not(.panel-data-row) td{display:block}
+.panel-content{padding:16px 12px}
+}

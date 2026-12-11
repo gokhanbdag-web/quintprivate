@@ -22,6 +22,15 @@ const path = require('node:path');
       await page.locator('input[name=email]').fill('admin@example.test');
       await page.locator('input[name=password]').fill('test-password-12345');
       await Promise.all([page.waitForURL(origin+'/admin'),page.locator('form button').click()]);
+      const menu=page.locator('[data-workspace-menu]');
+      assert.equal(await menu.evaluate(el=>el.open),label==='desktop');
+      if(label==='mobile'){
+        await menu.locator('summary').click();
+        assert.ok(await menu.evaluate(el=>el.open),'mobile menu opens');
+        await menu.getByRole('link',{name:'Pages',exact:true}).click();
+        await page.waitForURL(origin+'/admin/pages');
+        assert.equal(await menu.evaluate(el=>el.open),false,'mobile menu collapses after navigation');
+      }
       for(const section of sections){
         res=await page.goto(origin+'/admin'+(section?'/'+section:''));
         assert.equal(res.status(),200,section);
@@ -31,6 +40,15 @@ const path = require('node:path');
         assert.ok(metrics.main>0&&metrics.nav,label+' missing panel '+section);
         const invalidLinks=await page.locator('a[href="#"]').count();
         assert.equal(invalidLinks,0,'placeholder links '+section);
+        if(label==='mobile'){
+          for(const table of await page.locator('.panel-table-adaptive').all()){
+            assert.ok(await table.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'mobile table overflow '+section);
+            for(const action of await table.locator('.panel-data-row a.btn').all()){
+              assert.ok(await action.isVisible(),'hidden table action '+section);
+              assert.ok(await action.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=document.documentElement.clientWidth+2;}),'clipped action '+section);
+            }
+          }
+        }
         if(['','pages/new','translation','identity','users','roles/new','callback','news/new'].includes(section)){
           await page.screenshot({path:path.join(out,label+'-'+(section.replaceAll('/','-')||'dashboard')+'.png'),fullPage:true,animations:'disabled'});
         }
