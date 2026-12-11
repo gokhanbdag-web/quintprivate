@@ -43,6 +43,13 @@ final class Panel
             if($action==='seed'){SiteMaintenance::seed($this->db);return $path.'?saved=1';}
             Http::fail(405);return null;
         }
+        if($section==='market-settings'&&$action==='enable-ecb'){FreeMarketSetup::enable($this->db);return $path.'?saved=1';}
+        if($section==='market-settings'&&$action==='refresh-ecb'){
+            $settings=(new Settings($this->db))->get('market-settings');
+            if(!$settings['enabled']||$settings['provider']!=='ecb'){throw new \InvalidArgumentException('Enable ECB first.');}
+            if(!$this->auth->consume('market-refresh',(string)$_SESSION['uid'],5)){throw new \InvalidArgumentException('Refresh rate limit reached.');}
+            \Quint\Automation\MarketJob::refreshEcb($this->db);return $path.'?saved=1';
+        }
         if(isset(Registry::settings()[$section])){
             if($action==='save'){(new Settings($this->db))->save($section,is_array($_POST['data']??null)?$_POST['data']:[],is_array($_POST['clear']??null)?$_POST['clear']:[]);return $path.'?saved=1';}
             if($section==='identity'&&$action==='upload'){Media::upload($this->db,Http::post('slot'),is_array($_FILES['image']??null)?$_FILES['image']:[]);return $path.'?saved=1';}

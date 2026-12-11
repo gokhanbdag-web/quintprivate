@@ -74,6 +74,7 @@ if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node te
 php tests/site.php
 source tests/site-http.sh
 php tests/automation.php
+php tests/ecb.php
 php bin/migrate-admin.php
 php bin/migrate-admin.php
 php tests/site-preview.php

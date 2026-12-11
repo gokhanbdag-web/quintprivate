@@ -52,7 +52,7 @@ final class Registry
                 'enabled'=>['Automatic news enabled','bool',0],'daily_limit'=>['Daily article limit (maximum 5)','number',1,5,5],'interval'=>['Fetch interval in minutes','number',15,1440,60],'auto_publish'=>['Publish completed translations automatically','bool',0],
             ]],
             'market-settings'=>['Financial data settings','settings.manage',[
-                'enabled'=>['Market data enabled','bool',0],'provider'=>['Provider identifier (twelve-data)','text'],'api_key'=>['API key','secret'],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,15],'license_confirmed'=>['Display license confirmed','bool',0],
+                'enabled'=>['Market data enabled','bool',0],'provider'=>['Provider identifier (ecb or twelve-data)','text'],'api_key'=>['API key (Twelve Data only)','secret'],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,15],'license_confirmed'=>['Twelve Data display license confirmed','bool',0],
             ]],
             'smtp'=>['SMTP settings','settings.manage',[
                 'enabled'=>['Notifications enabled','bool',0],'host'=>['SMTP host','text'],'port'=>['SMTP port','number',1,65535,587],'security'=>['TLS mode','select',['starttls'=>'STARTTLS','tls'=>'Implicit TLS']],'username'=>['SMTP username','text'],'password'=>['SMTP password','secret'],'from_email'=>['From email','email'],'from_name'=>['From name','text'],

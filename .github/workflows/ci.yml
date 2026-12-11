@@ -46,6 +46,14 @@ jobs:
           DB_PORT: ${{ job.services.db.ports[3306] }}
           QUINT_BROWSER_TEST: ${{ matrix.php == '8.4' && matrix.database == 'mysql:8.0' && '1' || '0' }}
         run: bash tests/integration.sh
+      - name: Live ECB provider verification
+        if: matrix.php == '8.4' && matrix.database == 'mysql:8.0'
+        run: |
+          for attempt in 1 2 3; do
+            if php tests/ecb-live.php; then exit 0; fi
+            if [ "$attempt" != 3 ]; then sleep 5; fi
+          done
+          exit 1
       - name: Upload browser screenshots
         if: always() && matrix.php == '8.4' && matrix.database == 'mysql:8.0'
         uses: actions/upload-artifact@v4
