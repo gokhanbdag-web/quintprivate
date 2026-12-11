@@ -19,10 +19,14 @@ final class Mail
         if(empty($settings['enabled'])){throw new \InvalidArgumentException('Enable and save SMTP first.');}
         $from=Validation::email($settings['from_email']??'');$to=Validation::email($recipient);
         $host=(string)($settings['host']??'');$port=(int)($settings['port']??0);
-        if($from===''||$to===''||!preg_match('/^[a-zA-Z0-9.-]{1,253}$/D',$host)||$port<1||$port>65535){throw new \InvalidArgumentException('Invalid SMTP configuration.');}
+        if($from===''||$to===''||!preg_match('/^[a-zA-Z0-9.-]{1,253}$/D',$host)||!in_array($port,[25,465,587,2525],true)){throw new \InvalidArgumentException('Invalid SMTP configuration.');}
+        \Quint\Automation\HttpClient::host('https://'.$host.'/');
+        $ips=gethostbynamel($host);
+        if(!$ips){throw new \RuntimeException('SMTP DNS failed.');}
+        foreach($ips as $ip){if(!\Quint\Automation\HttpClient::publicIp($ip)){throw new \RuntimeException('SMTP destination blocked.');}}
         $tls=($settings['security']??'')==='tls';
         $ctx=stream_context_create(['ssl'=>['verify_peer'=>true,'verify_peer_name'=>true,'peer_name'=>$host,'allow_self_signed'=>false,'SNI_enabled'=>true]]);
-        $socket=@stream_socket_client(($tls?'tls':'tcp').'://'.$host.':'.$port,$errno,$error,8,STREAM_CLIENT_CONNECT,$ctx);
+        $socket=@stream_socket_client(($tls?'tls':'tcp').'://'.$ips[0].':'.$port,$errno,$error,8,STREAM_CLIENT_CONNECT,$ctx);
         if(!$socket){throw new \RuntimeException('SMTP connection failed.');}
         stream_set_timeout($socket,8);
         try{
@@ -37,7 +41,8 @@ final class Mail
             }
             self::command($socket,'MAIL FROM:<'.$from.'>',[250]);self::command($socket,'RCPT TO:<'.$to.'>',[250,251]);self::command($socket,'DATA',[354]);
             self::command($socket,self::message($from,(string)($settings['from_name']??''),$to,$subject,$body)."\r\n.",[250]);
-            self::command($socket,'QUIT',[221]);
+            // A successful DATA response is acceptance; QUIT failure must not trigger a retry.
+            try{self::command($socket,'QUIT',[221]);}catch(\Throwable $ignored){}
         }finally{fclose($socket);}
     }
     public static function message(string $from,string $name,string $to,string $subject,string $body): string

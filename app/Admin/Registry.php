@@ -46,13 +46,13 @@ final class Registry
                 'privacy_confirmed'=>['Identity, privacy notice and data controller details verified','bool',0],'callback_enabled'=>['Callback enabled','bool',0],'contact_enabled'=>['Contact enabled','bool',0],'notify_email'=>['Notification recipient','email'],'retention_days'=>['Retention days','number',1,3650,90],'callback_consent'=>['Require consent','bool',1],'contact_consent'=>['Require consent','bool',1],'callback_email'=>['Show callback email field','bool',1],'callback_country'=>['Show callback country field','bool',1],'contact_phone'=>['Show contact phone field','bool',1],
             ]],
             'translation'=>['Azure Translator F0','settings.manage',[
-                'enabled'=>['Automatic translation enabled','bool',0],'region'=>['Azure region','text'],'api_key'=>['API key','secret'],'monthly_limit'=>['Monthly character limit','number',1,2000000,2000000],
+                'enabled'=>['Automatic translation enabled','bool',0],'resource_id'=>['Azure F0 resource ID','text'],'region'=>['Azure region','text'],'api_key'=>['API key','secret'],'monthly_limit'=>['Monthly character limit','number',1,2000000,2000000],
             ]],
             'news-settings'=>['News automation settings','settings.manage',[
-                'enabled'=>['Automatic news enabled','bool',0],'daily_limit'=>['Daily article limit','number',1,100,5],'interval'=>['Fetch interval in minutes','number',15,1440,60],'auto_publish'=>['Publish completed translations automatically','bool',0],
+                'enabled'=>['Automatic news enabled','bool',0],'daily_limit'=>['Daily article limit (maximum 5)','number',1,5,5],'interval'=>['Fetch interval in minutes','number',15,1440,60],'auto_publish'=>['Publish completed translations automatically','bool',0],
             ]],
             'market-settings'=>['Financial data settings','settings.manage',[
-                'enabled'=>['Market data enabled','bool',0],'provider'=>['Provider identifier','text'],'api_key'=>['API key','secret'],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,15],'license_confirmed'=>['Display license confirmed','bool',0],
+                'enabled'=>['Market data enabled','bool',0],'provider'=>['Provider identifier (twelve-data)','text'],'api_key'=>['API key','secret'],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,15],'license_confirmed'=>['Display license confirmed','bool',0],
             ]],
             'smtp'=>['SMTP settings','settings.manage',[
                 'enabled'=>['Notifications enabled','bool',0],'host'=>['SMTP host','text'],'port'=>['SMTP port','number',1,65535,587],'security'=>['TLS mode','select',['starttls'=>'STARTTLS','tls'=>'Implicit TLS']],'username'=>['SMTP username','text'],'password'=>['SMTP password','secret'],'from_email'=>['From email','email'],'from_name'=>['From name','text'],

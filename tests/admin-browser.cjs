@@ -8,7 +8,7 @@ const path = require('node:path');
   const origin = process.env.QUINT_TEST_ORIGIN || 'http://127.0.0.1:8099';
   const out = path.resolve(process.env.QUINT_SCREENSHOTS || 'test-artifacts/admin');
   fs.mkdirSync(out,{recursive:true});
-  const sections = ['','pages','pages/new','blocks','blocks/new','menus','menus/new','header','header/new','footer','footer/new','categories','categories/new','news','news/new','rss','rss/new','markets','markets/new','templates','templates/new','legal','legal/new','form-labels','form-labels/new','strings','strings/new','identity','appearance','forms','translation','news-settings','market-settings','smtp','seo','users','users/new','roles','roles/new','callback','contact','audit'];
+  const sections = ['','pages','pages/new','blocks','blocks/new','menus','menus/new','header','header/new','footer','footer/new','categories','categories/new','news','news/new','rss','rss/new','markets','markets/new','templates','templates/new','legal','legal/new','form-labels','form-labels/new','strings','strings/new','identity','appearance','forms','translation','news-settings','market-settings','smtp','seo','users','users/new','roles','roles/new','callback','contact','audit','automation'];
   try {
     for (const [label,width,height] of [['desktop',1440,960],['mobile',390,844]]) {
       const context=await browser.newContext({viewport:{width,height}, deviceScaleFactor:1});
@@ -49,7 +49,7 @@ const path = require('node:path');
             }
           }
         }
-        if(['','pages/new','translation','identity','users','roles/new','callback','news/new'].includes(section)){
+        if(['','pages/new','translation','identity','users','roles/new','callback','news/new','automation'].includes(section)){
           await page.screenshot({path:path.join(out,label+'-'+(section.replaceAll('/','-')||'dashboard')+'.png'),fullPage:true,animations:'disabled'});
         }
       }

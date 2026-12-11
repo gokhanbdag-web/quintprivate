@@ -7,7 +7,7 @@
 <div class="panel-grid">
 <aside class="panel-sidebar"><a class="panel-brand" href="/admin">Administration<span>CONTENT MANAGEMENT</span></a>
 <nav aria-label="Administration"><details open data-workspace-menu><summary>Workspace menu</summary>
-<?php $groups=['Overview'=>['dashboard'],'Content'=>['pages','blocks','menus','header','footer','strings','legal','form-labels'],'News & markets'=>['news','categories','rss','news-settings','markets','market-settings','translation'],'Communications'=>['callback','contact','forms','smtp','templates'],'Configuration'=>['identity','appearance','seo'],'Access & security'=>['users','roles','audit']]; ?>
+<?php $groups=['Overview'=>['dashboard','automation'],'Content'=>['pages','blocks','menus','header','footer','strings','legal','form-labels'],'News & markets'=>['news','categories','rss','news-settings','markets','market-settings','translation'],'Communications'=>['callback','contact','forms','smtp','templates'],'Configuration'=>['identity','appearance','seo'],'Access & security'=>['users','roles','audit']]; ?>
 <?php foreach($groups as $group=>$keys): $available=array_intersect_key($data['nav'],array_flip($keys)); if(!$available){continue;} ?>
 <div class="panel-nav-group"><p><?= $e($group) ?></p>
 <?php foreach($keys as $key): if(!isset($available[$key])){continue;} ?>

@@ -1,6 +1,6 @@
 # Feature inventory
 
-Status: sessions 1–2 closed (24/24); session 3 implementation verified 24/24; closing candidate acceptance pending.
+Status: sessions 1–3 technical acceptance closed (24/24); session 4 automation implementation submitted; final acceptance pending.
 
 | Feature | Implementation status |
 |---|---|
@@ -32,7 +32,12 @@ Status: sessions 1–2 closed (24/24); session 3 implementation verified 24/24; 
 | Source/timestamp market snapshot and chart rendering | Implemented; actual provider data session 4 |
 | Contact/callback forms, privacy gate, CSRF, spam/rate limits, notification queue | Implemented; disabled by default, live SMTP pending |
 | Canonical, hreflang, x-default, sitemap, robots, Open Graph and old page slug redirects | Implemented; initial CI passed, closing verification pending |
-| RSS 5/day, Azure Translator F0 and licensed financial data | Planned session 4 |
+| RSS/Atom, persistent deduplication, max five/day, source rights gate and opt-in publication | Implemented; new CI and live approved feeds pending |
+| Azure F0 verification, key matching, atomic conservative quota and four-language translation | Implemented; new CI and real F0 account pending |
+| Twelve Data hourly historical snapshots, cache, source timestamps and expiry | Implemented; licensed live account and symbols pending |
+| Scheduler integration, bounded retries, automation events and status dashboard | Implemented; new CI pending |
+| SMTP queue, TLS/public destination guard and retry events | Implemented; actual SMTP receipt pending |
+| Additive upgrade, preflight and deployment checklist | Implemented; production server pending |
 
 Technical setup/login messages are application UI, not editable corporate site content. Public content must come from the database. No client secrets or real company claims are seeded.
 
@@ -54,3 +59,8 @@ See docs/SITE.md for source review, seed installation and remaining operator req
 
 
 Session 3 implementation commit `9b9731c103b6bbe209c1d46b42d7eb55b710ea27` verified 24/24 (12 push, 12 PR). [Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48840920936) · [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48840931371). Both PHP 8.4/MySQL jobs confirmed admin/site service, HTTP and browser acceptance. [PR artifact](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48840931371/artifacts/16552717763): downloaded and visually reviewed ten public images (four localized homepages and German contact, each desktop/mobile). Layout readable; inherited CI pixel logo hid brand and synthetic news polluted preview. Closing candidate isolates preview fixtures, restores palette, shows wordmark even when image is unavailable, expands contact screenshots to all languages, exercises browser submissions, requires a published privacy notice, records consent receipt and validates canonical origins. New head requires fresh 24/24 and screenshot review. Verified corporate identity, live SMTP and licensed data remain outstanding; no live deployment or unverified claims.
+
+
+Session 3 closure: `759480ce4ffe6c83c6b81b2f9cf6f15cd1e72e95` verified 24/24 ([Push](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48865525600), [PR](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48865533088)); 16 public screenshots visually reviewed, recorded in [PR closure comment](https://github.com/gokhanbdag-web/quintprivate/pull/1#issuecomment-7634412328). Session 4 implementation submitted; final CI, browser review and live provider/deployment gates remain open.
+
+See docs/AUTOMATION.md for operator configuration, source documentation and remaining external verification. No credentials, data license or external live service success claimed.

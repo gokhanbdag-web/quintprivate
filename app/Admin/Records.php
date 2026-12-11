@@ -72,6 +72,7 @@ final class Records
             }
             $q=$this->db->prepare('INSERT INTO admin_record_translations(record_id,locale,payload) VALUES (?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)');
             foreach ($translations as $locale=>$data) { $q->execute([$id,$locale,json_encode($data,JSON_THROW_ON_ERROR)]); }
+            if($section==='markets'&&$existing&&$existing['payload']['symbol']!==$payload['symbol']){$q=$this->db->prepare('DELETE FROM market_snapshots WHERE record_id=?');$q->execute([$id]);}
             if($section==='strings'){
                 $q=$this->db->prepare('INSERT INTO localized_strings(locale,string_key,value) VALUES (?,?,?) ON DUPLICATE KEY UPDATE value=VALUES(value)');
                 $d=$this->db->prepare('DELETE FROM localized_strings WHERE locale=? AND string_key=?');

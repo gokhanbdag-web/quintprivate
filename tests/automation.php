@@ -1,0 +1,108 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/bootstrap.php';
+use Quint\Core\Database;
+use Quint\Core\Storage;
+use Quint\Admin\Settings;
+use Quint\Admin\Records;
+use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,NewsJob,NewsImporter,MarketProvider,MarketJob,Setup};
+use Quint\Content\SiteData;
+use Quint\Jobs\Notifications;
+function ok(bool $value,string $message):void{if(!$value){throw new RuntimeException($message);}}
+function fails(callable $fn,string $message):void{try{$fn();}catch(RuntimeException|InvalidArgumentException $e){return;}throw new RuntimeException($message);}
+$db=Database::connect(Storage::config());$settings=new Settings($db);
+foreach(['127.0.0.1','10.0.0.1','169.254.169.254','100.64.0.1','192.168.0.1','224.0.0.1','::1'] as $ip){ok(!HttpClient::publicIp($ip),'Blocked IP '.$ip);}
+ok(HttpClient::publicIp('8.8.8.8'),'Public IP');
+foreach(['http://example.test','https://127.0.0.1/','https://example.test:8443/','https://user@example.test/','https://localhost/'] as $url){fails(fn()=>HttpClient::host($url),'Unsafe URL accepted');}
+fails(fn()=>FeedParser::parse('<!DOCTYPE rss [<!ENTITY ext SYSTEM "file:///etc/passwd">]><rss>&ext;</rss>'),'XXE accepted');
+fails(fn()=>FeedParser::parse("\0<rss/>"),'Binary XML accepted');
+$date=gmdate('D, d M Y H:i:s',time()-3600).' GMT';
+$xml='<rss version="2.0"><channel>';
+for($i=1;$i<=7;$i++){$xml.='<item><title>Fixture article '.$i.'</title><link>https://example.test/story-'.$i.'?utm_source=test</link><description><![CDATA[<b>Permitted fixture summary '.$i.'</b>]]></description><pubDate>'.$date.'</pubDate></item>';}
+$xml.='</channel></rss>';
+ok(count(FeedParser::parse($xml))===7,'RSS parsed');
+$atom='<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom fixture</title><link href="https://example.test/atom"/><summary>Permitted summary</summary><updated>'.gmdate('c',time()-3600).'</updated></entry></feed>';
+ok(count(FeedParser::parse($atom))===1,'Atom parsed');
+ok(FeedParser::fingerprint('https://example.test/story?utm_source=x&amp=1')===FeedParser::fingerprint('https://example.test/story?amp=1&utm_medium=y'),'Tracking dedup');
+fails(fn()=>Quota::reserve($db,101,100),'Quota request exceeded');
+Quota::reserve($db,60,100);fails(fn()=>Quota::reserve($db,41,100),'Quota cumulative exceeded');
+$resource='/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/ci/providers/Microsoft.CognitiveServices/accounts/ci';
+$credentials=['enabled'=>'1','resource_id'=>$resource,'region'=>'westeurope','api_key'=>'fixture-azure-key','monthly_limit'=>'2000000'];
+$settings->save('translation',$credentials);
+$account=['kind'=>'TextTranslation','location'=>'westeurope','sku'=>['name'=>'F0']];
+AzureTranslator::verifyResource($account,['key1'=>'fixture-azure-key'],$credentials);
+$paid=$account;$paid['sku']['name']='S1';
+fails(fn()=>AzureTranslator::verifyResource($paid,['key1'=>'fixture-azure-key'],$credentials),'Paid SKU accepted');
+fails(fn()=>AzureTranslator::verifyResource($account,['key1'=>'other'],$credentials),'Mismatched key accepted');
+putenv('QUINT_AZURE_TENANT_ID=12345678-1234-1234-1234-123456789012');
+putenv('QUINT_AZURE_CLIENT_ID=12345678-1234-1234-1234-123456789012');
+putenv('QUINT_AZURE_CLIENT_SECRET=fixture-only');
+$transport=new class($xml,$account) implements Transport {
+    public int $translations=0;public int $marketCalls=0;public bool $paid=false;public bool $failMarket=false;
+    private string $xml;private array $account;
+    public function __construct(string $xml,array $account){$this->xml=$xml;$this->account=$account;}
+    public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+        $host=parse_url($url,PHP_URL_HOST);
+        if($host==='example.test'){return $this->xml;}
+        if($host==='login.microsoftonline.com'){return json_encode(['access_token'=>'fixture-token']);}
+        if($host==='management.azure.com'){
+            if(strpos($url,'/listKeys?')!==false){return json_encode(['key1'=>'fixture-azure-key']);}
+            $a=$this->account;if($this->paid){$a['sku']['name']='S1';}return json_encode($a);
+        }
+        if($host==='api.cognitive.microsofttranslator.com'){
+            $this->translations++;$result=[];
+            foreach(json_decode($body,true) as $input){
+                $ts=[];foreach(['fr','de','nl'] as $l){$ts[]=['to'=>$l,'text'=>$l.' '.$input['Text']];}$result[]=['translations'=>$ts];
+            }
+            return json_encode($result);
+        }
+        if($host==='api.twelvedata.com'){
+            $this->marketCalls++;if($this->failMarket){throw new RuntimeException('fixture failure');}
+            parse_str(parse_url($url,PHP_URL_QUERY),$q);
+            return json_encode(['status'=>'ok','meta'=>['symbol'=>$q['symbol'],'currency'=>'USD'],'values'=>[['datetime'=>gmdate('Y-m-d H:i:s',time()-7200),'close'=>'102'],['datetime'=>gmdate('Y-m-d H:i:s',time()-10800),'close'=>'100']]]);
+        }
+        throw new RuntimeException('Unexpected endpoint');
+    }
+};
+$translator=new AzureTranslator($db,$settings->get('translation',true),$transport);
+$transport->paid=true;fails(fn()=>$translator->translate('en','Title','Summary'),'Paid resource translated');ok($transport->translations===0,'Paid resource used');
+$transport->paid=false;
+$settings->save('news-settings',['enabled'=>'1','auto_publish'=>'1','daily_limit'=>'5']);
+NewsJob::run($db,$transport);$importer=new NewsImporter($db);
+ok($importer->countToday()===5&&$transport->translations===5,'Daily five imports');
+NewsJob::run($db,$transport);ok($transport->translations===5,'Duplicate imports translated again');
+$row=$db->query('SELECT record_id,source_id FROM rss_imports LIMIT 1')->fetch();
+$record=(new Records($db))->get('news',(int)$row['record_id']);
+ok(count($record['translations'])===4&&(int)$record['enabled']===1,'Four translated languages');
+ok(strpos($record['payload']['source_url'],'https://example.test/')===0,'Original source retained');
+$sourceId=(int)$row['source_id'];$db->exec('UPDATE admin_records SET enabled=0 WHERE id='.$sourceId);
+ok(!in_array((int)$row['record_id'],array_column((new SiteData($db,'en'))->news(),'id'),true),'Revoked feed content still visible');
+$db->exec('UPDATE admin_records SET enabled=1 WHERE id='.$sourceId);
+(new Records($db))->delete('news',(int)$row['record_id']);
+ok($importer->countToday()===5,'Deletion reset daily limit');
+$settings->save('news-settings',['enabled'=>'0']);
+$settings->save('market-settings',['enabled'=>'1','provider'=>'twelve-data','api_key'=>'fixture-market-key','license_confirmed'=>'1','refresh_minutes'=>'15']);
+$db->exec('DELETE FROM market_snapshots');
+MarketJob::run($db,$transport);
+ok($transport->marketCalls===3,'One request per distinct symbol');
+ok((int)$db->query('SELECT COUNT(*) FROM market_snapshots')->fetchColumn()===7,'Snapshots across placements');
+MarketJob::run($db,$transport);ok($transport->marketCalls===3,'Market cache reused');
+$quote=(new SiteData($db,'fr'))->markets('hero')[0]['quote'];ok($quote!==null&&$quote['source_name']==='Twelve Data'&&$quote['price']==102,'Market public readback');
+$db->exec('DELETE FROM automation_cache');$transport->failMarket=true;
+fails(fn()=>MarketJob::run($db,$transport),'Provider failure not reported');
+ok((int)$db->query('SELECT COUNT(*) FROM market_snapshots')->fetchColumn()===7,'Last good data lost');
+$db->exec("UPDATE market_snapshots SET observed_at=UTC_TIMESTAMP()-INTERVAL 8 DAY");
+ok((new SiteData($db,'en'))->markets('hero')[0]['quote']===null,'Expired quote visible');
+$settings->save('market-settings',['enabled'=>'0']);
+$settings->save('smtp',['enabled'=>'1','host'=>'smtp.example.test','from_email'=>'sender@example.test']);
+$q=$db->query("SELECT inquiry_id FROM inquiry_notifications WHERE status='pending' LIMIT 1");$id=(int)$q->fetchColumn();ok($id>0,'Notification fixture');
+Notifications::run($db,static function():void{throw new RuntimeException('fixture SMTP failure');});
+$q=$db->prepare('SELECT attempts,status FROM inquiry_notifications WHERE inquiry_id=?');$q->execute([$id]);$n=$q->fetch();ok((int)$n['attempts']===1&&$n['status']==='pending','SMTP retry');
+$db->exec("UPDATE inquiry_notifications SET next_run=UTC_TIMESTAMP() WHERE inquiry_id=".$id);
+$sent=0;Notifications::run($db,static function(array $smtp,string $recipient,string $subject,string $body)use(&$sent):void{ok($recipient==='notify@example.test','SMTP recipient');ok(strpos($body,'CI only')===false,'Personal text in email');$sent++;});
+$q->execute([$id]);ok($q->fetch()['status']==='sent'&&$sent>0,'SMTP completion');
+$settings->save('smtp',['enabled'=>'0']);$settings->save('translation',['enabled'=>'0'],['api_key'=>'1']);
+Setup::sync($db);Setup::sync($db);
+ok((int)$db->query("SELECT COUNT(*) FROM scheduled_jobs WHERE job_key IN ('rss.import','markets.refresh','inquiries.notify')")->fetchColumn()===3,'Idempotent scheduler');
+ok((int)$db->query("SELECT COUNT(*) FROM automation_events WHERE component='markets' AND event_code='fetch_failed'")->fetchColumn()>0,'Provider errors persisted');
+echo "Automation acceptance passed (isolated provider fixtures, no external requests)\n";

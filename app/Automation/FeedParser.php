@@ -1,0 +1,43 @@
+<?php
+declare(strict_types=1);
+namespace Quint\Automation;
+final class FeedParser
+{
+    private static function clean(string $value,int $limit):string
+    {
+        $text=trim(preg_replace('/\s+/u',' ',html_entity_decode(strip_tags($value),ENT_QUOTES|ENT_HTML5,'UTF-8'))??'');
+        return mb_substr($text,0,$limit,'UTF-8');
+    }
+    public static function parse(string $xml):array
+    {
+        if(strlen($xml)>1048576||strpos($xml,"\0")!==false||!preg_match('//u',$xml)||preg_match('/<!\s*(?:DOCTYPE|ENTITY)/i',$xml)){throw new \RuntimeException('unsafe_xml');}
+        $previous=libxml_use_internal_errors(true);
+        try{
+            $root=simplexml_load_string($xml,'SimpleXMLElement',LIBXML_NONET|LIBXML_NOCDATA);
+            if(!$root){throw new \RuntimeException('invalid_xml');}
+            $items=$root->xpath('//*[local-name()="channel"]/*[local-name()="item"] | /*[local-name()="feed"]/*[local-name()="entry"]')?:[];
+            $result=[];
+            foreach(array_slice($items,0,100) as $item){
+                $first=static function(string $name)use($item):string{$nodes=$item->xpath('./*[local-name()="'.$name.'"]');return $nodes?(string)$nodes[0]:'';};
+                $url=trim($first('link'));
+                if($url===''){
+                    foreach($item->xpath('./*[local-name()="link"]')?:[] as $node){$attr=$node->attributes();if(!isset($attr['rel'])||(string)$attr['rel']==='alternate'){$url=(string)($attr['href']??'');break;}}
+                }
+                try{HttpClient::host($url);}catch(\Throwable $e){continue;}
+                $title=self::clean($first('title'),220);$summary=self::clean($first('description')?:$first('summary'),600);
+                $date=$first('pubDate')?:($first('published')?:$first('updated'));
+                $time=$date!==''?strtotime($date):false;
+                if($title===''||$summary===''||$time===false||$time>time()||$time<time()-7*86400){continue;}
+                $result[]=['title'=>$title,'summary'=>$summary,'url'=>$url,'published_at'=>gmdate('Y-m-d H:i:s',$time)];
+            }
+            return $result;
+        }finally{libxml_clear_errors();libxml_use_internal_errors($previous);}
+    }
+    public static function fingerprint(string $url):string
+    {
+        $p=parse_url($url);parse_str($p['query']??'',$query);
+        foreach(array_keys($query) as $k){if(strpos(strtolower($k),'utm_')===0||in_array(strtolower($k),['fbclid','gclid'],true)){unset($query[$k]);}}
+        ksort($query);
+        return hash('sha256',strtolower($p['host']).rtrim($p['path']??'/','/').($query?'?'.http_build_query($query):''));
+    }
+}

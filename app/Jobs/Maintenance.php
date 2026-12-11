@@ -11,6 +11,8 @@ final class Maintenance
         $retention=(int)(new \Quint\Admin\Settings($db))->get('forms')['retention_days'];
         $q=$db->prepare('DELETE FROM inquiries WHERE created_at < ?');
         $q->execute([gmdate('Y-m-d H:i:s',time()-max(1,min(3650,$retention))*86400)]);
+        $db->exec('DELETE FROM automation_cache WHERE expires_at<=UTC_TIMESTAMP()');
+        $db->exec('DELETE FROM automation_events WHERE created_at < UTC_TIMESTAMP() - INTERVAL 90 DAY');
         $db->exec("DELETE FROM job_runs WHERE status<>'running' AND finished_at < UTC_TIMESTAMP() - INTERVAL 90 DAY");
     }
 }
