@@ -102,3 +102,8 @@ PR #5 visual review of 97db552: all 24 CI checks passed, both real-provider brow
 ## PR #6 — Live deployment widget sizing
 
 User screenshot shows both provider frames appearing at approximately browser default 300x150 CSS-pixel dimensions in a desktop-style layout. Stale/missing stylesheet is a plausible cause, not independently established on the actual host. Added content-hash cache busting for local site/admin assets, explicit frame width and height fallback attributes, and additional 980px desktop-mode browser acceptance with strict sizing checks. ECB configuration and DB unchanged. CI and deployed visual verification pending.
+
+
+## PR #7 — Simplify public market presentation
+
+Removed the redundant application-added TradingView disclosure/link below the hero, equity ticker and market overview in all four languages, without altering the provider's embedded branding or existing market-page informational content. Removed the separate Information/Informatie eyebrow above the homepage financial topics section; its main heading and cards remain. Kept ticker padding, existing responsive frame dimensions, ECB graphs and asset cache busting. Added HTTP and browser regression assertions. CI pending.
