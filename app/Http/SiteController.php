@@ -16,7 +16,6 @@ final class SiteController
     public function __construct(PDO $db){$this->db=$db;}
     public function handle(string $path,string $method):void
     {
-        if(strpos($path,'/market-widget/')===0){MarketWidgetController::handle($this->db,$path,$method);return;}
         if($path==='/theme.css'){if($method!=='GET'){Http::fail(405);return;}\Quint\Content\Theme::serve($this->db);return;}
         $seo=new Seo($this->db);
         if($path==='/robots.txt'||$path==='/sitemap.xml'){
@@ -58,6 +57,7 @@ final class SiteController
         $csrf=Session::token();$e=[Http::class,'escape'];$language=Locale::HTML[$locale];
         header('Content-Type: text/html; charset=utf-8');
         if(!$seo->indexable){header('X-Robots-Tag: noindex, nofollow');}
+        if($site->europeanMarkets['enabled']&&in_array($page['page_key'],['home','markets'],true)){Http::headers(true);}
         require dirname(__DIR__).'/Views/site/layout.php';
     }
 }

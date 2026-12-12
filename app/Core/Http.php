@@ -4,12 +4,12 @@ namespace Quint\Core;
 
 final class Http
 {
-    public static function headers(): void
+    public static function headers(bool $equityFrames=false): void
     {
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: DENY');
         header('Referrer-Policy: strict-origin-when-cross-origin');
-        header("Content-Security-Policy: default-src 'self'; style-src 'self' https://cdn.jsdelivr.net; script-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+        header("Content-Security-Policy: default-src 'self'; style-src 'self' https://cdn.jsdelivr.net; script-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'".($equityFrames?' https://www.tradingview-widget.com':''));
         header('Cache-Control: no-store');
         if (self::secure()) {
             header('Strict-Transport-Security: max-age=31536000');

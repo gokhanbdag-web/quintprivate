@@ -22,6 +22,13 @@ final class EuropeanMarkets
             'nl'=>['equities'=>'Europese aandelenmarkten','fx'=>'Referentiewisselkoersen van de euro','disclosure'=>'Marktgegevens van TradingView. Beschikbaarheid en vertraging verschillen per beurs; uitsluitend ter informatie.','external'=>'Europese markten op TradingView bekijken','sector'=>'Europese aandelenindices']
         ][$locale]??self::labels('en');
     }
+    public static function embedUrl(string $kind,string $locale,array $settings):string
+    {
+        $widget=self::config($kind,$locale,$settings);
+        $paths=['hero'=>'mini-symbol-overview','ticker'=>'ticker-tape','overview'=>'market-overview'];
+        $languages=['en'=>'en','fr'=>'fr','de'=>'de_DE','nl'=>'nl_NL'];
+        return 'https://www.tradingview-widget.com/embed-widget/'.$paths[$kind].'/?locale='.rawurlencode($languages[$locale]??'en').'#'.rawurlencode(json_encode($widget['config'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));
+    }
     public static function config(string $kind,string $locale,array $settings):array
     {
         $symbols=self::symbols($settings);$first=(string)array_key_first($symbols);
