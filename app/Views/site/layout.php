@@ -13,8 +13,8 @@
 <?php if($site->seo['default_image']!==''): ?><meta property="og:image" content="<?= $e(strpos($site->seo['default_image'],'/')===0?$seo->absolute($site->seo['default_image']):$site->seo['default_image']) ?>"><?php endif; ?>
 <?php if($site->asset('favicon')!==''): ?><link rel="icon" href="<?= $e($site->asset('favicon')) ?>"><?php endif; ?>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-<link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/theme.css">
-<script src="/assets/js/site.js" defer></script></head>
+<link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/site.css')) ?>"><link rel="stylesheet" href="/theme.css">
+<script src="<?= $e(\Quint\Core\AssetVersion::url('/assets/js/site.js')) ?>" defer></script></head>
 <body class="quint-site"><a class="skip-site" href="#main"><?= $e($site->label('skip')) ?></a>
 <?php require __DIR__.'/header.php'; ?>
 <main id="main">

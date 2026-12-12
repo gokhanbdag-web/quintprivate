@@ -8,7 +8,7 @@ const fs=require('node:fs');
  const out=path.resolve('test-artifacts/site');fs.mkdirSync(out,{recursive:true});
  const routes=[['en','/market-overview'],['fr','/fr/apercu-marches'],['de','/de/marktuebersicht'],['nl','/nl/marktoverzicht']];
  try{
-  for(const [label,width,height] of [['desktop',1440,960],['mobile',390,844]]){
+  for(const [label,width,height] of [['desktop',1440,960],['mobile',390,844],['desktop-mode',980,900]]){
    const context=await browser.newContext({viewport:{width,height}});
    await context.route('https://cdn.jsdelivr.net/**',route=>route.fulfill({status:200,contentType:'text/css',headers:{'access-control-allow-origin':'*'},path:path.resolve('node_modules/bootstrap/dist/css/bootstrap.min.css')}));
    await context.route('https://www.tradingview-widget.com/embed-widget/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><p id="ci-widget">Isolated embed layout fixture - no market quotes</p>'}));
@@ -20,6 +20,11 @@ const fs=require('node:fs');
     assert.equal(await page.locator('.market-strip .equity-frame').count(),1);
     assert.equal(await page.locator('.hero .market-chart,.market-strip .market-chart').count(),0);
     assert.equal(await page.locator('.market-overview .market-chart').count(),3);
+    const asset=await page.locator('link[href^="/assets/css/site.css?v="]').getAttribute('href');
+    assert.match(asset,/\?v=[a-f0-9]{16}$/);
+    assert.ok((await page.request.get(origin+asset)).ok());
+    assert.ok(await page.locator('.hero .equity-frame').evaluate(el=>el.clientWidth>0&&Math.abs(el.getBoundingClientRect().width-el.parentElement.clientWidth)<=2&&el.clientHeight>=290),'Hero iframe must fill allocated area');
+    assert.ok(await page.locator('.equity-ticker-scroll').evaluate(el=>el.querySelector('iframe').clientWidth>=900&&el.querySelector('iframe').clientHeight===62),'Ticker must not fall back to browser default 300x150');
     await page.frameLocator('.hero .equity-frame').locator('#ci-widget').waitFor();
     await page.frameLocator('.market-strip .equity-frame').locator('#ci-widget').waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
