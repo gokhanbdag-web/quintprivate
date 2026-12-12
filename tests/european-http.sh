@@ -5,6 +5,10 @@ php tests/european-markets.php
 for lang in en fr de nl; do
   prefix="/$lang"; [[ "$lang" != en ]] || prefix=""
   expect "$(status "$base$prefix/")" 200
+  grep -Eq '/assets/css/site\.css\?v=[a-f0-9]{16}"' "$body"
+  grep -Eq '/assets/js/site\.js\?v=[a-f0-9]{16}"' "$body"
+  grep -q 'class="equity-frame" width="100%" height="330"' "$body"
+  grep -q 'class="equity-frame" width="100%" height="62"' "$body"
   grep -q 'https://www.tradingview-widget.com/embed-widget/mini-symbol-overview/' "$body"
   grep -q 'https://www.tradingview-widget.com/embed-widget/ticker-tape/' "$body"
   grep -q 'CBOEEU%3ABEZ50P' "$body"

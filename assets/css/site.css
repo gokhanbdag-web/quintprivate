@@ -20,3 +20,6 @@ a{color:inherit}h1,h2,h3{font-family:var(--heading);line-height:1.18;font-weight
 
 /* Keep the provider in its working regular-width mode on narrow screens. Scroll only the strip, not the page. */
 .equity-ticker-scroll{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;border-radius:4px}.equity-ticker-scroll .equity-frame{width:100%;min-width:900px;height:62px;border-radius:0}.equity-ticker-scroll:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+/* Explicit sizing for all public market frames, including desktop-mode mobile browsers. */
+.hero-grid>*{min-width:0}.equity-widget-hero,.equity-widget-overview,.equity-ticker-scroll{max-width:100%}.equity-widget-hero .equity-frame,.equity-widget-overview .equity-frame{max-width:100%;min-width:0}.equity-ticker-scroll .equity-frame{height:62px;min-height:62px;max-width:none}.market-strip .equity-note{margin-bottom:10px}

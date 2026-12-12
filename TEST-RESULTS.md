@@ -84,3 +84,8 @@ PR #5 correction: Initial 22/24 tests passed; both browser jobs failed because t
 
 
 PR #5 visual review of 97db552: all 24 CI checks passed, both real-provider browser jobs loaded, and four-language screenshots confirm genuine Cboe quotes in the hero and market overview at both viewport sizes. However, the mobile ticker was visibly empty in all four screenshots. Kept the ticker in regular desktop-width rendering inside a keyboard-focusable horizontally scrollable strip, with explicit in-viewport screenshots. Added actual ECB refresh before the final combined visual run (CI-only database). Final CI and mobile ticker visual verification remain pending; no deployment/merge yet.
+
+
+## PR #6 — Live deployment widget sizing
+
+User screenshot shows both provider frames appearing at approximately browser default 300x150 CSS-pixel dimensions in a desktop-style layout. Stale/missing stylesheet is a plausible cause, not independently established on the actual host. Added content-hash cache busting for local site/admin assets, explicit frame width and height fallback attributes, and additional 980px desktop-mode browser acceptance with strict sizing checks. ECB configuration and DB unchanged. CI and deployed visual verification pending.
