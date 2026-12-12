@@ -57,6 +57,7 @@ final class SiteController
         $csrf=Session::token();$e=[Http::class,'escape'];$language=Locale::HTML[$locale];
         header('Content-Type: text/html; charset=utf-8');
         if(!$seo->indexable){header('X-Robots-Tag: noindex, nofollow');}
+        if($site->europeanMarkets['enabled']&&in_array($page['page_key'],['home','markets'],true)){Http::headers(true);}
         require dirname(__DIR__).'/Views/site/layout.php';
     }
 }

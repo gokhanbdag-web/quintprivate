@@ -86,3 +86,14 @@ At the operator's request, removed the mandatory setup key, CLI token and manual
 ## PR #4 — Free official ECB rates
 
 Added direct keyless ECB daily reference-rate provider, per-refresh XML reuse and cache, date-only source attribution, authenticated opt-in migration of untouched starter market cards to EUR/USD, EUR/GBP and EUR/CHF, and manual refresh without SSH. Existing custom records are preserved; unsupported symbols remain without quotes. Optional Twelve Data still requires its credentials and display rights. No real-time stock-index data is claimed for the free mode. CI fixture acceptance added; actual provider connectivity and final CI pending.
+
+
+## PR #5 — Separate European equity display from ECB currency data
+
+Added official free TradingView display widgets for Cboe Eurozone 50, Germany 40 (gross return), France 40 and UK 100, with correct provider labels (not DAX/CAC/FTSE equivalents). The hero and immediate market strip are equity-only; the separate localized Market Overview page uses equity widgets only; lower homepage retains ECB currency cards. An independent settings.manage-only European equity markets screen lets the operator select validated index symbols and enable the display after reviewing third-party privacy requirements. The widget wrapper is opaque-origin sandboxed with a dedicated CSP; the main site/admin CSP remains unchanged. No raw exchange data scraping, API key, paid fallback or server cron is used for equity display. Existing DB/ECB settings preserved; no schema migration required. CI and actual widget display verification pending.
+
+
+PR #5 correction: Initial 22/24 tests passed; both browser jobs failed because the official loader downloaded but did not create the nested frame within 35 seconds. Replaced the local loader with direct cross-origin TradingView display frames, narrowly scoped CSP and actual four-language desktop/mobile screenshot coverage. No provider scripts run on the application origin. Final CI and visual verification pending.
+
+
+PR #5 visual review of 97db552: all 24 CI checks passed, both real-provider browser jobs loaded, and four-language screenshots confirm genuine Cboe quotes in the hero and market overview at both viewport sizes. However, the mobile ticker was visibly empty in all four screenshots. Kept the ticker in regular desktop-width rendering inside a keyboard-focusable horizontally scrollable strip, with explicit in-viewport screenshots. Added actual ECB refresh before the final combined visual run (CI-only database). Final CI and mobile ticker visual verification remain pending; no deployment/merge yet.
