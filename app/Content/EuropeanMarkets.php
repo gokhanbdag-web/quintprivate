@@ -16,10 +16,10 @@ final class EuropeanMarkets
     public static function labels(string $locale):array
     {
         return [
-            'en'=>['equities'=>'European equity markets','fx'=>'Euro reference exchange rates','disclosure'=>'Market data by TradingView. Availability and delays depend on the exchange; for information only.','external'=>'Open European markets on TradingView','sector'=>'European equity indices'],
-            'fr'=>['equities'=>'Marchés boursiers européens','fx'=>'Cours de change de référence de l’euro','disclosure'=>'Données de marché par TradingView. Disponibilité et délais selon la place boursière ; à titre informatif.','external'=>'Voir les marchés européens sur TradingView','sector'=>'Indices boursiers européens'],
-            'de'=>['equities'=>'Europäische Aktienmärkte','fx'=>'Euro-Referenzwechselkurse','disclosure'=>'Marktdaten von TradingView. Verfügbarkeit und Verzögerung sind börsenabhängig; nur zur Information.','external'=>'Europäische Märkte auf TradingView öffnen','sector'=>'Europäische Aktienindizes'],
-            'nl'=>['equities'=>'Europese aandelenmarkten','fx'=>'Referentiewisselkoersen van de euro','disclosure'=>'Marktgegevens van TradingView. Beschikbaarheid en vertraging verschillen per beurs; uitsluitend ter informatie.','external'=>'Europese markten op TradingView bekijken','sector'=>'Europese aandelenindices']
+            'en'=>['equities'=>'European equity markets','fx'=>'Euro reference exchange rates','sector'=>'European equity indices'],
+            'fr'=>['equities'=>'Marchés boursiers européens','fx'=>'Cours de change de référence de l’euro','sector'=>'Indices boursiers européens'],
+            'de'=>['equities'=>'Europäische Aktienmärkte','fx'=>'Euro-Referenzwechselkurse','sector'=>'Europäische Aktienindizes'],
+            'nl'=>['equities'=>'Europese aandelenmarkten','fx'=>'Referentiewisselkoersen van de euro','sector'=>'Europese aandelenindices']
         ][$locale]??self::labels('en');
     }
     public static function embedUrl(string $kind,string $locale,array $settings):string

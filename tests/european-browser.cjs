@@ -17,6 +17,9 @@ const fs=require('node:fs');
     const root=lang==='en'?'/':'/'+lang+'/';
     assert.equal((await page.goto(origin+root)).status(),200);
     assert.equal(await page.locator('.hero .equity-frame').count(),1);
+    assert.equal(await page.locator('.equity-note').count(),0);
+    assert.equal(await page.locator('section:has(.service-grid) .eyebrow').count(),0);
+    assert.equal(await page.locator('section:has(.service-grid) h2').count(),1);
     assert.equal(await page.locator('.market-strip .equity-frame').count(),1);
     assert.equal(await page.locator('.hero .market-chart,.market-strip .market-chart').count(),0);
     assert.equal(await page.locator('.market-overview .market-chart').count(),3);
@@ -32,6 +35,7 @@ const fs=require('node:fs');
     await page.locator('.equity-widget-overview').scrollIntoViewIfNeeded();
     await page.frameLocator('.equity-widget-overview .equity-frame').locator('#ci-widget').waitFor();
     assert.equal(await page.locator('.market-chart').count(),0);
+    assert.equal(await page.locator('.equity-note').count(),0);
     assert.ok(!(await page.locator('main').innerText()).includes('EUR/USD'));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
    }

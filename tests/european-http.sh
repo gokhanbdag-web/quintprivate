@@ -12,6 +12,9 @@ for lang in en fr de nl; do
   grep -q 'https://www.tradingview-widget.com/embed-widget/mini-symbol-overview/' "$body"
   grep -q 'https://www.tradingview-widget.com/embed-widget/ticker-tape/' "$body"
   grep -q 'CBOEEU%3ABEZ50P' "$body"
+  if grep -Eq 'class="equity-note"|tradingview.com/markets/indices/quotes-europe/' "$body"; then
+    echo "Redundant widget disclosure is still visible" >&2; exit 1
+  fi
   grep -qi "frame-src 'self' https://www.tradingview-widget.com" "$headers"
   ! grep -q 'src="https://s3.tradingview.com' "$body"
 done
@@ -19,6 +22,9 @@ for path in /market-overview /fr/apercu-marches /de/marktuebersicht /nl/marktove
   expect "$(status "$base$path")" 200
   grep -q 'https://www.tradingview-widget.com/embed-widget/market-overview/' "$body"
   grep -q 'CBOEEU%3ABEZ50P' "$body"
+  if grep -Eq 'class="equity-note"|tradingview.com/markets/indices/quotes-europe/' "$body"; then
+    echo "Redundant widget disclosure is still visible" >&2; exit 1
+  fi
   ! grep -q 'class="market-chart"' "$body"
   ! grep -q 'EUR/USD' "$body"
 done
