@@ -73,3 +73,8 @@ At the operator's request, removed the mandatory setup key, CLI token and manual
 ## PR #4 — Free official ECB rates
 
 Added direct keyless ECB daily reference-rate provider, per-refresh XML reuse and cache, date-only source attribution, authenticated opt-in migration of untouched starter market cards to EUR/USD, EUR/GBP and EUR/CHF, and manual refresh without SSH. Existing custom records are preserved; unsupported symbols remain without quotes. Optional Twelve Data still requires its credentials and display rights. No real-time stock-index data is claimed for the free mode. CI fixture acceptance added; actual provider connectivity and final CI pending.
+
+
+## PR #5 — Separate European equity display from ECB currency data
+
+Added official free TradingView display widgets for Cboe Eurozone 50, Germany 40 (gross return), France 40 and UK 100, with correct provider labels (not DAX/CAC/FTSE equivalents). The hero and immediate market strip are equity-only; the separate localized Market Overview page uses equity widgets only; lower homepage retains ECB currency cards. An independent settings.manage-only European equity markets screen lets the operator select validated index symbols and enable the display after reviewing third-party privacy requirements. The widget wrapper is opaque-origin sandboxed with a dedicated CSP; the main site/admin CSP remains unchanged. No raw exchange data scraping, API key, paid fallback or server cron is used for equity display. Existing DB/ECB settings preserved; no schema migration required. CI and actual widget display verification pending.

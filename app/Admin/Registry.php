@@ -54,6 +54,13 @@ final class Registry
             'market-settings'=>['Financial data settings','settings.manage',[
                 'enabled'=>['Market data enabled','bool',0],'provider'=>['Provider identifier (ecb or twelve-data)','text'],'api_key'=>['API key (Twelve Data only)','secret'],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,15],'license_confirmed'=>['Twelve Data display license confirmed','bool',0],
             ]],
+            'european-markets'=>['European equity markets','settings.manage',[
+                'enabled'=>['Enable free TradingView display widgets','bool',0],
+                'symbol_one'=>['Hero / first equity index','select',\Quint\Content\EuropeanMarkets::catalog()],
+                'symbol_two'=>['Second equity index','select',array_merge(['CBOEEU:BDE40G'=>'Cboe Germany 40 (gross return)'],\Quint\Content\EuropeanMarkets::catalog())],
+                'symbol_three'=>['Third equity index','select',array_merge(['CBOEEU:BFR40P'=>'Cboe France 40'],\Quint\Content\EuropeanMarkets::catalog())],
+                'symbol_four'=>['Fourth equity index','select',array_merge(['CBOEEU:BUK100P'=>'Cboe UK 100'],\Quint\Content\EuropeanMarkets::catalog())],
+            ]],
             'smtp'=>['SMTP settings','settings.manage',[
                 'enabled'=>['Notifications enabled','bool',0],'host'=>['SMTP host','text'],'port'=>['SMTP port','number',1,65535,587],'security'=>['TLS mode','select',['starttls'=>'STARTTLS','tls'=>'Implicit TLS']],'username'=>['SMTP username','text'],'password'=>['SMTP password','secret'],'from_email'=>['From email','email'],'from_name'=>['From name','text'],
             ]],

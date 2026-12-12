@@ -16,6 +16,7 @@ final class SiteController
     public function __construct(PDO $db){$this->db=$db;}
     public function handle(string $path,string $method):void
     {
+        if(strpos($path,'/market-widget/')===0){MarketWidgetController::handle($this->db,$path,$method);return;}
         if($path==='/theme.css'){if($method!=='GET'){Http::fail(405);return;}\Quint\Content\Theme::serve($this->db);return;}
         $seo=new Seo($this->db);
         if($path==='/robots.txt'||$path==='/sitemap.xml'){
