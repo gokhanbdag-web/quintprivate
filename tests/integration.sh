@@ -82,6 +82,9 @@ if php bin/preflight.php; then echo 'Unsafe HTTP override was accepted' >&2; exi
 QUINT_ALLOW_HTTP=0 php bin/preflight.php
 if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node tests/site-browser.cjs; fi
 source tests/european-http.sh
-if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node tests/european-browser.cjs; fi
+if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then
+  php tests/ecb-live-preview.php
+  QUINT_TEST_ORIGIN="$base" node tests/european-browser.cjs
+fi
 php bin/scheduler.php
 echo "HTTP integration assertions passed"

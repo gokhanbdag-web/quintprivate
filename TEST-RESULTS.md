@@ -81,3 +81,6 @@ Added official free TradingView display widgets for Cboe Eurozone 50, Germany 40
 
 
 PR #5 correction: Initial 22/24 tests passed; both browser jobs failed because the official loader downloaded but did not create the nested frame within 35 seconds. Replaced the local loader with direct cross-origin TradingView display frames, narrowly scoped CSP and actual four-language desktop/mobile screenshot coverage. No provider scripts run on the application origin. Final CI and visual verification pending.
+
+
+PR #5 visual review of 97db552: all 24 CI checks passed, both real-provider browser jobs loaded, and four-language screenshots confirm genuine Cboe quotes in the hero and market overview at both viewport sizes. However, the mobile ticker was visibly empty in all four screenshots. Kept the ticker in regular desktop-width rendering inside a keyboard-focusable horizontally scrollable strip, with explicit in-viewport screenshots. Added actual ECB refresh before the final combined visual run (CI-only database). Final CI and mobile ticker visual verification remain pending; no deployment/merge yet.

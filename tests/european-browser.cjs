@@ -49,6 +49,16 @@ const fs=require('node:fs');
        const deadline=Date.now()+40000;
        while(!expected.every(x=>loaded.has(x))&&Date.now()<deadline)await actual.waitForTimeout(250);
        assert.ok(expected.every(x=>loaded.has(x)),'Provider document load '+label+' '+lang+' '+kind);
+       if(kind==='home'){
+        const strip=actual.locator('.equity-ticker-scroll');
+        await strip.scrollIntoViewIfNeeded();
+        assert.ok(await strip.evaluate(el=>el.scrollWidth>=el.clientWidth&&el.querySelector('iframe').clientWidth>=900));
+        await actual.waitForTimeout(4500);
+        await strip.screenshot({path:path.join(out,'european-ticker-'+label+'-'+lang+'.png'),animations:'disabled',timeout:15000});
+        assert.equal(await actual.locator('.market-overview .price-line').count(),3);
+        assert.equal(await actual.locator('.market-overview .market-source').count(),3);
+        await actual.locator('.hero').scrollIntoViewIfNeeded();
+       }
        await actual.waitForTimeout(4500);
        assert.ok(await actual.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
       }finally{
@@ -60,6 +70,6 @@ const fs=require('node:fs');
    }catch(e){console.error('Provider browser diagnostics:',diagnostics.slice(-12));throw e;}
    finally{await live.close();}
   }
-  console.log('European equity browser acceptance passed: four languages, desktop/mobile, real external provider document loads. Visual quote verification requires screenshot review.');
+  console.log('European equity browser acceptance passed: four languages, desktop/mobile, real external provider document loads, regular-width ticker and three genuine ECB chart lines. Visual quote verification requires screenshot review.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

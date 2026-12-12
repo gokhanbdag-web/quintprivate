@@ -37,7 +37,7 @@ final class EuropeanMarkets
         }
         if($kind==='ticker'){
             $items=[];foreach($symbols as $symbol=>$title){$items[]=['proName'=>$symbol,'title'=>$title];}
-            return ['script'=>'embed-widget-ticker-tape.js','config'=>['symbols'=>$items,'colorTheme'=>'light','locale'=>$locale,'largeChartUrl'=>'','isTransparent'=>false,'showSymbolLogo'=>true,'displayMode'=>'adaptive']];
+            return ['script'=>'embed-widget-ticker-tape.js','config'=>['symbols'=>$items,'colorTheme'=>'light','locale'=>$locale,'largeChartUrl'=>'','isTransparent'=>false,'showSymbolLogo'=>true,'displayMode'=>'regular']];
         }
         if($kind!=='overview'){throw new \InvalidArgumentException('Unknown widget');}
         $items=[];foreach($symbols as $symbol=>$title){$items[]=['s'=>$symbol,'d'=>$title];}
