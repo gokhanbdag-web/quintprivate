@@ -22,8 +22,10 @@ done
 for path in /market-overview /fr/apercu-marches /de/marktuebersicht /nl/marktoverzicht; do
   expect "$(status "$base$path")" 200
   grep -q 'https://www.tradingview-widget.com/embed-widget/market-overview/' "$body"
-  grep -q 'class="equity-note"' "$body"
-  grep -q 'https://www.tradingview.com/markets/indices/quotes-europe/' "$body"
+  if grep -Eq 'class="equity-note"|https://www.tradingview.com/markets/indices/quotes-europe/' "$body"; then
+    echo "Unexpected market overview disclosure ($path)" >&2
+    exit 1
+  fi
   grep -q 'CBOEEU%3ABEZ50P' "$body"
   ! grep -q 'class="market-chart"' "$body"
   ! grep -q 'EUR/USD' "$body"
