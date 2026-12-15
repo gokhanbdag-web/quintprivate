@@ -5,7 +5,7 @@ use Quint\Core\Database;
 use Quint\Core\Storage;
 use Quint\Admin\Settings;
 use Quint\Admin\Records;
-use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,MyMemoryTranslator,NewsJob,NewsImporter,MarketProvider,MarketJob,Setup};
+use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,MyMemoryTranslator,NewsJob,NewsImporter,NewsRunner,MarketProvider,MarketJob,Setup};
 use Quint\Content\SiteData;
 use Quint\Jobs\Notifications;
 function ok(bool $value,string $message):void{if(!$value){throw new RuntimeException($message);}}
@@ -114,6 +114,47 @@ $latest=$db->query('SELECT record_id FROM rss_imports ORDER BY imported_day DESC
 $record=(new Records($db))->get('news',(int)$latest);
 ok(count($record['translations'])===4&&(int)$record['enabled']===1&&str_starts_with($record['translations']['de']['title'],'de '),'MyMemory publication end to end');
 $before=$mm->calls;NewsJob::run($db,$mm);ok($mm->calls===$before,'MyMemory duplicate prevention');
+$runnerTransport=new class($mm,$xml) implements Transport{
+    private Transport $mm;private string $xml;public bool $alternate=false;
+    public function __construct(Transport $mm,string $xml){$this->mm=$mm;$this->xml=$xml;}
+    public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+        if(parse_url($url,PHP_URL_HOST)==='example.test'){
+            $prefix=$this->alternate?'Second runner ':'Runner ';
+            return str_replace(['Fixture article','story-'],[$prefix.'article',str_replace(' ','-',strtolower($prefix)).'story-'],$this->xml);
+        }
+        return $this->mm->request($url,$headers,$body,$maxBytes);
+    }
+};
+$settings->save('news-settings',['visitor_scheduler'=>'1']);Setup::sync($db);
+$db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP()+INTERVAL 1 DAY WHERE job_key='rss.import'");
+ok(NewsRunner::visitor($db,$runnerTransport)==='not_due','Visitor must respect future schedule');
+$other=Database::connect(Storage::config());
+$lock='quint-job-'.substr(hash('sha256',$db->query('SELECT DATABASE()')->fetchColumn().':rss.import'),0,40);
+$q=$other->prepare('SELECT GET_LOCK(?,0)');$q->execute([$lock]);ok((int)$q->fetchColumn()===1,'Independent connection lock acquired');
+$before=$mm->calls;
+ok(NewsRunner::manual($db,$runnerTransport)==='busy'&&$mm->calls===$before,'Manual cannot overlap CLI lock');
+$db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='rss.import'");
+ok(NewsRunner::visitor($db,$runnerTransport)==='busy'&&$mm->calls===$before,'Visitor cannot overlap CLI lock');
+$q=$other->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);$q->fetchColumn();
+$db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP()+INTERVAL 1 DAY WHERE job_key='rss.import'");
+ok(NewsRunner::manual($db,$runnerTransport)==='success'&&$importer->countToday()===5,'Manual bypasses schedule but honors daily cap');
+ok(NewsRunner::manual($db,$runnerTransport)==='cooldown','Manual global cooldown');
+ok(!NewsRunner::visitorDue($db),'Daily limit prevents visitor request');
+$db->exec("UPDATE rss_imports SET imported_day=UTC_DATE()-INTERVAL 1 DAY");
+$db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='rss.import'");
+ok(NewsRunner::visitor($db,$runnerTransport)==='success'&&$importer->countToday()===4,'Due visitor imports remaining articles');
+ok(NewsRunner::visitor($db,$runnerTransport)==='not_due','Visitor respects advanced schedule');
+$runnerTransport->alternate=true;$mm->reject=true;
+$db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='rss.import'");
+ok(NewsRunner::visitor($db,$runnerTransport)==='failed'&&$importer->countToday()===4,'Failed visitor does not publish incomplete translation');
+ok((int)$db->query("SELECT COUNT(*) FROM scheduled_jobs WHERE job_key='rss.import' AND last_status='failed' AND next_run>UTC_TIMESTAMP()")->fetchColumn()===1,'Failure backoff persisted');
+ok(NewsRunner::manual($db,$runnerTransport)==='cooldown','Manual respects failure cooldown');
+$mm->reject=false;
+$settings->save('news-settings',['visitor_scheduler'=>'0']);
+$db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='rss.import'");
+ok(NewsRunner::visitor($db,$runnerTransport)==='not_due','Disabled visitor mode cannot execute');
+ok((int)$db->query("SELECT COUNT(*) FROM job_runs WHERE job_key='rss.import' AND status='success'")->fetchColumn()>=2,'Manual and visitor runs recorded');
+fails(fn()=>(new HttpClient(microtime(true)-1))->request('https://example.test'),'Expired web budget accepted');
 $settings->save('translation',['provider'=>'azure','mymemory_email'=>'']);
 
 $settings->save('news-settings',['enabled'=>'0']);
