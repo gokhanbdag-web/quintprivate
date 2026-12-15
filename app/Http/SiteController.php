@@ -59,5 +59,6 @@ final class SiteController
         if(!$seo->indexable){header('X-Robots-Tag: noindex, nofollow');}
         if($site->europeanMarkets['enabled']&&in_array($page['page_key'],['home','markets'],true)){Http::headers(true);}
         require dirname(__DIR__).'/Views/site/layout.php';
+        if(in_array($page['page_key'],['home','news'],true)){\Quint\Automation\NewsRunner::afterPage($this->db);}
     }
 }

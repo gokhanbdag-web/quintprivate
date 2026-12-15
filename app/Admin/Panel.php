@@ -38,6 +38,15 @@ final class Panel
     private function mutate(string $section,string $target,int $id): ?string
     {
         $action=Http::post('action');$path='/admin/'.$section;
+        if($section==='automation'&&$action==='run-news'){
+            if(!$this->auth->consume('manual-news',(string)$_SESSION['uid'],5)){throw new \InvalidArgumentException('News import rate limit reached.');}
+            Audit::log($this->db,'run','automation','rss.import');
+            $before=(new \Quint\Automation\NewsImporter($this->db))->countToday();
+            $result=\Quint\Automation\NewsRunner::manual($this->db);
+            $after=(new \Quint\Automation\NewsImporter($this->db))->countToday();
+            $_SESSION['news_run_notice']=['status'=>$result,'count'=>max(0,$after-$before)];
+            return $path;
+        }
         if($section==='site-maintenance'){
             if($action==='origin'){SiteMaintenance::changeOrigin($this->db,Http::post('origin'));return $path.'?saved=1';}
             if($action==='seed'){SiteMaintenance::seed($this->db);return $path.'?saved=1';}
@@ -51,7 +60,15 @@ final class Panel
             \Quint\Automation\MarketJob::refreshEcb($this->db);return $path.'?saved=1';
         }
         if(isset(Registry::settings()[$section])){
-            if($action==='save'){(new Settings($this->db))->save($section,is_array($_POST['data']??null)?$_POST['data']:[],is_array($_POST['clear']??null)?$_POST['clear']:[]);return $path.'?saved=1';}
+            if($action==='save'){
+                $input=is_array($_POST['data']??null)?$_POST['data']:[];$clear=is_array($_POST['clear']??null)?$_POST['clear']:[];
+                if($section==='news-settings'){
+                    $this->db->beginTransaction();
+                    try{(new Settings($this->db))->save($section,$input,$clear,true);\Quint\Automation\Setup::sync($this->db);$this->db->commit();}
+                    catch(\Throwable $e){$this->db->rollBack();throw $e;}
+                }else{(new Settings($this->db))->save($section,$input,$clear);}
+                return $path.'?saved=1';
+            }
             if($section==='identity'&&$action==='upload'){Media::upload($this->db,Http::post('slot'),is_array($_FILES['image']??null)?$_FILES['image']:[]);return $path.'?saved=1';}
             if($section==='smtp'&&$action==='test'){
                 if(!$this->auth->consume('smtp-test',(string)$_SESSION['uid'],5)){throw new \InvalidArgumentException('Test email rate limit reached.');}
@@ -93,6 +110,10 @@ final class Panel
         }
         elseif($section==='automation'){
             $data['screen']='automation';
+            $data['news_settings']=(new Settings($this->db))->get('news-settings');
+            $data['news_run_notice']=$_SESSION['news_run_notice']??null;unset($_SESSION['news_run_notice']);
+            $data['news_runs']=$this->db->query("SELECT started_at,finished_at,status FROM job_runs WHERE job_key='rss.import' ORDER BY id DESC LIMIT 10")->fetchAll();
+            $data['last_news_success']=$this->db->query("SELECT MAX(finished_at) FROM job_runs WHERE job_key='rss.import' AND status='success'")->fetchColumn();
             $data['jobs']=$this->db->query('SELECT job_key,enabled,interval_seconds,next_run,last_status FROM scheduled_jobs ORDER BY job_key')->fetchAll();
             $data['events']=$this->db->query('SELECT component,event_code,created_at FROM automation_events ORDER BY id DESC LIMIT 50')->fetchAll();
             $q=$this->db->prepare('SELECT reserved_chars FROM translation_usage WHERE month_key=?');$q->execute([gmdate('Y-m')]);$data['usage']=(int)$q->fetchColumn();
