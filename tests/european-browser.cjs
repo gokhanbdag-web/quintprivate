@@ -7,6 +7,23 @@ const fs=require('node:fs');
  const origin=process.env.QUINT_TEST_ORIGIN||'http://127.0.0.1:8099';
  const out=path.resolve('test-artifacts/site');fs.mkdirSync(out,{recursive:true});
  const routes=[['en','/market-overview'],['fr','/fr/apercu-marches'],['de','/de/marktuebersicht'],['nl','/nl/marktoverzicht']];
+ async function assertPassiveTicker(page){
+  const strip=page.locator('.equity-ticker-scroll');
+  await strip.scrollIntoViewIfNeeded();
+  const frame=strip.locator('.equity-frame');
+  assert.equal(await frame.getAttribute('tabindex'),'-1');
+  assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+  assert.equal(await frame.getAttribute('sandbox'),'allow-scripts allow-same-origin');
+  const point=await strip.evaluate(el=>{const r=el.getBoundingClientRect();const f=el.querySelector('iframe').getBoundingClientRect();return {x:Math.max(r.left,f.left,0)+Math.min(40,r.width/2),y:Math.max(r.top,f.top,0)+Math.min(24,f.height/2)};});
+  assert.ok(await strip.evaluate((el,p)=>document.elementFromPoint(p.x,p.y)===el,point),'Ticker links must not receive pointer events');
+  const original=page.url(), count=page.context().pages().length;
+  await page.mouse.move(point.x,point.y);
+  assert.equal(await strip.evaluate(el=>getComputedStyle(el).cursor),'default');
+  await page.mouse.click(point.x,point.y);
+  assert.equal(page.url(),original);
+  assert.equal(page.context().pages().length,count);
+  assert.ok(await strip.evaluate(el=>el.scrollWidth>=el.clientWidth));
+ }
  async function assertNoExternalNavigation(page,selector){
   const frame=page.locator(selector);
   assert.equal(await frame.getAttribute('sandbox'),'allow-scripts allow-same-origin');
@@ -42,7 +59,7 @@ const fs=require('node:fs');
     await page.frameLocator('.hero .equity-frame').locator('#ci-widget').waitFor();
     await page.frameLocator('.market-strip .equity-frame').locator('#ci-widget').waitFor();
     await assertNoExternalNavigation(page,'.hero .equity-frame');
-    await assertNoExternalNavigation(page,'.market-strip .equity-frame');
+    await assertPassiveTicker(page);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
     assert.equal((await page.goto(origin+marketPath)).status(),200);
     await page.locator('.equity-widget-overview').scrollIntoViewIfNeeded();
@@ -74,6 +91,7 @@ const fs=require('node:fs');
        if(kind==='home'){
         const strip=actual.locator('.equity-ticker-scroll');
         await strip.scrollIntoViewIfNeeded();
+        await assertPassiveTicker(actual);
         assert.ok(await strip.evaluate(el=>el.scrollWidth>=el.clientWidth&&el.querySelector('iframe').clientWidth>=900));
         await actual.waitForTimeout(4500);
         await strip.screenshot({path:path.join(out,'european-ticker-'+label+'-'+lang+'.png'),animations:'disabled',timeout:15000});
