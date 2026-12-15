@@ -5,7 +5,7 @@ use Quint\Core\Database;
 use Quint\Core\Storage;
 use Quint\Admin\Settings;
 use Quint\Admin\Records;
-use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,NewsJob,NewsImporter,MarketProvider,MarketJob,Setup};
+use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,MyMemoryTranslator,NewsJob,NewsImporter,MarketProvider,MarketJob,Setup};
 use Quint\Content\SiteData;
 use Quint\Jobs\Notifications;
 function ok(bool $value,string $message):void{if(!$value){throw new RuntimeException($message);}}
@@ -80,6 +80,42 @@ ok(!in_array((int)$row['record_id'],array_column((new SiteData($db,'en'))->news(
 $db->exec('UPDATE admin_records SET enabled=1 WHERE id='.$sourceId);
 (new Records($db))->delete('news',(int)$row['record_id']);
 ok($importer->countToday()===5,'Deletion reset daily limit');
+$settings->save('translation',['enabled'=>'1','provider'=>'mymemory','mymemory_email'=>'']);
+ok(MyMemoryTranslator::dailyLimit($settings->get('translation'))===5000,'Anonymous MyMemory cap');
+$parts=MyMemoryTranslator::segments(str_repeat('économie ',100));
+ok(count($parts)>1&&max(array_map('strlen',$parts))<=500&&implode(' ',$parts)===trim(str_repeat('économie ',100)),'UTF-8 segment limits and content');
+$mm=new class($xml) implements Transport {
+    public int $calls=0;public bool $reject=false;public string $email='';private string $xml;
+    public function __construct(string $xml){$this->xml=$xml;}
+    public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+        if(parse_url($url,PHP_URL_HOST)==='example.test'){return $this->xml;}
+        ok(parse_url($url,PHP_URL_HOST)==='api.mymemory.translated.net'&&parse_url($url,PHP_URL_PATH)==='/get'&&$body===null,'MyMemory GET only');
+        parse_str((string)parse_url($url,PHP_URL_QUERY),$q);
+        ok(strlen($q['q'])<=500&&preg_match('//u',$q['q'])===1&&($q['mt']??'')==='1','MyMemory segment contract');
+        ok(($q['de']??'')===$this->email,'MyMemory email routing');
+        $this->calls++;
+        return json_encode($this->reject?['responseStatus'=>403,'responseData'=>['translatedText'=>'MYMEMORY WARNING']]:['responseStatus'=>200,'responseData'=>['translatedText'=>explode('|',$q['langpair'])[1].' '.$q['q']]]);
+    }
+};
+$mt=new MyMemoryTranslator($db,$settings->get('translation',true),$mm);
+$translated=$mt->translate('en','Fixture title','Fixture summary.');
+ok(count($translated)===4&&$translated['en']['body']==='Fixture summary.'&&$translated['fr']['title']==='fr Fixture title','Four MyMemory languages and source preservation');
+$used=MyMemoryTranslator::usage($db);ok($used===3*(strlen('Fixture title')+strlen('Fixture summary.'))&&$mm->calls===6,'MyMemory quota accounting');
+$before=$mm->calls;fails(fn()=>$mt->translate('en',str_repeat('x',1700),'Summary'),'Over-quota request accepted');
+ok($mm->calls===$before&&MyMemoryTranslator::usage($db)===$used,'Quota rejected before network');
+$mm->reject=true;fails(fn()=>$mt->translate('en','Title','Summary'),'Provider failure accepted');
+ok(MyMemoryTranslator::usage($db)>$used,'Failed attempt quota not refunded');$mm->reject=false;
+$mm->email='operator@example.test';$settings->save('translation',['mymemory_email'=>$mm->email]);
+ok(MyMemoryTranslator::dailyLimit($settings->get('translation'))===50000,'Contact email cap');
+$db->exec("UPDATE rss_imports SET imported_day=UTC_DATE()-INTERVAL 1 DAY");
+NewsJob::run($db,$mm);
+ok($importer->countToday()===2,'MyMemory imports only remaining unique articles');
+$latest=$db->query('SELECT record_id FROM rss_imports ORDER BY imported_day DESC,record_id DESC LIMIT 1')->fetchColumn();
+$record=(new Records($db))->get('news',(int)$latest);
+ok(count($record['translations'])===4&&(int)$record['enabled']===1&&str_starts_with($record['translations']['de']['title'],'de '),'MyMemory publication end to end');
+$before=$mm->calls;NewsJob::run($db,$mm);ok($mm->calls===$before,'MyMemory duplicate prevention');
+$settings->save('translation',['provider'=>'azure','mymemory_email'=>'']);
+
 $settings->save('news-settings',['enabled'=>'0']);
 $settings->save('market-settings',['enabled'=>'1','provider'=>'twelve-data','api_key'=>'fixture-market-key','license_confirmed'=>'1','refresh_minutes'=>'15']);
 $db->exec('DELETE FROM market_snapshots');
