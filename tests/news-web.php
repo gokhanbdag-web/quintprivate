@@ -7,7 +7,7 @@ use Quint\Admin\Settings;
 use Quint\Automation\Setup;
 
 $db=Database::connect(Storage::config());$settings=new Settings($db);
-$state=getenv('QUINT_STORAGE_DIR').'/news-web-fixture.json';
+$state=Storage::path('news-web-fixture.json');
 function ensure(bool $ok,string $message):void{if(!$ok){throw new RuntimeException($message);}}
 $mode=$argv[1]??'';
 if($mode==='prepare'){
