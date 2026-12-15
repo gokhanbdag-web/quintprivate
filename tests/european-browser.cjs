@@ -7,11 +7,25 @@ const fs=require('node:fs');
  const origin=process.env.QUINT_TEST_ORIGIN||'http://127.0.0.1:8099';
  const out=path.resolve('test-artifacts/site');fs.mkdirSync(out,{recursive:true});
  const routes=[['en','/market-overview'],['fr','/fr/apercu-marches'],['de','/de/marktuebersicht'],['nl','/nl/marktoverzicht']];
+ async function assertNoExternalNavigation(page,selector){
+  const frame=page.locator(selector);
+  assert.equal(await frame.getAttribute('sandbox'),'allow-scripts allow-same-origin');
+  const original=page.url();const count=page.context().pages().length;
+  const popup=[];const onPopup=p=>popup.push(p);page.on('popup',onPopup);
+  try{
+   await page.frameLocator(selector).locator('#outside-popup').click();
+   await page.frameLocator(selector).locator('#outside-top').click();
+   await page.waitForTimeout(100);
+   assert.equal(page.url(),original,'Widget must not navigate the host page');
+   assert.equal(popup.length,0,'Widget must not open external popups');
+   assert.equal(page.context().pages().length,count,'No new tabs');
+  }finally{page.off('popup',onPopup);}
+ }
  try{
   for(const [label,width,height] of [['desktop',1440,960],['mobile',390,844],['desktop-mode',980,900]]){
    const context=await browser.newContext({viewport:{width,height}});
    await context.route('https://cdn.jsdelivr.net/**',route=>route.fulfill({status:200,contentType:'text/css',headers:{'access-control-allow-origin':'*'},path:path.resolve('node_modules/bootstrap/dist/css/bootstrap.min.css')}));
-   await context.route('https://www.tradingview-widget.com/embed-widget/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><p id="ci-widget">Isolated embed layout fixture - no market quotes</p>'}));
+   await context.route('https://www.tradingview-widget.com/embed-widget/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><p id="ci-widget">Isolated embed layout fixture - no market quotes</p><a id="outside-popup" href="https://example.invalid/popup" target="_blank">External popup</a><a id="outside-top" href="https://example.invalid/top" target="_top">External navigation</a>'}));
    const page=await context.newPage();
    for(const [lang,marketPath] of routes){
     const root=lang==='en'?'/':'/'+lang+'/';
@@ -27,10 +41,13 @@ const fs=require('node:fs');
     assert.ok(await page.locator('.equity-ticker-scroll').evaluate(el=>el.querySelector('iframe').clientWidth>=900&&el.querySelector('iframe').clientHeight===62),'Ticker must not fall back to browser default 300x150');
     await page.frameLocator('.hero .equity-frame').locator('#ci-widget').waitFor();
     await page.frameLocator('.market-strip .equity-frame').locator('#ci-widget').waitFor();
+    await assertNoExternalNavigation(page,'.hero .equity-frame');
+    await assertNoExternalNavigation(page,'.market-strip .equity-frame');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
     assert.equal((await page.goto(origin+marketPath)).status(),200);
     await page.locator('.equity-widget-overview').scrollIntoViewIfNeeded();
     await page.frameLocator('.equity-widget-overview .equity-frame').locator('#ci-widget').waitFor();
+    await assertNoExternalNavigation(page,'.equity-widget-overview .equity-frame');
     assert.equal(await page.locator('.market-chart').count(),0);
     assert.ok(!(await page.locator('main').innerText()).includes('EUR/USD'));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
