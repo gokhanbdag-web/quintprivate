@@ -74,6 +74,15 @@ if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node te
 php tests/site.php
 source tests/site-http.sh
 php tests/automation.php
+php tests/news-web.php prepare
+expect "$(status "$base/robots.txt")" 200
+expect "$(status "$base/not-a-real-page")" 404
+php tests/news-web.php untouched
+expect "$(status "$base/")" 200
+php tests/news-web.php verify
+expect "$(status "$base/")" 200
+php tests/news-web.php verify
+php tests/news-web.php cleanup
 php tests/ecb.php
 php bin/migrate-admin.php
 php bin/migrate-admin.php
