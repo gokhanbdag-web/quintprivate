@@ -16,6 +16,11 @@ for lang in en fr de nl; do
     exit 1
   fi
   grep -q 'CBOEEU%3ABEZ50P' "$body"
+  grep -q 'sandbox="allow-scripts allow-same-origin"' "$body"
+  if grep -Eq 'sandbox="[^"]*(allow-popups|allow-top-navigation)' "$body"; then
+    echo "Unexpected iframe navigation permission" >&2
+    exit 1
+  fi
   grep -qi "frame-src 'self' https://www.tradingview-widget.com" "$headers"
   ! grep -q 'src="https://s3.tradingview.com' "$body"
 done
@@ -27,6 +32,11 @@ for path in /market-overview /fr/apercu-marches /de/marktuebersicht /nl/marktove
     exit 1
   fi
   grep -q 'CBOEEU%3ABEZ50P' "$body"
+  grep -q 'sandbox="allow-scripts allow-same-origin"' "$body"
+  if grep -Eq 'sandbox="[^"]*(allow-popups|allow-top-navigation)' "$body"; then
+    echo "Unexpected iframe navigation permission" >&2
+    exit 1
+  fi
   ! grep -q 'class="market-chart"' "$body"
   ! grep -q 'EUR/USD' "$body"
 done
