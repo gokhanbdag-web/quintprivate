@@ -25,7 +25,7 @@ const fs=require('node:fs');
   for(const [label,width,height] of [['desktop',1440,960],['mobile',390,844],['desktop-mode',980,900]]){
    const context=await browser.newContext({viewport:{width,height}});
    await context.route('https://cdn.jsdelivr.net/**',route=>route.fulfill({status:200,contentType:'text/css',headers:{'access-control-allow-origin':'*'},path:path.resolve('node_modules/bootstrap/dist/css/bootstrap.min.css')}));
-   await context.route('https://www.tradingview-widget.com/embed-widget/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><p id="ci-widget">Isolated embed layout fixture - no market quotes</p><a id="outside-popup" href="https://example.invalid/popup" target="_blank">External popup</a><a id="outside-top" href="https://example.invalid/top" target="_top">External navigation</a>'}));
+   await context.route('https://www.tradingview-widget.com/embed-widget/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><style>body,p{margin:0}a{display:inline-block;margin-right:8px}</style><p id="ci-widget">Isolated embed layout fixture - no market quotes</p><a id="outside-popup" href="https://example.invalid/popup" target="_blank">External popup</a><a id="outside-top" href="https://example.invalid/top" target="_top">External navigation</a>'}));
    const page=await context.newPage();
    for(const [lang,marketPath] of routes){
     const root=lang==='en'?'/':'/'+lang+'/';
