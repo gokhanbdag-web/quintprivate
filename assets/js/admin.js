@@ -45,3 +45,18 @@ document.querySelectorAll('.panel-card .table-responsive').forEach(wrapper=>{
   }
   if(table.querySelector('.panel-data-row'))wrapper.classList.add('panel-table-adaptive');
 });
+
+document.querySelectorAll('form').forEach(form=>{
+  const provider=form.querySelector('select[name="data[provider]"]');
+  const groups=Array.from(form.querySelectorAll('[data-translation-provider]'));
+  if(!provider||!groups.length)return;
+  const sync=()=>{
+    for(const group of groups){
+      const active=group.dataset.translationProvider===provider.value;
+      group.hidden=!active;
+      group.disabled=!active;
+    }
+  };
+  provider.addEventListener('change',sync);
+  sync();
+});
