@@ -7,6 +7,13 @@ for section in pages blocks menus header footer categories news rss markets temp
   expect "$(status "$base/admin/$section")" 200
   grep -q 'panel-sidebar' "$body"
 done
+expect "$(status "$base/admin/automation")" 200
+grep -q 'Run News Import Now' "$body"
+token="$(csrf)"
+expect "$(status -X POST --data 'csrf=wrong&action=run-news' "$base/admin/automation")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=run-news' "$base/admin/automation")" 303
+expect "$(status "$base/admin/automation")" 200
+grep -q 'Enable automatic news in News automation settings first' "$body"
 expect "$(status "$base/admin/site-maintenance")" 200
 token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=origin&origin=https%3A%2F%2Fexample.test' "$base/admin/site-maintenance")" 403
@@ -70,5 +77,6 @@ for section in users roles translation smtp identity callback contact audit auto
 expect "$(status "$base/admin/pages/new")" 200
 token="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=save&data[enabled]=0' "$base/admin/translation")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=run-news' "$base/admin/automation")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" "$base/admin/logout")" 303
 echo "Admin HTTP and access-control assertions passed"
