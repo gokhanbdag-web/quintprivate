@@ -3,6 +3,15 @@ declare(strict_types=1);
 namespace Quint\Automation;
 final class HttpClient implements Transport
 {
+    private ?float $deadline;
+    public function __construct(?float $deadline=null){$this->deadline=$deadline;}
+    private function remainingMs():int
+    {
+        if($this->deadline===null){return 15000;}
+        $ms=(int)floor(($this->deadline-microtime(true))*1000);
+        if($ms<=0){throw new \RuntimeException('web_time_budget');}
+        return min(15000,$ms);
+    }
     public static function publicIp(string $ip):bool
     {
         if(!filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE)){return false;}
@@ -19,16 +28,16 @@ final class HttpClient implements Transport
     }
     public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string
     {
-        $host=self::host($url);
+        $this->remainingMs();$host=self::host($url);
         $ips=gethostbynamel($host);
         if(!$ips){throw new \RuntimeException('dns_failed');}
         foreach($ips as $ip){if(!self::publicIp($ip)){throw new \RuntimeException('blocked_address');}}
         foreach($headers as $h){if(!is_string($h)||preg_match('/[\r\n]/',$h)){throw new \RuntimeException('invalid_header');}}
-        $ch=curl_init($url);if($ch===false){throw new \RuntimeException('http_init');}
+        $timeout=$this->remainingMs();$ch=curl_init($url);if($ch===false){throw new \RuntimeException('http_init');}
         $response='';$limit=false;
         $options=[
             CURLOPT_HTTPHEADER=>$headers,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXREDIRS=>0,
-            CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>15,
+            CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT_MS=>min(5000,$timeout),CURLOPT_TIMEOUT_MS=>$timeout,
             CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROXY=>'',
             CURLOPT_RESOLVE=>[$host.':443:'.$ips[0]],CURLOPT_IPRESOLVE=>CURL_IPRESOLVE_V4,
             CURLOPT_USERAGENT=>'QuintSite/1.0',CURLOPT_ENCODING=>'',
