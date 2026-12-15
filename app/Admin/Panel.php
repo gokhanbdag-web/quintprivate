@@ -96,7 +96,8 @@ final class Panel
             $data['jobs']=$this->db->query('SELECT job_key,enabled,interval_seconds,next_run,last_status FROM scheduled_jobs ORDER BY job_key')->fetchAll();
             $data['events']=$this->db->query('SELECT component,event_code,created_at FROM automation_events ORDER BY id DESC LIMIT 50')->fetchAll();
             $q=$this->db->prepare('SELECT reserved_chars FROM translation_usage WHERE month_key=?');$q->execute([gmdate('Y-m')]);$data['usage']=(int)$q->fetchColumn();
-            $data['quota']=(new Settings($this->db))->get('translation')['monthly_limit'];
+            $translation=(new Settings($this->db))->get('translation');$data['quota']=$translation['monthly_limit'];$data['translation_provider']=$translation['provider'];
+            if($translation['provider']==='mymemory'){$data['usage']=\Quint\Automation\MyMemoryTranslator::usage($this->db);$data['quota']=\Quint\Automation\MyMemoryTranslator::dailyLimit($translation);}
             $data['imports']=(new \Quint\Automation\NewsImporter($this->db))->countToday();
             $data['notifications']=$this->db->query('SELECT status,COUNT(*) AS total FROM inquiry_notifications GROUP BY status')->fetchAll();
         }
