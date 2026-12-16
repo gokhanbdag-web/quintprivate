@@ -30,14 +30,15 @@ $repo->save('stock-ticker',0,['record_key'=>$row['record_key'],'enabled'=>'1','s
 $bad=false;try{$repo->save('exchange-logos',0,['record_key'=>'invalid-logo','enabled'=>'1','data'=>['image'=>'https://example.test/logo.svg','rights'=>'1'],'t'=>array_fill_keys(['en','fr','de','nl'],['title'=>'Invalid'])]);}catch(InvalidArgumentException $e){$bad=true;}
 privacyCheck($bad,'Remote logo should be rejected');
 \Quint\PublicSite\CookieConsent::ensureSchema($db);
-$previous='';
+$previous='';$version=(string)(new SiteData($db,'en'))->privacyPreferences['version'];
+privacyCheck((int)$version>=2,'Privacy policy version not upgraded');
 foreach(['en','fr','de','nl'] as $locale){
-    $decision=\Quint\PublicSite\CookieConsent::record($db,$locale,'1','1',$previous);
+    $decision=\Quint\PublicSite\CookieConsent::record($db,$locale,$version,'1',$previous);
     privacyCheck($decision['external']&&strlen($decision['receipt'])===64,'Accepted receipt');
-    $withdraw=\Quint\PublicSite\CookieConsent::record($db,$locale,'1','0',$decision['receipt']);
+    $withdraw=\Quint\PublicSite\CookieConsent::record($db,$locale,$version,'0',$decision['receipt']);
     privacyCheck(!$withdraw['external'],'Withdrawal receipt');
-    $q=$db->prepare('SELECT previous_receipt_id,locale,external_allowed,notice_sha256 FROM cookie_consent_receipts WHERE receipt_id=?');$q->execute([$withdraw['receipt']]);$saved=$q->fetch();
-    privacyCheck($saved['previous_receipt_id']===$decision['receipt']&&$saved['locale']===$locale&&(int)$saved['external_allowed']===0&&strlen($saved['notice_sha256'])===64,'Central receipt link and policy snapshot');
+    $q=$db->prepare('SELECT previous_receipt_id,locale,external_allowed,choice_scope,notice_sha256 FROM cookie_consent_receipts WHERE receipt_id=?');$q->execute([$withdraw['receipt']]);$saved=$q->fetch();
+    privacyCheck($saved['previous_receipt_id']===$decision['receipt']&&$saved['locale']===$locale&&$saved['choice_scope']==='optional_cookies'&&(int)$saved['external_allowed']===0&&strlen($saved['notice_sha256'])===64,'Central receipt link and policy snapshot');
     $previous=$withdraw['receipt'];
 }
 $bad=false;try{\Quint\PublicSite\CookieConsent::record($db,'en','999','1','');}catch(InvalidArgumentException $e){$bad=true;}

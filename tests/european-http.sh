@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 expect "$(status "$base/")" 200
-! grep -q 'src="https://www.tradingview-widget.com' "$body"
+# The provider is disabled by default. The service test enables it explicitly below.
+if grep -q 'src="https://www.tradingview-widget.com' "$body"; then
+  echo 'Disabled market provider must not render an iframe' >&2
+  exit 1
+fi
 php tests/european-markets.php
+# Once the administrator enables market data, anonymous HTML must expose both frames
+# independently of any cookie decision. The localized loop below verifies this.
 for lang in en fr de nl; do
   prefix="/$lang"; [[ "$lang" != en ]] || prefix=""
   expect "$(status "$base$prefix/")" 200
@@ -11,8 +17,10 @@ for lang in en fr de nl; do
   grep -q 'class="equity-frame" width="100%" height="62"' "$body"
   grep -q 'https://www.tradingview-widget.com/embed-widget/mini-symbol-overview/' "$body"
   grep -q 'https://www.tradingview-widget.com/embed-widget/ticker-tape/' "$body"
-  grep -q 'data-privacy-src="https://www.tradingview-widget.com/embed-widget/ticker-tape/' "$body"
-  ! grep -q ' src="https://www.tradingview-widget.com' "$body"
+  grep -q 'src="https://www.tradingview-widget.com/embed-widget/ticker-tape/' "$body"
+  ! grep -q 'data-privacy-src=' "$body"
+  ! grep -q 'equity-consent-placeholder' "$body"
+  grep -q ' src="https://www.tradingview-widget.com' "$body"
   grep -q 'EURONEXT%3AASML' "$body"
   grep -q 'XETR%3ASAP' "$body"
   grep -q 'id="privacy-panel"' "$body"
@@ -34,7 +42,7 @@ done
 for path in /market-overview /fr/apercu-marches /de/marktuebersicht /nl/marktoverzicht; do
   expect "$(status "$base$path")" 200
   grep -q 'https://www.tradingview-widget.com/embed-widget/market-overview/' "$body"
-  ! grep -q ' src="https://www.tradingview-widget.com' "$body"
+  grep -q ' src="https://www.tradingview-widget.com' "$body"
   if grep -Eq 'class="equity-note"|https://www.tradingview.com/markets/indices/quotes-europe/' "$body"; then
     echo "Unexpected market overview disclosure ($path)" >&2
     exit 1
