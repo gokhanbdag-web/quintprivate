@@ -57,7 +57,7 @@ final class SiteData
     public function news():array
     {
         $imports=$this->db->query("SELECT i.record_id,r.enabled,r.payload FROM rss_imports i LEFT JOIN admin_records r ON r.id=i.source_id AND r.section='rss' WHERE i.record_id IS NOT NULL")->fetchAll();
-        $blocked=[];
+        $blocked=array_fill_keys(\Quint\Automation\NewsQuality::importedReviewIds($this->db),true);
         foreach($imports as $import){$p=json_decode($import['payload']??'{}',true);if(empty($import['enabled'])||empty($p['rights'])){$blocked[(int)$import['record_id']]=true;}}
         $rows=array_filter($this->records('news'),static fn(array $r):bool=>!isset($blocked[$r['id']])&&($r['data']['published_at']??'')<=gmdate('Y-m-d H:i:s'));
         usort($rows,static fn(array $a,array $b):int=>strcmp($b['data']['published_at'],$a['data']['published_at']));
