@@ -42,6 +42,9 @@ final class Records
         $enabled=($input['enabled']??'')==='1'?1:0;
         $payload=[];$translations=[];
         foreach ($def[2] as $name=>$field) { $payload[$name]=Validation::field($field,$input['data'][$name]??Registry::defaultValue($field)); }
+        if($section==='exchange-logos'&&$enabled){
+            if(!$payload['rights']||!preg_match('#^/assets/exchanges/[a-zA-Z0-9_-]+[.](?:svg|png|jpg|webp)$#D',$payload['image'])||!is_file(dirname(__DIR__,2).$payload['image'])){throw new \InvalidArgumentException('An enabled logo requires a real local asset and confirmed display permission.');}
+        }
         if($section==='offices'){
             if(strlen($payload['address'])>1000){throw new \InvalidArgumentException('Office address is too long.');}
             if($payload['phone']!==''&&\Quint\Content\OfficePhone::dial($payload['phone'])===''){throw new \InvalidArgumentException('Use an international telephone number starting with +.');}

@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+if(PHP_SAPI!=='cli'||getenv('QUINT_ALLOW_HTTP')!=='1'||!getenv('QUINT_STORAGE_DIR')){exit(1);}
+require dirname(__DIR__).'/bootstrap.php';
+use Quint\Core\{Database,Storage};
+use Quint\Content\{SiteData,PrivacyMarketSeed,EuropeanMarkets};
+use Quint\Admin\Records;
+$db=Database::connect(Storage::config());$repo=new Records($db);
+function privacyCheck(bool $ok,string $message):void{if(!$ok){throw new RuntimeException($message);}}
+foreach(['en','fr','de','nl'] as $locale){
+    $site=new SiteData($db,$locale);
+    privacyCheck(count(EuropeanMarkets::tickerStocks($site))===40,'Stock catalogue '.$locale);
+    privacyCheck(count($site->records('legal'))>=7,'Legal sections '.$locale);
+    foreach(['title','intro','reject','accept','preferences','necessary','external','external-info','save','notice'] as $key){privacyCheck($site->label('form.privacy-'.$key)!=='','Missing '.$key.' '.$locale);}
+    privacyCheck($site->records('exchange-logos')===[],'Unapproved logo must not appear');
+}
+privacyCheck($repo->count('exchange-logos')===14,'Exchange entries');
+$row=$repo->byKey('stock-ticker','euronext-asml');
+privacyCheck($row!==null,'Stock seed missing');
+$repo->save('stock-ticker',(int)$row['id'],['record_key'=>$row['record_key'],'enabled'=>'0','sort_order'=>'73','data'=>$row['payload'],'t'=>$row['translations']]);
+PrivacyMarketSeed::ensure($db);
+$saved=$repo->byKey('stock-ticker','euronext-asml');
+privacyCheck((int)$saved['enabled']===0&&(int)$saved['sort_order']===73,'Existing stock edit overwritten');
+privacyCheck(count(EuropeanMarkets::tickerStocks(new SiteData($db,'en')))===39,'Disabled stock visible');
+$repo->delete('stock-ticker',(int)$row['id']);
+PrivacyMarketSeed::ensure($db);
+privacyCheck($repo->byKey('stock-ticker','euronext-asml')===null,'Deleted stock restored');
+// Restore only the isolated test fixture for later browser coverage.
+$repo->save('stock-ticker',0,['record_key'=>$row['record_key'],'enabled'=>'1','sort_order'=>'0','data'=>$row['payload'],'t'=>$row['translations']]);
+$bad=false;try{$repo->save('exchange-logos',0,['record_key'=>'invalid-logo','enabled'=>'1','data'=>['image'=>'https://example.test/logo.svg','rights'=>'1'],'t'=>array_fill_keys(['en','fr','de','nl'],['title'=>'Invalid'])]);}catch(InvalidArgumentException $e){$bad=true;}
+privacyCheck($bad,'Remote logo should be rejected');
+echo "Privacy and market seed acceptance passed: four languages, 40 stocks, existing edits, no resurrection, no unapproved logos.\n";

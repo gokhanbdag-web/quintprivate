@@ -26,11 +26,23 @@ const fs=require('node:fs');
    const context=await browser.newContext({viewport:{width,height}});
    await context.route('https://cdn.jsdelivr.net/**',route=>route.fulfill({status:200,contentType:'text/css',headers:{'access-control-allow-origin':'*'},path:path.resolve('node_modules/bootstrap/dist/css/bootstrap.min.css')}));
    await context.route('https://www.tradingview-widget.com/embed-widget/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><style>body,p{margin:0}a{display:inline-block;margin-right:8px}</style><p id="ci-widget">Isolated embed layout fixture - no market quotes</p><a id="outside-popup" href="https://example.invalid/popup" target="_blank">External popup</a><a id="outside-top" href="https://example.invalid/top" target="_top">External navigation</a>'}));
-   const page=await context.newPage();
+   const page=await context.newPage();let externalRequests=0;page.on('request',r=>{if(r.url().startsWith('https://www.tradingview-widget.com/'))externalRequests++;});
    for(const [lang,marketPath] of routes){
     const root=lang==='en'?'/':'/'+lang+'/';
     assert.equal((await page.goto(origin+root)).status(),200);
     assert.equal(await page.locator('.hero .equity-frame').count(),1);
+    if(lang==='en'){
+     await page.locator('#privacy-panel').waitFor();
+     assert.equal(await page.locator('.equity-frame[src]').count(),0);
+     assert.equal(externalRequests,0,'No TradingView requests before choice');
+     await page.locator('[data-privacy-choice="reject"]').click();
+     assert.equal(await page.locator('.equity-frame[src]').count(),0);
+     await page.locator('.privacy-footer').click();
+     assert.equal(await page.locator('#privacy-external').isChecked(),false);
+     await page.locator('#privacy-external').check();
+     await page.locator('[data-privacy-save]').click();
+    }
+    assert.equal(await page.locator('#privacy-panel').isVisible(),false,'Choice persists across languages');
     assert.equal(await page.locator('.market-strip .equity-frame').count(),1);
     assert.equal(await page.locator('.hero .market-chart,.market-strip .market-chart').count(),0);
     assert.equal(await page.locator('.market-overview .market-chart').count(),3);
@@ -39,6 +51,10 @@ const fs=require('node:fs');
     assert.ok((await page.request.get(origin+asset)).ok());
     assert.ok(await page.locator('.hero .equity-frame').evaluate(el=>el.clientWidth>0&&Math.abs(el.getBoundingClientRect().width-el.parentElement.clientWidth)<=2&&el.clientHeight>=290),'Hero iframe must fill allocated area');
     assert.ok(await page.locator('.equity-ticker-scroll').evaluate(el=>el.querySelector('iframe').clientWidth>=900&&el.querySelector('iframe').clientHeight===62),'Ticker must not fall back to browser default 300x150');
+    assert.ok(await page.locator('.market-strip').evaluate(el=>Math.abs(el.getBoundingClientRect().width-document.documentElement.clientWidth)<=2&&Math.abs(el.getBoundingClientRect().left)<=2),'Full viewport width ticker');
+    const src=await page.locator('.market-strip iframe').getAttribute('src');
+    const symbols=JSON.parse(decodeURIComponent(new URL(src).hash.slice(1))).symbols;
+    assert.equal(symbols.length,40);assert.ok(symbols.every(s=>!s.proName.startsWith('CBOEEU:')));
     await page.frameLocator('.hero .equity-frame').locator('#ci-widget').waitFor();
     await page.frameLocator('.market-strip .equity-frame').locator('#ci-widget').waitFor();
     await assertNoExternalNavigation(page,'.hero .equity-frame');
@@ -52,6 +68,11 @@ const fs=require('node:fs');
     assert.ok(!(await page.locator('main').innerText()).includes('EUR/USD'));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
    }
+   await page.locator('.privacy-footer').click();
+   await page.locator('#privacy-external').uncheck();
+   await page.locator('[data-privacy-save]').click();
+   assert.equal(await page.locator('.equity-frame[src]').count(),0,'Withdrawal removes active frames');
+   await page.reload();assert.equal(await page.locator('.equity-frame[src]').count(),0,'Withdrawal persists');
    await context.close();
    const live=await browser.newContext({viewport:{width,height}});
    const actual=await live.newPage();
@@ -66,6 +87,7 @@ const fs=require('node:fs');
       actual.on('response',record);
       try{
        await actual.goto(origin+url,{waitUntil:'domcontentloaded'});
+       if(await actual.locator('#privacy-panel').isVisible())await actual.locator('[data-privacy-choice="accept"]').click();
        await actual.locator(selector).scrollIntoViewIfNeeded();
        const expected=kind==='home'?['/embed-widget/mini-symbol-overview/','/embed-widget/ticker-tape/']:['/embed-widget/market-overview/'];
        const deadline=Date.now()+40000;

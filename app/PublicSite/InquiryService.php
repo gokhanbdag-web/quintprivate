@@ -31,7 +31,7 @@ final class InquiryService
         try{
             $q=$this->db->prepare('INSERT INTO inquiries(kind,locale,name,email,phone,country,message) VALUES (?,?,?,?,?,?,?)');$q->execute([$kind,$locale,$name,$email,$phone,$country,$message]);$id=(int)$this->db->lastInsertId();
             $q=$this->db->prepare('INSERT INTO inquiry_privacy_receipts(inquiry_id,notice_sha256,consent_required,consent_given) VALUES (?,?,?,?)');
-            $q->execute([$id,hash('sha256',$privacy['body']."\n".$site->label('form.consent')),(int)$forms[$kind.'_consent'],($input['consent']??'')==='1'?1:0]);
+            $q->execute([$id,hash('sha256',json_encode([$privacy['body'],$site->records('legal'),$site->label('form.privacy-notice'),$site->label('form.consent')],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)),(int)$forms[$kind.'_consent'],($input['consent']??'')==='1'?1:0]);
             if($settings->get('smtp')['enabled']&&$forms['notify_email']!==''){
                 $q=$this->db->prepare('INSERT INTO inquiry_notifications(inquiry_id) VALUES (?)');$q->execute([$id]);
             }

@@ -14,6 +14,7 @@ const fs=require('node:fs');
    for(const lang of ['en','fr','de','nl']){
     const root=lang==='en'?'/':'/'+lang+'/';
     const response=await page.goto(origin+root);assert.equal(response.status(),200);
+    if(await page.locator('#privacy-panel').isVisible())await page.locator('[data-privacy-choice="reject"]').click();
     assert.equal(await page.locator('html').getAttribute('lang'),lang==='nl'?'nl-BE':lang);
     assert.equal(await page.locator('.site-header .brand-wordmark').innerText(),'Quint Private Equity');
     assert.equal(await page.locator('.site-header .brand-mark').count(),0);

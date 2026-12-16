@@ -15,6 +15,7 @@ final class SiteData
     public array $seo;
     public array $marketSettings;
     public array $europeanMarkets;
+    public array $privacyPreferences;
     private array $strings=[];
     private array $recordCache=[];
     public function __construct(PDO $db,string $locale)
@@ -22,7 +23,7 @@ final class SiteData
         $this->db=$db;$this->locale=$locale;
         $settings=new Settings($db);
         $this->identity=$settings->get('identity');$this->appearance=$settings->get('appearance');
-        $this->forms=$settings->get('forms');$this->seo=$settings->get('seo');$this->marketSettings=$settings->get('market-settings');$this->europeanMarkets=$settings->get('european-markets');
+        $this->forms=$settings->get('forms');$this->seo=$settings->get('seo');$this->marketSettings=$settings->get('market-settings');$this->europeanMarkets=$settings->get('european-markets');$this->privacyPreferences=$settings->get('privacy-preferences');
         $q=$db->prepare('SELECT string_key,value FROM localized_strings WHERE locale=?');$q->execute([$locale]);$this->strings=$q->fetchAll(PDO::FETCH_KEY_PAIR);
         foreach($this->records('form-labels') as $row){$this->strings['form.'.$row['key']]=$row['text']['body']?:$row['text']['title'];}
     }
