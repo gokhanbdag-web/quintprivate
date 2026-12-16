@@ -48,5 +48,5 @@ $db->exec("DELETE FROM localized_strings");
 $db->exec("DELETE FROM pages WHERE page_key<>'home'");
 $db->exec("UPDATE pages SET published=0 WHERE page_key='home'");
 $db->exec("UPDATE page_translations SET title='',body='',seo_title='',seo_description=''");
-$db->exec("DELETE FROM settings WHERE setting_key LIKE 'identity.%' OR setting_key LIKE 'seo.%' OR setting_key='content.offices_seeded'");
+$db->exec("DELETE FROM settings WHERE setting_key LIKE 'identity.%' OR setting_key LIKE 'seo.%' OR setting_key IN ('content.offices_seeded','content.privacy_markets_v1')");
 $db->exec("DELETE FROM scheduled_jobs WHERE job_key<>'maintenance.cleanup'");

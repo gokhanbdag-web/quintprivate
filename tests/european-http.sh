@@ -11,6 +11,13 @@ for lang in en fr de nl; do
   grep -q 'class="equity-frame" width="100%" height="62"' "$body"
   grep -q 'https://www.tradingview-widget.com/embed-widget/mini-symbol-overview/' "$body"
   grep -q 'https://www.tradingview-widget.com/embed-widget/ticker-tape/' "$body"
+  grep -q 'data-privacy-src="https://www.tradingview-widget.com/embed-widget/ticker-tape/' "$body"
+  ! grep -q ' src="https://www.tradingview-widget.com' "$body"
+  grep -q 'EURONEXT%3AASML' "$body"
+  grep -q 'XETR%3ASAP' "$body"
+  grep -q 'id="privacy-panel"' "$body"
+  grep -q 'data-privacy-choice="reject"' "$body"
+  grep -q 'data-privacy-choice="accept"' "$body"
   if grep -Eq 'class="equity-note"|https://www.tradingview.com/markets/indices/quotes-europe/' "$body"; then
     echo "Unexpected homepage market disclosure ($lang)" >&2
     exit 1
@@ -27,6 +34,7 @@ done
 for path in /market-overview /fr/apercu-marches /de/marktuebersicht /nl/marktoverzicht; do
   expect "$(status "$base$path")" 200
   grep -q 'https://www.tradingview-widget.com/embed-widget/market-overview/' "$body"
+  ! grep -q ' src="https://www.tradingview-widget.com' "$body"
   if grep -Eq 'class="equity-note"|https://www.tradingview.com/markets/indices/quotes-europe/' "$body"; then
     echo "Unexpected market overview disclosure ($path)" >&2
     exit 1

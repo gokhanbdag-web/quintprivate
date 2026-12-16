@@ -132,7 +132,7 @@ final class Panel
         $page=$p===false?1:$p;$offset=($page-1)*50;
         $data=['title'=>$labels[$section],'section'=>$section,'nav'=>$nav,'error'=>$error,'notice'=>($_GET['saved']??'')==='1'&&$error===''?'Saved successfully.':$notice,'page'=>$page,'target'=>$target,'id'=>$id];
         if($section==='dashboard'){$data['screen']='dashboard';$data['cards']=Dashboard::data($this->db,$this->auth);}
-        elseif(isset(Registry::settings()[$section])){$data['screen']='settings';$data['fields']=$defs[$section][2];$data['values']=(new Settings($this->db))->get($section);}
+        elseif(isset(Registry::settings()[$section])){$data['screen']='settings';$data['fields']=$defs[$section][2];$data['values']=(new Settings($this->db))->get($section);if($section==='privacy-preferences'){$data['receipts']=\Quint\PublicSite\CookieConsent::recent($this->db);}}
         elseif($section==='site-maintenance'){
             $data['screen']='site-maintenance';$data['origin']=(new Settings($this->db))->get('seo')['canonical'];
             $data['detected']=\Quint\Install\Requirements::detectedOrigin();$data['checks']=\Quint\Install\Requirements::checks();

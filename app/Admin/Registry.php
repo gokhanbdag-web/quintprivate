@@ -28,6 +28,8 @@ final class Registry
             'markets'=>['Market instruments','settings.manage',
                 ['symbol'=>['Provider symbol','text'],'kind'=>['Asset class','select',['index'=>'Index','equity'=>'Equity','currency'=>'Currency','commodity'=>'Commodity','crypto'=>'Crypto']],'region'=>['Placement','select',['hero'=>'Hero','ticker'=>'Ticker','overview'=>'Overview','detail'=>'Detail']]],['title'=>$text,'body'=>$body]],
             'templates'=>['Email templates','settings.manage',[],['title'=>['Subject','text'],'body'=>['Message body','textarea']]],
+            'stock-ticker'=>['Stock ticker','settings.manage',['symbol'=>['Exchange-qualified stock','select',\Quint\Content\EuropeanMarkets::stockCatalog()]],['title'=>$text]],
+            'exchange-logos'=>['Exchange logos','content.manage',['image'=>['Approved local asset /assets/exchanges/filename.svg or image','link'],'rights'=>['Logo display permission confirmed','bool']],['title'=>$text]],
             'legal'=>['Legal & company content','content.manage',[],['title'=>$text,'body'=>$body,'url'=>$link]],
             'offices'=>['Contact offices','content.manage',
                 ['address'=>['Street address (plain text)','textarea'],'phone'=>['International telephone (e.g. +44 20 1234 5678)','text']],['title'=>['Country / office name','text']]],
@@ -63,6 +65,7 @@ final class Registry
                 'symbol_three'=>['Third equity index','select',array_merge(['CBOEEU:BFR40P'=>'Cboe France 40'],\Quint\Content\EuropeanMarkets::catalog())],
                 'symbol_four'=>['Fourth equity index','select',array_merge(['CBOEEU:BUK100P'=>'Cboe UK 100'],\Quint\Content\EuropeanMarkets::catalog())],
             ]],
+            'privacy-preferences'=>['Privacy preferences','settings.manage',['version'=>['Policy version (increment after a material change)','number',1,100000,1]]],
             'smtp'=>['SMTP settings','settings.manage',[
                 'enabled'=>['Notifications enabled','bool',0],'host'=>['SMTP host','text'],'port'=>['SMTP port','number',1,65535,587],'security'=>['TLS mode','select',['starttls'=>'STARTTLS','tls'=>'Implicit TLS']],'username'=>['SMTP username','text'],'password'=>['SMTP password','secret'],'from_email'=>['From email','email'],'from_name'=>['From name','text'],
             ]],
