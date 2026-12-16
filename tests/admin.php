@@ -43,7 +43,7 @@ $feed=$records->save('rss',0,$rss);
 $bad=$rss;$bad['record_key']='bad-feed';$bad['data']['rights']='0';rejected(fn()=>$records->save('rss',0,$bad),'Unlicensed feed enabled');
 $bad=$rss;$bad['record_key']='bad-url';$bad['data']['url']='file:///etc/passwd';rejected(fn()=>$records->save('rss',0,$bad),'Unsafe feed URL');
 rejected(fn()=>$records->delete('categories',$category),'Referenced category removed');
-$newsT=localized(['body'=>'Permitted summary','slug'=>'market-update','seo_title'=>'Market update','seo_description'=>'Summary']);
+$newsT=localized(['title'=>'Fixture central bank releases its updated economic projections and discusses household lending conditions in the coming quarter and beyond','body'=>'Permitted summary','slug'=>'market-update','seo_title'=>'Market update','seo_description'=>'Summary']);
 $news=$records->save('news',0,['record_key'=>'article-one','enabled'=>'1','data'=>['category'=>'markets','source'=>'Test publisher','source_url'=>'https://example.test/article','published_at'=>'2026-01-02 12:00:00'],'t'=>$newsT]);
 verify(count($records->get('news',$news)['translations'])===4,'News translation persistence');
 $strings=$records->save('strings',0,['record_key'=>'nav.contact','enabled'=>'1','t'=>localized(['body'=>'Contact label'])]);

@@ -5,7 +5,7 @@ use Quint\Core\Database;
 use Quint\Core\Storage;
 use Quint\Admin\Settings;
 use Quint\Admin\Records;
-use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,MyMemoryTranslator,NewsJob,NewsImporter,NewsRunner,MarketProvider,MarketJob,Setup};
+use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,MyMemoryTranslator,NewsJob,NewsImporter,NewsRunner,MarketProvider,MarketJob,Setup,NewsQuality,ArticleExcerpt,ParallelTransport};
 use Quint\Content\SiteData;
 use Quint\Jobs\Notifications;
 function ok(bool $value,string $message):void{if(!$value){throw new RuntimeException($message);}}
@@ -18,10 +18,27 @@ fails(fn()=>FeedParser::parse('<!DOCTYPE rss [<!ENTITY ext SYSTEM "file:///etc/p
 fails(fn()=>FeedParser::parse("\0<rss/>"),'Binary XML accepted');
 $date=gmdate('D, d M Y H:i:s',time()-3600).' GMT';
 $xml='<rss version="2.0"><channel>';
-for($i=1;$i<=7;$i++){$xml.='<item><title>Fixture article '.$i.'</title><link>https://example.test/story-'.$i.'?utm_source=test</link><description><![CDATA[<b>Permitted fixture summary '.$i.'</b>]]></description><pubDate>'.$date.'</pubDate></item>';}
+for($i=1;$i<=7;$i++){$xml.='<item><title>Fixture article '.$i.'</title><link>https://example.test/story-'.$i.'?utm_source=test</link><description><![CDATA[<b>Permitted fixture summary '.$i.' explains how the central bank reviewed lending conditions and published updated economic projections for the coming quarter.</b>]]></description><pubDate>'.$date.'</pubDate></item>';}
 $xml.='</channel></rss>';
 ok(count(FeedParser::parse($xml))===7,'RSS parsed');
-$atom='<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom fixture</title><link href="https://example.test/atom"/><summary>Permitted summary</summary><updated>'.gmdate('c',time()-3600).'</updated></entry></feed>';
+$thin='<rss><channel><item><title>Repeated headline</title><link>https://example.test/thin</link><description>Repeated headline</description><pubDate>'.$date.'</pubDate></item></channel></rss>';
+ok(FeedParser::parse($thin)[0]['summary']==='','Repeated headline flagged for enrichment or skip');
+$rich=str_replace('<description>Repeated headline</description>','<description>Repeated headline</description><content:encoded xmlns:content="urn:content"><![CDATA[The central bank announced a new economic projection following its review of credit conditions, employment and consumer prices.]]></content:encoded>',$thin);
+ok(NewsQuality::meaningful('Repeated headline',FeedParser::parse($rich)[0]['summary']),'Rich feed content preferred');
+ok(!NewsQuality::meaningful('Same headline','Same headline!'),'Duplicate punctuation rejected');
+fails(fn()=>(new HttpClient())->requestBatch(array_fill(0,4,'https://example.test')),'Unbounded batch accepted');
+fails(fn()=>(new HttpClient())->requestBatch(['https://127.0.0.1/']),'Parallel transport allowed private IP');
+fails(fn()=>(new HttpClient(microtime(true)-1))->requestBatch(['https://example.test/']),'Parallel budget not enforced');
+ok(!NewsQuality::meaningful('Headline','A tiny body.'),'Thin body rejected');
+ok(mb_strlen(NewsQuality::headline(str_repeat('meaningful headline ',15)),'UTF-8')<=110,'Headline display bound');
+ok(ArticleExcerpt::allowed('https://www.federalreserve.gov/feeds/press_all.xml','https://www.federalreserve.gov/newsevents/pressreleases/monetary20260101a.htm'),'Official article path');
+ok(!ArticleExcerpt::allowed('https://example.test/feed','https://www.federalreserve.gov/newsevents/pressreleases/monetary20260101a.htm'),'Cross-source fetch rejected');
+ok(!ArticleExcerpt::allowed('https://www.federalreserve.gov/feeds/press_all.xml','https://www.federalreserve.gov/newsevents/pressreleases/files/test.pdf'),'Non-HTML fetch rejected');
+if(class_exists(DOMDocument::class)){
+    $ex=ArticleExcerpt::extract('<p>Outside article navigation must never be copied into the article content or shown to the reader.</p><div id="article"><p>Repeated headline</p><p>The central bank announced a new economic projection following its review of credit conditions, employment and consumer prices.</p></div>','Repeated headline');
+    ok(NewsQuality::meaningful('Repeated headline',$ex)&&!str_contains($ex,'Outside article'),'Extract only official article paragraphs');
+}
+$atom='<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom fixture</title><link href="https://example.test/atom"/><summary>Permitted summary describes how the central bank assessed employment trends and issued its updated policy projections for the next quarter.</summary><updated>'.gmdate('c',time()-3600).'</updated></entry></feed>';
 ok(count(FeedParser::parse($atom))===1,'Atom parsed');
 ok(FeedParser::fingerprint('https://example.test/story?utm_source=x&amp=1')===FeedParser::fingerprint('https://example.test/story?amp=1&utm_medium=y'),'Tracking dedup');
 fails(fn()=>Quota::reserve($db,101,100),'Quota request exceeded');
@@ -84,9 +101,10 @@ $settings->save('translation',['enabled'=>'1','provider'=>'mymemory','mymemory_e
 ok(MyMemoryTranslator::dailyLimit($settings->get('translation'))===5000,'Anonymous MyMemory cap');
 $parts=MyMemoryTranslator::segments(str_repeat('économie ',100));
 ok(count($parts)>1&&max(array_map('strlen',$parts))<=500&&implode(' ',$parts)===trim(str_repeat('économie ',100)),'UTF-8 segment limits and content');
-$mm=new class($xml) implements Transport {
-    public int $calls=0;public bool $reject=false;public string $email='';private string $xml;
+$mm=new class($xml) implements ParallelTransport {
+    public int $calls=0;public array $batches=[];public bool $reject=false;public string $email='';private string $xml;
     public function __construct(string $xml){$this->xml=$xml;}
+    public function requestBatch(array $urls):array{$this->batches[]=count($urls);ok(count($urls)<=3,'Bounded translation batch');return array_map(fn(string $url):string=>$this->request($url),$urls);}
     public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
         if(parse_url($url,PHP_URL_HOST)==='example.test'){return $this->xml;}
         ok(parse_url($url,PHP_URL_HOST)==='api.mymemory.translated.net'&&parse_url($url,PHP_URL_PATH)==='/get'&&$body===null,'MyMemory GET only');
@@ -100,7 +118,7 @@ $mm=new class($xml) implements Transport {
 $mt=new MyMemoryTranslator($db,$settings->get('translation',true),$mm);
 $translated=$mt->translate('en','Fixture title','Fixture summary.');
 ok(count($translated)===4&&$translated['en']['body']==='Fixture summary.'&&$translated['fr']['title']==='fr Fixture title','Four MyMemory languages and source preservation');
-$used=MyMemoryTranslator::usage($db);ok($used===3*(strlen('Fixture title')+strlen('Fixture summary.'))&&$mm->calls===6,'MyMemory quota accounting');
+$used=MyMemoryTranslator::usage($db);ok($used===3*(strlen('Fixture title')+strlen('Fixture summary.'))&&$mm->calls===6&&$mm->batches===[3,3],'MyMemory quota accounting and parallel groups');
 $before=$mm->calls;fails(fn()=>$mt->translate('en',str_repeat('x',1700),'Summary'),'Over-quota request accepted');
 ok($mm->calls===$before&&MyMemoryTranslator::usage($db)===$used,'Quota rejected before network');
 $mm->reject=true;fails(fn()=>$mt->translate('en','Title','Summary'),'Provider failure accepted');
@@ -155,6 +173,15 @@ $db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='rss
 ok(NewsRunner::visitor($db,$runnerTransport)==='not_due','Disabled visitor mode cannot execute');
 ok((int)$db->query("SELECT COUNT(*) FROM job_runs WHERE job_key='rss.import' AND status='success'")->fetchColumn()>=2,'Manual and visitor runs recorded');
 fails(fn()=>(new HttpClient(microtime(true)-1))->request('https://example.test'),'Expired web budget accepted');
+$badId=(int)$db->query("SELECT record_id FROM rss_imports WHERE record_id IS NOT NULL LIMIT 1")->fetchColumn();
+$q=$db->prepare("SELECT payload FROM admin_record_translations WHERE record_id=? AND locale='en'");$q->execute([$badId]);$original=$q->fetchColumn();$bad=json_decode($original,true);$bad['body']=$bad['title'];
+$q=$db->prepare("UPDATE admin_record_translations SET payload=? WHERE record_id=? AND locale='en'");$q->execute([json_encode($bad),$badId]);
+ok(!in_array($badId,array_column((new SiteData($db,'fr'))->news(),'id'),true),'Low-quality imported story hidden in every locale before review');
+$beforeCount=(int)$db->query('SELECT COUNT(*) FROM rss_imports')->fetchColumn();
+ok(NewsQuality::review($db)===1,'Low-quality imported story moved to draft');
+ok((int)(new Records($db))->get('news',$badId)['enabled']===0,'Review preserves editable draft');
+ok((int)$db->query('SELECT COUNT(*) FROM rss_imports')->fetchColumn()===$beforeCount,'Review preserves dedup and daily accounting');
+ok(NewsQuality::review($db)===0,'Review idempotent');
 $settings->save('translation',['provider'=>'azure','mymemory_email'=>'']);
 
 $settings->save('news-settings',['enabled'=>'0']);

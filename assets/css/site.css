@@ -23,3 +23,17 @@ a{color:inherit}h1,h2,h3{font-family:var(--heading);line-height:1.18;font-weight
 
 /* Explicit sizing for all public market frames, including desktop-mode mobile browsers. */
 .hero-grid>*{min-width:0}.equity-widget-hero,.equity-widget-overview,.equity-ticker-scroll{max-width:100%}.equity-widget-hero .equity-frame,.equity-widget-overview .equity-frame{max-width:100%;min-width:0}.equity-ticker-scroll .equity-frame{height:62px;min-height:62px;max-width:none}.market-strip .equity-note{margin-bottom:10px}
+
+/* News: restrained editorial typography, compact source attribution, responsive cards. */
+.news-index-heading{padding:32px 0}.news-index-heading h1{font-size:clamp(1.75rem,3vw,2.25rem);line-height:1.2}
+.news-card{display:flex;flex-direction:column;padding:24px;border:1px solid #dbe2e8;border-top:3px solid #a58d5b;border-radius:5px;box-shadow:0 3px 12px #12203508}
+.news-card-meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;font-size:.75rem;color:#566171;font-weight:600}.news-card-meta time{font-weight:400;white-space:nowrap}
+.news-card h3{font-size:1.25rem;line-height:1.38;margin:16px 0 12px}.news-card h3 a{color:var(--navy);text-decoration:none}.news-card h3 a:hover{text-decoration:underline}
+.news-card p{font-size:.94rem;line-height:1.65;margin-bottom:20px}.news-card-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:auto;padding-top:14px;border-top:1px solid #dbe2e8;font-size:.8rem}.news-card-footer a{color:var(--navy);text-underline-offset:3px}
+.article-shell{background:var(--paper);padding:42px 0 64px}.article-paper{max-width:920px;margin:auto;background:var(--white);padding:clamp(24px,5vw,56px);border:1px solid #dbe2e8;border-radius:5px;box-shadow:0 4px 20px #12203509;overflow-wrap:anywhere}
+.article-back{display:inline-block;margin-bottom:24px;font-size:.85rem;color:var(--navy);text-underline-offset:3px}.article-heading{border-bottom:1px solid #dbe2e8;padding-bottom:24px;margin-bottom:28px}
+.article-heading .eyebrow{margin-bottom:12px;color:#786336}.article-heading h1{font-size:clamp(1.75rem,3vw,2.25rem);line-height:1.25;letter-spacing:-.02em;color:var(--navy);margin:0 0 18px}
+.article-body{font-size:1.06rem;line-height:1.85;color:#364456}.article-body p{margin:0 0 20px}.article-source{margin-top:32px;border-top:1px solid #dbe2e8;padding-top:18px;font-size:.9rem}.article-source a{color:var(--navy);text-underline-offset:4px}
+@media(max-width:560px){.news-card{padding:18px}.article-shell{padding:20px 0 36px}.article-paper{padding:20px}.article-heading h1{font-size:1.75rem}.article-body{font-size:1rem}}
+
+.article-original-title{font-size:.88rem;line-height:1.55;color:#566171;margin:0 0 16px}

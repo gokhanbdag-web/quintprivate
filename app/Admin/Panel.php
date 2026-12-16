@@ -38,6 +38,10 @@ final class Panel
     private function mutate(string $section,string $target,int $id): ?string
     {
         $action=Http::post('action');$path='/admin/'.$section;
+        if($section==='automation'&&$action==='review-news'){
+            $_SESSION['news_review_count']=\Quint\Automation\NewsQuality::review($this->db);
+            return $path;
+        }
         if($section==='automation'&&$action==='run-news'){
             if(!$this->auth->consume('manual-news',(string)$_SESSION['uid'],5)){throw new \InvalidArgumentException('News import rate limit reached.');}
             Audit::log($this->db,'run','automation','rss.import');
@@ -110,6 +114,7 @@ final class Panel
         }
         elseif($section==='automation'){
             $data['screen']='automation';
+            $data['news_review_count']=$_SESSION['news_review_count']??null;unset($_SESSION['news_review_count']);
             $data['news_settings']=(new Settings($this->db))->get('news-settings');
             $data['news_run_notice']=$_SESSION['news_run_notice']??null;unset($_SESSION['news_run_notice']);
             $data['news_runs']=$this->db->query("SELECT started_at,finished_at,status FROM job_runs WHERE job_key='rss.import' ORDER BY id DESC LIMIT 10")->fetchAll();

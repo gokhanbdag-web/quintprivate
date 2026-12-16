@@ -33,7 +33,7 @@ final class NewsImporter
     {
         $fingerprint=FeedParser::fingerprint($item['url']);$title=self::titleHash($item['title']);
         foreach(Locale::ALL as $l){
-            if(!is_string($translated[$l]['title']??null)||trim($translated[$l]['title'])===''||!is_string($translated[$l]['body']??null)||trim($translated[$l]['body'])===''){throw new \RuntimeException('translation_incomplete');}
+            if(!is_string($translated[$l]['title']??null)||trim($translated[$l]['title'])===''||!is_string($translated[$l]['body']??null)||trim($translated[$l]['body'])===''||!NewsQuality::meaningful($translated[$l]['title'],$translated[$l]['body'])){throw new \RuntimeException('translation_incomplete');}
         }
         $this->db->beginTransaction();
         try{

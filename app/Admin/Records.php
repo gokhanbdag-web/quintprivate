@@ -60,6 +60,7 @@ final class Records
             if ($section==='rss' && $enabled && ($payload['url']===''||!$payload['rights'])) { throw new \InvalidArgumentException('An enabled feed requires a URL and reuse permission.'); }
             if ($section==='markets' && $enabled && $payload['symbol']==='') { throw new \InvalidArgumentException('A symbol is required.'); }
             if ($section==='news' && $enabled) {
+                if($id){$q=$this->db->prepare('SELECT 1 FROM rss_imports WHERE record_id=?');$q->execute([$id]);if($q->fetchColumn()){foreach($translations as $t){if(!\Quint\Automation\NewsQuality::meaningful($t['title'],$t['body'])){throw new \InvalidArgumentException('Imported news requires meaningful content in all four languages.');}}}}
                 $date=\DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$payload['published_at'],new \DateTimeZone('UTC'));
                 if (!$date||$date->format('Y-m-d H:i:s')!==$payload['published_at']||$payload['source']===''||$payload['source_url']==='') { throw new \InvalidArgumentException('Source, URL and valid UTC date required.'); }
                 $q=$this->db->prepare("SELECT t.locale,t.payload FROM admin_record_translations t JOIN admin_records r ON r.id=t.record_id WHERE r.section='news' AND r.id<>?");

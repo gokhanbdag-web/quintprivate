@@ -6,7 +6,7 @@ final class FeedParser
     private static function clean(string $value,int $limit):string
     {
         $text=trim(preg_replace('/\s+/u',' ',html_entity_decode(strip_tags($value),ENT_QUOTES|ENT_HTML5,'UTF-8'))??'');
-        return mb_substr($text,0,$limit,'UTF-8');
+        return NewsQuality::excerpt($text,$limit);
     }
     public static function parse(string $xml):array
     {
@@ -24,13 +24,17 @@ final class FeedParser
                     foreach($item->xpath('./*[local-name()="link"]')?:[] as $node){$attr=$node->attributes();if(!isset($attr['rel'])||(string)$attr['rel']==='alternate'){$url=(string)($attr['href']??'');break;}}
                 }
                 try{HttpClient::host($url);}catch(\Throwable $e){continue;}
-                $title=self::clean($first('title'),220);$summary=self::clean($first('description')?:$first('summary'),600);
+                $title=self::clean($first('title'),220);$summary='';
+                foreach(['encoded','content','description','summary'] as $field){
+                    $candidate=self::clean($first($field),600);
+                    if(NewsQuality::meaningful($title,$candidate)){$summary=$candidate;break;}
+                }
                 $date=$first('pubDate')?:($first('published')?:$first('updated'));
                 $time=$date!==''?strtotime($date):false;
-                if($title===''||$summary===''||$time===false||$time>time()||$time<time()-7*86400){continue;}
+                if($title===''||$time===false||$time>time()||$time<time()-7*86400){continue;}
                 $result[]=['title'=>$title,'summary'=>$summary,'url'=>$url,'published_at'=>gmdate('Y-m-d H:i:s',$time)];
             }
-            return $result;
+            usort($result,static fn(array $a,array $b):int=>strcmp($b['published_at'],$a['published_at']));return $result;
         }finally{libxml_clear_errors();libxml_use_internal_errors($previous);}
     }
     public static function fingerprint(string $url):string

@@ -47,11 +47,15 @@ final class MyMemoryTranslator
         if(!$out){throw new \RuntimeException('translation_incomplete');}
         return $out;
     }
-    private function segment(string $from,string $to,string $text):string
+    private function url(string $from,string $to,string $text):string
     {
         $query=['q'=>$text,'langpair'=>$from.'|'.$to,'mt'=>1];
         if(!empty($this->settings['mymemory_email'])){$query['de']=$this->settings['mymemory_email'];}
-        $data=json_decode($this->http->request('https://api.mymemory.translated.net/get?'.http_build_query($query,'','&',PHP_QUERY_RFC3986)),true,512,JSON_THROW_ON_ERROR);
+        return 'https://api.mymemory.translated.net/get?'.http_build_query($query,'','&',PHP_QUERY_RFC3986);
+    }
+    private function decode(string $response):string
+    {
+        $data=json_decode($response,true,512,JSON_THROW_ON_ERROR);
         $value=$data['responseData']['translatedText']??null;
         if((int)($data['responseStatus']??0)!==200||!empty($data['quotaFinished'])||!is_string($value)||trim($value)===''){throw new \RuntimeException('mymemory_response_failed');}
         $value=trim(html_entity_decode($value,ENT_QUOTES|ENT_HTML5,'UTF-8'));
@@ -66,12 +70,17 @@ final class MyMemoryTranslator
         // Reserve the complete article before any requests, including failed attempts.
         $this->reserve($bytes*count($targets));
         $out=[$from=>['title'=>$title,'body'=>$summary]];
-        foreach($targets as $to){
-            foreach($fields as $field=>$parts){
-                $translated=[];foreach($parts as $part){$translated[]=$this->segment($from,$to,$part);}
-                $out[$to][$field]=mb_substr(implode(' ',$translated),0,$field==='title'?220:1000,'UTF-8');
+        $requests=[];$map=[];
+        foreach($targets as $to){foreach($fields as $field=>$parts){foreach($parts as $part){$requests[]=$this->url($from,$to,$part);$map[]=[$to,$field];}}}
+        $texts=[];
+        foreach(array_chunk($requests,3,true) as $batch){
+            $responses=$this->http instanceof ParallelTransport?$this->http->requestBatch($batch):array_map(fn(string $url):string=>$this->http->request($url),$batch);
+            foreach($batch as $i=>$url){
+                if(!isset($responses[$i])){throw new \RuntimeException('translation_incomplete');}
+                [$to,$field]=$map[$i];$texts[$to][$field][]=$this->decode($responses[$i]);
             }
         }
+        foreach($targets as $to){foreach($fields as $field=>$parts){$out[$to][$field]=mb_substr(implode(' ',$texts[$to][$field]),0,$field==='title'?220:1000,'UTF-8');}}
         return $out;
     }
 }
