@@ -12,23 +12,101 @@ jobs:
       matrix:
         php: ['8.0','8.1','8.2','8.3','8.4','8.5']
         database: ['mysql:8.0','mariadb:10.11']
-    services:
-      db:
-        image: ${{ matrix.database }}
-        env:
-          MYSQL_ROOT_PASSWORD: quint_root_ci_only
-          MYSQL_DATABASE: quint_test
-          MYSQL_USER: quint
-          MYSQL_PASSWORD: quint_ci_only
-        ports:
-          - 3306/tcp
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=15
     steps:
       - uses: actions/checkout@v6
+      - name: Provision isolated native database
+        env:
+          CI_DATABASE: ${{ matrix.database }}
+        run: |
+          set -euo pipefail
+          # Each matrix job runs on its own disposable GitHub-hosted Ubuntu VM.
+          test "${GITHUB_ACTIONS:-}" = true
+          test "${RUNNER_OS:-}" = Linux
+          test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 24.04
+
+          case "$CI_DATABASE" in
+            mysql:8.0) package=mysql-server-8.0; daemon=/usr/sbin/mysqld; client=mysql ;;
+            mariadb:10.11) package=mariadb-server; daemon=/usr/sbin/mariadbd; client=mariadb ;;
+            *) echo "Unexpected database matrix entry: $CI_DATABASE" >&2; exit 1 ;;
+          esac
+          # Only Ubuntu's own signed package sources; no Docker registry or credentials.
+          source_file=/etc/apt/sources.list.d/ubuntu.sources
+          if [[ ! -f "$source_file" ]]; then source_file=/etc/apt/sources.list; fi
+          test -s "$source_file"
+          apt_sources=(-o "Dir::Etc::sourcelist=$source_file" -o "Dir::Etc::sourceparts=-")
+          for unit in mysql.service mariadb.service; do
+            if systemctl is-active --quiet "$unit"; then sudo systemctl stop "$unit"; fi
+          done
+          sudo apt-get "${apt_sources[@]}" update
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get "${apt_sources[@]}" install -y --no-install-recommends "$package"
+          dpkg-query -W "$package"
+          for unit in mysql.service mariadb.service; do
+            if systemctl is-active --quiet "$unit"; then sudo systemctl stop "$unit"; fi
+          done
+
+          # A new datadir in the package's standard AppArmor-compatible hierarchy.
+          # Never reuse the runner's preinstalled DB or bind to a public interface.
+          datadir=/var/lib/mysql/quint-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}
+          socket=/run/mysqld/mysqld.sock
+          port=13306
+          sudo test ! -e "$datadir"
+          sudo install -d -m 0750 -o mysql -g mysql "$datadir" /run/mysqld
+          if [[ "$CI_DATABASE" == mysql:8.0 ]]; then
+            sudo "$daemon" --no-defaults --initialize-insecure --user=mysql --datadir="$datadir"
+            extra=(--mysqlx=OFF)
+          else
+            sudo mariadb-install-db --no-defaults --user=mysql --datadir="$datadir" --auth-root-authentication-method=socket --skip-test-db
+            extra=()
+          fi
+          sudo systemd-run --unit=quint-ci-db --property=Type=exec --property=User=mysql --property=Group=mysql \
+            "$daemon" --no-defaults --datadir="$datadir" --socket="$socket" \
+            --pid-file=/run/mysqld/mysqld.pid --port="$port" --bind-address=127.0.0.1 \
+            --skip-name-resolve --character-set-server=utf8mb4 "${extra[@]}"
+          root_client=(sudo "$client" --no-defaults --protocol=socket --socket="$socket" --user=root --batch --skip-column-names)
+          ready=0
+          for attempt in $(seq 1 90); do
+            if "${root_client[@]}" -e 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi
+            sleep 1
+          done
+          if [[ "$ready" != 1 ]]; then
+            sudo journalctl -u quint-ci-db --no-pager
+            exit 1
+          fi
+
+          # Confirm the actual running server, not merely the package or client.
+          version=$("${root_client[@]}" -e 'SELECT VERSION()')
+          echo "Native database version: $version"
+          case "$CI_DATABASE" in
+            mysql:8.0) [[ "$version" == 8.0.* && "$version" != *MariaDB* ]] ;;
+            mariadb:10.11) [[ "$version" == 10.11.*MariaDB* ]] ;;
+          esac
+          test "$("${root_client[@]}" -e 'SELECT @@port')" = "$port"
+          test "$("${root_client[@]}" -e 'SELECT @@bind_address')" = 127.0.0.1
+          test "$("${root_client[@]}" -e 'SELECT @@datadir')" = "$datadir/"
+
+          # Same disposable application database and credentials as the prior Docker service.
+          "${root_client[@]}" <<'SQL'
+          CREATE DATABASE `quint_test`;
+          CREATE USER 'quint'@'127.0.0.1' IDENTIFIED BY 'quint_ci_only';
+          GRANT ALL PRIVILEGES ON `quint\_test`.* TO 'quint'@'127.0.0.1';
+          DROP USER IF EXISTS 'mysql'@'localhost';
+          ALTER USER 'root'@'localhost' IDENTIFIED BY 'quint_root_ci_only';
+          SQL
+          app_client=("$client" --no-defaults --protocol=tcp --host=127.0.0.1 --port="$port" --user=quint --batch --skip-column-names)
+          test "$(MYSQL_PWD=quint_ci_only "${app_client[@]}" quint_test -e 'SELECT CURRENT_USER()')" = quint@127.0.0.1
+          MYSQL_PWD=quint_ci_only "${app_client[@]}" quint_test -e 'SHOW GRANTS; CREATE TABLE ci_permission_probe (id INT PRIMARY KEY); INSERT INTO ci_permission_probe VALUES (1); SELECT * FROM ci_permission_probe; DROP TABLE ci_permission_probe;'
+          if MYSQL_PWD=quint_ci_only "${app_client[@]}" -e 'SELECT COUNT(*) FROM mysql.user'; then
+            echo 'Application account unexpectedly has system-schema access' >&2
+            exit 1
+          fi
+          if MYSQL_PWD=quint_ci_only "${app_client[@]}" -e 'CREATE DATABASE quint_ci_forbidden'; then
+            echo 'Application account unexpectedly has global CREATE privilege' >&2
+            exit 1
+          fi
+          echo 'Native database isolation, version and application grants verified'
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -48,7 +126,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Core integration
         env:
-          DB_PORT: ${{ job.services.db.ports[3306] }}
+          DB_PORT: '13306'
           QUINT_BROWSER_TEST: ${{ matrix.php == '8.4' && matrix.database == 'mysql:8.0' && '1' || '0' }}
         run: bash tests/integration.sh
       - name: Live ECB provider verification
