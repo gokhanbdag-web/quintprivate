@@ -6,6 +6,50 @@ const fs=require('node:fs');
  const browser=await chromium.launch({headless:true});
  const origin=process.env.QUINT_TEST_ORIGIN||'http://127.0.0.1:8099';
  const out=path.resolve('test-artifacts/site');fs.mkdirSync(out,{recursive:true});
+ const cookieMeta=c=>({name:c.name,domain:c.domain,path:c.path,expires:c.expires,httpOnly:c.httpOnly,secure:c.secure,sameSite:c.sameSite,partitionKey:c.partitionKey??null});
+ const tvHost=url=>{try{return /(^|\.)tradingview(?:-widget)?\.com$/i.test(new URL(url).hostname);}catch(e){return false;}};
+ const routeName=url=>{const u=new URL(url);return u.origin+u.pathname;};
+ function monitorProvider(page){
+  const events=[],pending=[];
+  page.on('response',response=>{
+   if(!tvHost(response.url()))return;
+   pending.push((async()=>{try{
+    const headers=await response.headersArray();
+    for(const h of headers.filter(h=>h.name.toLowerCase()==='set-cookie')){
+     const name=h.value.split('=',1)[0].trim();
+     if(/^[a-zA-Z0-9_.-]+$/.test(name))events.push({type:'set-cookie',url:routeName(response.url()),status:response.status(),name});
+    }
+   }catch(e){events.push({type:'header-unavailable',url:routeName(response.url())});}})());
+  });
+  return async()=>{await Promise.allSettled(pending);return events;};
+ }
+ async function compareIsolation(browser,origin,width,height,out){
+  for(const variant of ['credentialless','opaque-sandbox','credentialless-opaque']){
+   const context=await browser.newContext({viewport:{width,height}});
+   const page=await context.newPage(),collect=monitorProvider(page);
+   const loaded=new Set();page.on('response',r=>{if(r.ok()&&tvHost(r.url())&&new URL(r.url()).pathname.startsWith('/embed-widget/'))loaded.add(new URL(r.url()).pathname);});
+   try{
+    await context.route(origin+'/',async route=>{
+     const response=await route.fetch();let html=await response.text();
+     // Diagnostic-only transformation, never part of the public application.
+     html=html.replace(/<iframe class="equity-frame"/g,'<iframe '+(variant.includes('credentialless')?'credentialless ':'')+'class="equity-frame"');
+     if(variant.includes('opaque'))html=html.replace(/sandbox="allow-scripts allow-same-origin"/g,'sandbox="allow-scripts"');
+     await route.fulfill({response,body:html});
+    });
+    await page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:30000});
+    await page.locator('.market-strip').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(6000);
+    const cookies=(await context.cookies()).filter(c=>tvHost('https://'+c.domain.replace(/^\./,''))).map(cookieMeta);
+    const capabilities=await page.evaluate(()=>({credentialless:'credentialless' in HTMLIFrameElement.prototype,frames:[...document.querySelectorAll('iframe.equity-frame')].map(f=>({credentialless:f.credentialless===true,sandbox:f.getAttribute('sandbox')}))}));
+    const frames=[];for(const frame of page.frames().filter(f=>tvHost(f.url()))){try{frames.push(await frame.evaluate(()=>({ephemeral:window.credentialless===true,textLength:(document.body?.innerText||'').length,storage:(()=>{try{return {cookieNames:document.cookie.split(';').filter(Boolean).map(c=>c.trim().split('=',1)[0]),localStorageAccessible:!!window.localStorage};}catch(e){return {blocked:true};}})()})));}catch(e){frames.push({unavailable:true});}}
+    const result={variant,capabilities,loaded:[...loaded],cookies,events:await collect(),frames};
+    console.log('Provider isolation diagnostic:',JSON.stringify(result));
+    fs.writeFileSync(path.join(out,'provider-isolation-'+variant+'.json'),JSON.stringify(result,null,2));
+    await page.screenshot({path:path.join(out,'provider-isolation-'+variant+'.png'),fullPage:true,animations:'disabled',timeout:15000});
+   }catch(e){console.log('Provider isolation diagnostic failed:',variant,e.name);}
+   finally{await context.close();}
+  }
+ }
  const routes=[['en','/market-overview'],['fr','/fr/apercu-marches'],['de','/de/marktuebersicht'],['nl','/nl/marktoverzicht']];
  async function assertNoExternalNavigation(page,selector){
   const frame=page.locator(selector);
@@ -112,6 +156,7 @@ const fs=require('node:fs');
    const live=await browser.newContext({viewport:{width,height}});
    const actual=await live.newPage();
    const diagnostics=[];
+   const collectProvider=monitorProvider(actual);
    actual.on('console',m=>{if(m.type()==='error')diagnostics.push(m.text().slice(0,250));});
    actual.on('pageerror',e=>diagnostics.push(e.message.slice(0,250)));
    try{
@@ -141,7 +186,14 @@ const fs=require('node:fs');
         await actual.locator('.hero').scrollIntoViewIfNeeded();
        }
        await actual.waitForTimeout(4500);
-        assert.equal((await live.cookies()).filter(c=>/tradingview/i.test(c.domain)).length,0,'Provider must not set TradingView cookies');
+        const providerCookies=(await live.cookies()).filter(c=>/tradingview/i.test(c.domain));
+        if(providerCookies.length){
+         const evidence={viewport:label,locale:lang,kind,cookies:providerCookies.map(cookieMeta),setCookieResponses:await collectProvider()};
+         console.error('Provider cookie evidence:',JSON.stringify(evidence));
+         fs.writeFileSync(path.join(out,'provider-cookie-evidence-'+label+'-'+lang+'-'+kind+'.json'),JSON.stringify(evidence,null,2));
+         await compareIsolation(browser,origin,width,height,out);
+        }
+        assert.equal(providerCookies.length,0,'Provider must not set TradingView cookies');
         assert.ok(await actual.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
       }finally{
        await actual.screenshot({path:path.join(out,'european-live-'+label+'-'+lang+'-'+kind+'.png'),fullPage:true,animations:'disabled',timeout:15000}).catch(()=>{});
