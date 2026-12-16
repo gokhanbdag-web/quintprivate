@@ -33,6 +33,8 @@ final class Registry
             'legal'=>['Legal & company content','content.manage',[],['title'=>$text,'body'=>$body,'url'=>$link]],
             'offices'=>['Contact offices','content.manage',
                 ['address'=>['Street address (plain text)','textarea'],'phone'=>['International telephone (e.g. +44 20 1234 5678)','text']],['title'=>['Country / office name','text']]],
+            'office-phones'=>['Additional contact telephones','content.manage',
+                ['phones'=>['International telephone numbers (one per line)','textarea'],'standalone'=>['Show as a telephone-only country when no office exists','bool']],['title'=>['Country / contact name','text']]],
             'form-labels'=>['Form labels & messages','content.manage',[],['title'=>$text,'body'=>$body]],
             'strings'=>['Site interface strings','content.manage',[],['title'=>['Value','text'],'body'=>['Long value','textarea']]],
         ];

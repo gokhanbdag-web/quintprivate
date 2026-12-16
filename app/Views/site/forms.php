@@ -1,5 +1,5 @@
 <?php if($notice!==''): ?><p role="status" class="form-notice"><?= $e($site->label('form.'.$notice)) ?></p><?php endif; ?>
-<?php $offices=$site->records('offices'); ?>
+<?php $offices=$site->contactOffices(); ?>
 <div class="contact-grid<?= $offices?' contact-grid-offices':'' ?>">
 <?php if($offices): ?><div class="contact-form-stack"><?php endif; ?>
 <?php foreach(['contact','callback'] as $kind): if(!$site->formsAvailable()||!$site->forms[$kind.'_enabled']){continue;} ?>

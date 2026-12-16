@@ -65,12 +65,22 @@ for lang in en fr de nl; do
   grep -q "$heading" "$body"
   grep -q "$country" "$body"
   grep -q 'href="tel:+31202266331"' "$body"
+  grep -q 'href="tel:+31308904741"' "$body"
+  grep -q 'href="tel:+3233320432"' "$body"
+  grep -q 'href="tel:+4969200940066"' "$body"
 done
 php tests/office-upgrade.php delete
 expect "$(status "$base/contact")" 200
 ! grep -q 'Claude Debussylaan 20, 1082 MD Amsterdam' "$body"
+! grep -q 'href="tel:+31308904741"' "$body"
 php tests/office-upgrade.php verify-deletion
 # Restore the original isolated installation fixture for existing acceptance tests.
+php tests/office-upgrade.php reset
+expect "$(status "$base/contact")" 200
+php tests/office-upgrade.php verify-fresh
+php tests/office-upgrade.php prepare-phones
+expect "$(status "$base/contact")" 200
+php tests/office-upgrade.php verify-phones
 php tests/office-upgrade.php reset
 expect "$(status "$base/contact")" 200
 php tests/office-upgrade.php verify-fresh
