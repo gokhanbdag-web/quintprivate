@@ -26,6 +26,9 @@ ok(FeedParser::parse($thin)[0]['summary']==='','Repeated headline flagged for en
 $rich=str_replace('<description>Repeated headline</description>','<description>Repeated headline</description><content:encoded xmlns:content="urn:content"><![CDATA[The central bank announced a new economic projection following its review of credit conditions, employment and consumer prices.]]></content:encoded>',$thin);
 ok(NewsQuality::meaningful('Repeated headline',FeedParser::parse($rich)[0]['summary']),'Rich feed content preferred');
 ok(!NewsQuality::meaningful('Same headline','Same headline!'),'Duplicate punctuation rejected');
+fails(fn()=>(new HttpClient())->requestBatch(array_fill(0,4,'https://example.test')),'Unbounded batch accepted');
+fails(fn()=>(new HttpClient())->requestBatch(['https://127.0.0.1/']),'Parallel transport allowed private IP');
+fails(fn()=>(new HttpClient(microtime(true)-1))->requestBatch(['https://example.test/']),'Parallel budget not enforced');
 ok(!NewsQuality::meaningful('Headline','A tiny body.'),'Thin body rejected');
 ok(mb_strlen(NewsQuality::headline(str_repeat('meaningful headline ',15)),'UTF-8')<=110,'Headline display bound');
 ok(ArticleExcerpt::allowed('https://www.federalreserve.gov/feeds/press_all.xml','https://www.federalreserve.gov/newsevents/pressreleases/monetary20260101a.htm'),'Official article path');
