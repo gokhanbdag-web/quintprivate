@@ -1,0 +1,83 @@
+[
+  {
+    "key": "euronext",
+    "name": "Euronext — Amsterdam / Brussels / Paris",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/New_Euronext_logo.png",
+    "reference": "https://commons.wikimedia.org/wiki/File:New_Euronext_logo.png",
+    "ext": "png",
+    "policy": "https://www.euronext.com/en/about/media-centre",
+    "note": "Euronext parent wordmark, not separate invented venue logos. Commons text-logo; trademark review required."
+  },
+  {
+    "key": "vienna",
+    "name": "Wiener Börse",
+    "url": "https://www.wienerborse.at/uploads/u/cms/images/fotos/presse/wiener-boerse-logo/wiener-boerse-logo.jpg",
+    "reference": "https://www.wienerborse.at/en/press/press-photos/wiener-boerse-logo/",
+    "ext": "jpg",
+    "policy": "https://www.wienerborse.at/en/press/press-photos/wiener-boerse-logo/",
+    "note": "Official image available for download. Publication requires consent."
+  },
+  {
+    "key": "deutsche-boerse",
+    "name": "Deutsche Börse Group",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Deutsche_B%C3%B6rse_Group_Logo.svg/330px-Deutsche_B%C3%B6rse_Group_Logo.svg.png",
+    "reference": "https://commons.wikimedia.org/wiki/File:Deutsche_B%C3%B6rse_Group_Logo.svg",
+    "ext": "png",
+    "policy": "https://www.deutsche-boerse.com/dbg-en/media/media-library",
+    "note": "2024 group wordmark; no fabricated Frankfurt/Xetra variants. Commons text-logo; ask brand owner for permitted use."
+  },
+  {
+    "key": "stuttgart",
+    "name": "Börse Stuttgart",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Boerse_Stuttgart_wordmark.svg/330px-Boerse_Stuttgart_wordmark.svg.png",
+    "reference": "https://commons.wikimedia.org/wiki/File:Boerse_Stuttgart_wordmark.svg",
+    "ext": "png",
+    "policy": "https://www.boerse-stuttgart.de/en/service/contact/",
+    "note": "Original wordmark from 2021, raster rendering; trademark review required."
+  },
+  {
+    "key": "cboe",
+    "name": "Cboe Global Markets",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Cboe_Global_Markets_Logo.svg/330px-Cboe_Global_Markets_Logo.svg.png",
+    "reference": "https://commons.wikimedia.org/wiki/File:Cboe_Global_Markets_Logo.svg",
+    "ext": "png",
+    "policy": "https://www.cboe.com/use-of-content/",
+    "note": "Cboe group logo, not a separate Europe logo; no publication until approval."
+  },
+  {
+    "key": "six",
+    "name": "SIX Group",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/SIX_Group_logo.svg/330px-SIX_Group_logo.svg.png",
+    "reference": "https://commons.wikimedia.org/wiki/File:SIX_Group_logo.svg",
+    "ext": "png",
+    "policy": "https://www.six-group.com/en/products-services/the-swiss-stock-exchange.html",
+    "note": "2018 current group wordmark; trademark review required."
+  },
+  {
+    "key": "borsa-italiana",
+    "name": "Borsa Italiana",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Logo_Borsa_Italiana_2021.svg/960px-Logo_Borsa_Italiana_2021.svg.png",
+    "reference": "https://commons.wikimedia.org/wiki/File:Logo_Borsa_Italiana_2021.svg",
+    "ext": "png",
+    "policy": "https://www.borsaitaliana.it/varie/copyright/copyright.htm",
+    "note": "2021 Borsa Italiana wordmark; trademark review required."
+  },
+  {
+    "key": "luxse",
+    "name": "Luxembourg Stock Exchange",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/LuxSE_logo.png",
+    "reference": "https://commons.wikimedia.org/wiki/File:LuxSE_logo.png",
+    "ext": "png",
+    "policy": "https://www.luxse.com/terms-of-use",
+    "note": "2016 logo; current brand review required. Commons contributor Yusuf Yassin1, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/; unchanged PNG."
+  },
+  {
+    "key": "lse",
+    "name": "London Stock Exchange",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Coat_of_arms_of_the_London_Stock_Exchange.svg/960px-Coat_of_arms_of_the_London_Stock_Exchange.svg.png",
+    "reference": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_London_Stock_Exchange.svg",
+    "ext": "png",
+    "policy": "https://www.londonstockexchange.com/en/disclaimer",
+    "note": "London Stock Exchange coat of arms from 2016; current brand review required. Commons attribution London Stock Exchange; CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/; raster rendering."
+  }
+]

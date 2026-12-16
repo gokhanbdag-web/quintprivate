@@ -1,0 +1,42 @@
+name: Exchange logo source review
+on:
+  push:
+    branches: ['review/exchange-logo-sources']
+    paths:
+      - '.github/workflows/exchange-logo-review.yml'
+      - 'database/exchange-logo-sources.json'
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Collect exact image sources for private operator review only
+        run: |
+          mkdir -p review-logos
+          python3 - <<'PY'
+          import json, hashlib, pathlib, subprocess, time
+          manifest=json.loads(pathlib.Path('database/exchange-logo-sources.json').read_text())
+          for row in manifest:
+              p=pathlib.Path('review-logos')/(row['key']+'.'+row['ext'])
+              try:
+                  subprocess.run(['curl','--fail','--silent','--show-error','--location','--proto','=https','--proto-redir','=https','--max-time','25','--max-filesize','2097152','--user-agent','QuintPrivate logo review (non-automated publication)','--output',str(p),row['url']],check=True)
+                  raw=p.read_bytes()
+                  good=(raw.startswith(b'\x89PNG\r\n\x1a\n') if row['ext']=='png' else raw.startswith(b'\xff\xd8\xff'))
+                  if not good or len(raw)>2097152 or len(raw)<100:
+                      raise ValueError('Unexpected file format or size')
+                  row.update(status='downloaded-for-review',bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+                  print('Logo source downloaded:',row['key'],len(raw),flush=True)
+              except Exception as e:
+                  p.unlink(missing_ok=True)
+                  row.update(status='unavailable',error=str(e))
+                  print('Logo source unavailable:',row['key'],flush=True)
+              time.sleep(1)
+          pathlib.Path('review-logos/source-manifest.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: exchange-logo-source-review
+          path: review-logos/
+          retention-days: 1
