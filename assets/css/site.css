@@ -75,3 +75,11 @@ a{color:inherit}h1,h2,h3{font-family:var(--heading);line-height:1.18;font-weight
 @media(max-width:900px){.privacy-reading-grid{grid-template-columns:minmax(0,1fr)}.privacy-index{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.privacy-heading h1{font-size:clamp(1.65rem,6.5vw,2.1rem);line-height:1.25}}
 @media(max-width:420px){.privacy-index{grid-template-columns:minmax(0,1fr)}}
+
+/* Non-modal full-width cookie notice; no overlay or scroll lock. Reserve footer space dynamically. */
+.quint-site{padding-bottom:var(--privacy-reserve,0px)}
+.privacy-panel,.privacy-dialog{position:fixed;inset:auto 0 0;z-index:1000;width:100%;max-width:none;margin:0;border:0;border-top:2px solid var(--gold);border-radius:0;box-shadow:0 -4px 24px #101d3026;padding:12px max(20px,calc((100vw - 1280px)/2));box-sizing:border-box;max-height:45dvh;overflow:auto}
+.privacy-panel{grid-template-columns:minmax(0,1fr) auto;gap:18px}
+.privacy-panel h2{font-size:1.05rem;margin:0 0 3px}.privacy-panel p{font-size:.8rem;margin:0 0 3px;line-height:1.4}.privacy-panel a{font-size:.78rem}.privacy-panel .privacy-actions{flex-wrap:nowrap}.privacy-panel .privacy-actions button{min-height:40px;padding:8px 12px;white-space:normal}
+.privacy-dialog{background:var(--navy);color:#fff}.privacy-dialog h2{font-size:1.1rem;margin:0 0 6px;color:#fff}.privacy-dialog p,.privacy-dialog small{color:#e1e7ef;font-size:.8rem}.privacy-dialog .privacy-option{padding:8px 0}.privacy-dialog .privacy-actions{max-width:420px}.privacy-dialog::backdrop{background:transparent}
+@media(max-width:900px){.privacy-panel{grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 14px}.privacy-dialog{padding:10px 14px}.privacy-panel .privacy-actions button{font-size:.75rem;min-width:0;padding:7px 8px}.privacy-panel p{font-size:.76rem}.privacy-panel h2{font-size:1rem}}

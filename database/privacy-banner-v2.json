@@ -1,0 +1,172 @@
+[
+  {
+    "section": "form-labels",
+    "key": "privacy-title",
+    "field": "title",
+    "old": {
+      "en": "Your privacy matters",
+      "fr": "Votre vie privée compte",
+      "de": "Ihre Privatsphäre zählt",
+      "nl": "Uw privacy is belangrijk"
+    },
+    "new": {
+      "en": "Privacy & cookies",
+      "fr": "Confidentialité et cookies",
+      "de": "Datenschutz und Cookies",
+      "nl": "Privacy en cookies"
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-intro",
+    "field": "title",
+    "old": {
+      "en": "Essential technologies keep this website secure. Optional external market data is loaded only with your permission. You can change your choice at any time.",
+      "fr": "Les technologies essentielles sécurisent ce site. Les données de marché externes facultatives ne sont chargées qu’avec votre accord, que vous pouvez modifier à tout moment.",
+      "de": "Notwendige Technologien sichern diese Website. Optionale externe Marktdaten werden nur mit Ihrer Zustimmung geladen, die Sie jederzeit ändern können.",
+      "nl": "Essentiële technologieën beveiligen deze website. Optionele externe marktgegevens worden alleen met uw toestemming geladen. U kunt uw keuze altijd wijzigen."
+    },
+    "new": {
+      "en": "We use essential cookies. No optional cookies are currently used. You can browse and view market data regardless of your choice.",
+      "fr": "Nous utilisons des cookies essentiels. Aucun cookie facultatif n’est actuellement utilisé. La navigation et les données boursières restent accessibles quel que soit votre choix.",
+      "de": "Wir verwenden notwendige Cookies. Derzeit werden keine optionalen Cookies eingesetzt. Website und Börsendaten sind unabhängig von Ihrer Auswahl verfügbar.",
+      "nl": "We gebruiken noodzakelijke cookies. Er worden momenteel geen optionele cookies gebruikt. De website en beursgegevens blijven beschikbaar ongeacht uw keuze."
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-accept",
+    "field": "title",
+    "old": {
+      "en": "Accept all",
+      "fr": "Tout accepter",
+      "de": "Alle akzeptieren",
+      "nl": "Alles accepteren"
+    },
+    "new": {
+      "en": "Accept",
+      "fr": "Accepter",
+      "de": "Akzeptieren",
+      "nl": "Accepteren"
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-external",
+    "field": "title",
+    "old": {
+      "en": "External market data (TradingView)",
+      "fr": "Données de marché externes (TradingView)",
+      "de": "Externe Marktdaten (TradingView)",
+      "nl": "Externe marktgegevens (TradingView)"
+    },
+    "new": {
+      "en": "Optional cookies",
+      "fr": "Cookies facultatifs",
+      "de": "Optionale Cookies",
+      "nl": "Optionele cookies"
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-external-info",
+    "field": "title",
+    "old": {
+      "en": "Enabling this service connects your browser to TradingView and may allow its cookies or similar technologies. Market data may be delayed.",
+      "fr": "Ce service connecte votre navigateur à TradingView et peut autoriser ses cookies ou technologies similaires. Les cours peuvent être différés.",
+      "de": "Dieser Dienst verbindet Ihren Browser mit TradingView und kann dessen Cookies oder ähnliche Technologien zulassen. Kurse können verzögert sein.",
+      "nl": "Deze dienst verbindt uw browser met TradingView en kan cookies of vergelijkbare technologieën toestaan. Koersen kunnen vertraagd zijn."
+    },
+    "new": {
+      "en": "None are currently used. This choice does not authorize future services without a new notice and choice. Market displays are independent.",
+      "fr": "Aucun n’est actuellement utilisé. Ce choix n’autorise pas de futurs services sans nouvelle information et nouveau choix. Les données boursières sont indépendantes.",
+      "de": "Derzeit werden keine eingesetzt. Diese Auswahl erlaubt keine künftigen Dienste ohne neue Information und Auswahl. Börsendaten sind unabhängig.",
+      "nl": "Er zijn momenteel geen optionele cookies. Deze keuze geeft geen toestemming voor toekomstige diensten zonder nieuwe informatie en keuze. Beursgegevens staan hier los van."
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-save-error",
+    "field": "title",
+    "old": {
+      "en": "Your preference could not be saved. Optional services remain blocked. Please try again.",
+      "fr": "Votre préférence n’a pas pu être enregistrée. Les services facultatifs restent bloqués. Réessayez.",
+      "de": "Ihre Auswahl konnte nicht gespeichert werden. Optionale Dienste bleiben gesperrt. Bitte erneut versuchen.",
+      "nl": "Uw voorkeur kon niet worden opgeslagen. Optionele diensten blijven geblokkeerd. Probeer het opnieuw."
+    },
+    "new": {
+      "en": "Your preference could not be saved. Continue browsing and try again.",
+      "fr": "Votre choix n’a pas pu être enregistré. Poursuivez votre navigation et réessayez.",
+      "de": "Ihre Auswahl konnte nicht gespeichert werden. Surfen Sie weiter und versuchen Sie es erneut.",
+      "nl": "Uw voorkeur kon niet worden opgeslagen. Blijf browsen en probeer het opnieuw."
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-market-delay",
+    "field": "title",
+    "old": {
+      "en": "Market data by TradingView; quotes may be delayed or unavailable depending on the exchange.",
+      "fr": "Données de TradingView ; les cours peuvent être différés ou indisponibles selon la place boursière.",
+      "de": "Marktdaten von TradingView; Kurse können je nach Börse verzögert oder nicht verfügbar sein.",
+      "nl": "Marktgegevens van TradingView; koersen kunnen afhankelijk van de beurs vertraagd of niet beschikbaar zijn."
+    },
+    "new": {
+      "en": "Market data by TradingView; prices may be delayed. The provider states its widgets set no cookies; technical connection data including IP address is processed.",
+      "fr": "Données TradingView ; cours éventuellement différés. Selon le fournisseur, ses widgets ne déposent pas de cookies ; des données techniques, dont l’adresse IP, sont traitées.",
+      "de": "Marktdaten von TradingView; Kurse können verzögert sein. Laut Anbieter setzen die Widgets keine Cookies; technische Daten einschließlich IP-Adresse werden verarbeitet.",
+      "nl": "Marktgegevens van TradingView; koersen kunnen vertraagd zijn. Volgens de aanbieder plaatsen widgets geen cookies; technische gegevens waaronder het IP-adres worden verwerkt."
+    }
+  },
+  {
+    "section": "legal",
+    "key": "privacy-basis",
+    "field": "body",
+    "old": {
+      "en": "The operator must identify and document the legal basis for each purpose under applicable law, including GDPR or KVKK where applicable. Optional TradingView services require an affirmative choice here. Reading this notice is not blanket consent, and declining optional services does not prevent use of the website.",
+      "fr": "L’exploitant doit identifier et documenter la base légale de chaque finalité selon le droit applicable, notamment le RGPD ou la KVKK le cas échéant. Les services TradingView facultatifs nécessitent un choix positif. Lire cette notice ne vaut pas consentement général ; refuser ces services n’empêche pas d’utiliser le site.",
+      "de": "Der Betreiber muss die Rechtsgrundlage je Zweck nach anwendbarem Recht, gegebenenfalls DSGVO oder KVKK, bestimmen und dokumentieren. Optionale TradingView-Dienste erfordern eine aktive Wahl. Das Lesen dieses Hinweises ist keine pauschale Einwilligung; eine Ablehnung verhindert die Websitenutzung nicht.",
+      "nl": "De exploitant moet per doel de rechtsgrond vaststellen en documenteren onder toepasselijk recht, waaronder AVG of KVKK waar van toepassing. Optionele TradingView-diensten vereisen een actieve keuze. Het lezen van deze verklaring is geen algemene toestemming; weigering verhindert het gebruik van de website niet."
+    },
+    "new": {
+      "en": "The operator must document the legal basis for each purpose under applicable law, including GDPR or KVKK where applicable. Website and market data are accessible regardless of optional cookie preferences. TradingView states its widgets set no cookies; technical connection data is processed separately. The operator must verify the lawful basis and transfer safeguards. Reading this notice is not blanket consent.",
+      "fr": "L’exploitant doit documenter la base juridique de chaque finalité selon le droit applicable, notamment le RGPD ou la KVKK. Le site et les données boursières restent accessibles indépendamment du choix de cookies facultatifs. Selon TradingView, ses widgets ne déposent pas de cookies ; les données techniques sont traitées séparément. L’exploitant doit vérifier la base juridique et les garanties de transfert. Lire cette notice ne vaut pas consentement général.",
+      "de": "Der Betreiber muss die Rechtsgrundlage jedes Zwecks nach anwendbarem Recht einschließlich DSGVO oder KVKK dokumentieren. Website und Börsendaten sind unabhängig von optionalen Cookie-Einstellungen verfügbar. Laut TradingView setzen Widgets keine Cookies; technische Daten werden gesondert verarbeitet. Der Betreiber muss Rechtsgrundlage und Übermittlungsgarantien prüfen. Das Lesen ist keine pauschale Einwilligung.",
+      "nl": "De exploitant moet de rechtsgrond voor elk doel documenteren volgens toepasselijk recht, waaronder AVG of KVKK. Website en beursgegevens blijven beschikbaar ongeacht optionele cookievoorkeuren. Volgens TradingView plaatsen widgets geen cookies; technische gegevens worden afzonderlijk verwerkt. De exploitant moet rechtsgrond en doorgiftewaarborgen controleren. Het lezen is geen algemene toestemming."
+    }
+  },
+  {
+    "section": "legal",
+    "key": "privacy-recipients",
+    "field": "body",
+    "old": {
+      "en": "Hosting and configured email delivery may involve service providers. The website loads its Bootstrap stylesheet from jsDelivr. When you enable external market data, your browser connects directly to TradingView. The operator must verify the actual recipients, countries, safeguards and contractual arrangements before publishing definitive transfer statements.",
+      "fr": "L’hébergement et l’envoi de courriels configuré peuvent faire intervenir des prestataires. La feuille Bootstrap provient de jsDelivr. Si vous activez les données externes, votre navigateur contacte directement TradingView. L’exploitant doit vérifier les destinataires, pays, garanties et contrats avant toute déclaration définitive.",
+      "de": "Hosting und konfigurierte E-Mail-Zustellung können Dienstleister einbeziehen. Das Bootstrap-Stylesheet wird von jsDelivr geladen. Bei Aktivierung externer Marktdaten verbindet sich Ihr Browser direkt mit TradingView. Empfänger, Länder, Garantien und Verträge müssen vor verbindlichen Angaben geprüft werden.",
+      "nl": "Hosting en ingestelde e-mailbezorging kunnen dienstverleners inschakelen. Het Bootstrap-stijlblad komt van jsDelivr. Bij activering van externe marktgegevens maakt uw browser rechtstreeks verbinding met TradingView. De exploitant moet ontvangers, landen, waarborgen en overeenkomsten controleren."
+    },
+    "new": {
+      "en": "Hosting and configured email delivery may involve service providers. Bootstrap CSS loads from jsDelivr. When market data is enabled by the operator, browsers connect to TradingView independently of cookie choices. TradingView states its widgets set no cookies and process page URL, widget type, symbol and IP address; the provider says IP is retained briefly for security. See https://www.tradingview.com/widget-docs/faq/general/ and its privacy policy. The operator must verify recipients, countries, safeguards and contracts.",
+      "fr": "L’hébergement et l’envoi d’e-mails peuvent impliquer des prestataires. Bootstrap CSS provient de jsDelivr. Si les données boursières sont activées par l’exploitant, le navigateur se connecte à TradingView indépendamment du choix de cookies. Selon TradingView, ses widgets ne déposent pas de cookies et traitent l’URL, le type de widget, le symbole et l’adresse IP conservée brièvement pour la sécurité. Voir https://www.tradingview.com/widget-docs/faq/general/ et sa politique de confidentialité. L’exploitant doit vérifier destinataires, pays, garanties et contrats.",
+      "de": "Hosting und E-Mail-Versand können Dienstleister einbeziehen. Bootstrap-CSS stammt von jsDelivr. Bei aktivierten Börsendaten verbindet sich der Browser unabhängig von der Cookie-Auswahl mit TradingView. Laut TradingView setzen die Widgets keine Cookies und verarbeiten Seiten-URL, Widget-Typ, Symbol und IP-Adresse, die kurzzeitig zur Sicherheit gespeichert wird. Siehe https://www.tradingview.com/widget-docs/faq/general/ und die Datenschutzerklärung. Der Betreiber muss Empfänger, Länder, Garantien und Verträge prüfen.",
+      "nl": "Hosting en e-mailbezorging kunnen dienstverleners omvatten. Bootstrap-CSS komt van jsDelivr. Bij ingeschakelde beursgegevens maakt de browser onafhankelijk van de cookiekeuze verbinding met TradingView. Volgens TradingView plaatsen widgets geen cookies en verwerken zij pagina-URL, widgettype, symbool en IP-adres, dat kort voor beveiliging wordt bewaard. Zie https://www.tradingview.com/widget-docs/faq/general/ en het privacybeleid. De exploitant moet ontvangers, landen, waarborgen en contracten controleren."
+    }
+  },
+  {
+    "section": "legal",
+    "key": "privacy-cookies",
+    "field": "body",
+    "old": {
+      "en": "The website uses a session cookie for security and form protection and stores your privacy preference in browser storage for up to 180 days. Optional TradingView embeds stay blocked until enabled; withdrawing permission removes them from the page and prevents further loads. Third-party cookies already stored can be removed through your browser. Review the provider’s own policy for its technologies and retention. Each decision is also recorded centrally with an anonymous random receipt, policy version, language, timestamp and choice for up to 180 days; no name, email or IP is stored in the receipt.",
+      "fr": "Le site utilise un cookie de session pour la sécurité et les formulaires et conserve votre préférence dans le navigateur jusqu’à 180 jours. Les intégrations TradingView restent bloquées jusqu’à activation ; le retrait de l’accord les retire et empêche de nouveaux chargements. Supprimez les cookies tiers déjà stockés via le navigateur. Consultez la politique du fournisseur pour ses technologies et durées. Chaque décision est aussi enregistrée pendant 180 jours au maximum avec un reçu aléatoire anonyme, la version, la langue, la date et le choix, sans nom, courriel ni adresse IP dans le reçu.",
+      "de": "Die Website nutzt ein Sitzungscookie zur Sicherheit und zum Formularschutz und speichert Ihre Datenschutzauswahl bis zu 180 Tage im Browser. Optionale TradingView-Einbettungen bleiben bis zur Aktivierung gesperrt; ein Widerruf entfernt sie und verhindert weitere Ladevorgänge. Bereits gespeicherte Drittanbieter-Cookies können Sie im Browser löschen. Beachten Sie die Richtlinie des Anbieters. Jede Auswahl wird zusätzlich bis zu 180 Tage mit einem zufälligen pseudonymen Beleg, Version, Sprache, Zeitpunkt und Entscheidung gespeichert; Name, E-Mail und IP-Adresse stehen nicht im Beleg.",
+      "nl": "De website gebruikt een sessiecookie voor beveiliging en formulierbescherming en bewaart uw privacykeuze maximaal 180 dagen in de browser. TradingView blijft geblokkeerd tot activering; intrekking verwijdert de inhoud en voorkomt nieuwe verbindingen. Reeds opgeslagen cookies van derden kunt u via uw browser verwijderen. Raadpleeg het beleid van de aanbieder. Elke keuze wordt ook maximaal 180 dagen centraal vastgelegd met een willekeurig pseudoniem bewijs, versie, taal, tijdstip en keuze; naam, e-mail en IP-adres worden niet in het bewijs opgeslagen."
+    },
+    "new": {
+      "en": "The site uses a session cookie for security and forms and stores your preference for up to 180 days. No optional cookies are currently used. Accepting or rejecting does not disable the website or market displays. TradingView states its widgets set no cookies. Each choice is recorded centrally for up to 180 days with a random receipt, version, language, timestamp and choice, without name, email or IP in the receipt. Future optional cookie services require a new notice and choice.",
+      "fr": "Le site utilise un cookie de session pour la sécurité et les formulaires et conserve votre choix jusqu’à 180 jours. Aucun cookie facultatif n’est actuellement utilisé. Accepter ou refuser ne désactive ni le site ni les données boursières. Selon TradingView, ses widgets ne déposent pas de cookies. Chaque choix est enregistré jusqu’à 180 jours avec reçu aléatoire, version, langue, date et choix, sans nom, courriel ni IP. Tout futur service facultatif nécessite une nouvelle information et un nouveau choix.",
+      "de": "Die Website verwendet ein Sitzungscookie für Sicherheit und Formulare und speichert Ihre Auswahl bis zu 180 Tage. Derzeit werden keine optionalen Cookies eingesetzt. Annahme oder Ablehnung deaktiviert weder Website noch Börsendaten. Laut TradingView setzen Widgets keine Cookies. Jede Auswahl wird bis zu 180 Tage zentral mit zufälligem Beleg, Version, Sprache, Zeitpunkt und Entscheidung gespeichert, ohne Name, E-Mail oder IP. Künftige optionale Dienste benötigen neue Informationen und eine neue Auswahl.",
+      "nl": "De website gebruikt een sessiecookie voor beveiliging en formulieren en bewaart uw voorkeur maximaal 180 dagen. Er worden momenteel geen optionele cookies gebruikt. Accepteren of weigeren schakelt website of beursgegevens niet uit. Volgens TradingView plaatsen widgets geen cookies. Elke keuze wordt maximaal 180 dagen centraal vastgelegd met willekeurig bewijs, versie, taal, tijdstip en keuze, zonder naam, e-mail of IP. Toekomstige optionele diensten vereisen nieuwe informatie en een nieuwe keuze."
+    }
+  }
+]
