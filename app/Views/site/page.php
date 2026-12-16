@@ -3,7 +3,8 @@
 <header class="article-heading">
 <?php if($site->pageUrl('news')!==''): ?><a class="article-back" href="<?= $e($site->pageUrl('news')) ?>"><?= $e($site->label('news.title')) ?></a><?php endif; ?>
 <p class="eyebrow"><?= $e($article['data']['source']) ?></p>
-<h1><?= $e($page['title']) ?></h1>
+<h1><?= $e(\Quint\Automation\NewsQuality::headline($page['title'])) ?></h1>
+<?php if(mb_strlen($page['title'],'UTF-8')>110): ?><p class="article-original-title"><?= $e($page['title']) ?></p><?php endif; ?>
 <time class="news-meta" datetime="<?= $e(str_replace(' ','T',$article['data']['published_at']).'Z') ?>"><?= $e($article['data']['published_at'].' UTC') ?></time>
 </header>
 <div class="article-body"><p><?= nl2br($e($page['body'])) ?></p></div>
