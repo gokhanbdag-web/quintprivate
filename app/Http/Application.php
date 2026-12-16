@@ -28,6 +28,11 @@ final class Application
         if ($path === '/install') { Http::fail(404); return; }
         $db = Database::connect(Storage::config());
         if (strpos($path,'/media/') === 0) { if ($method !== 'GET') { Http::fail(405); return; } \Quint\Admin\Media::serve($path); return; }
+        // Add only release-owned office starter data, once, on an ordinary web request.
+        // Run before SiteData reads its localized form labels; no manual setup or cron.
+        if ($method === 'GET' && !in_array($path,['/theme.css','/robots.txt','/sitemap.xml'],true)) {
+            \Quint\Content\OfficeSeed::ensure($db);
+        }
         if ($path === '/admin' || strpos($path,'/admin/') === 0) {
             (new AdminController(new Auth($db), $db))->handle($path,$method);
             return;

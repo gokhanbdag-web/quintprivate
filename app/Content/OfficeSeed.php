@@ -9,6 +9,16 @@ final class OfficeSeed
     {
         return (bool)$db->query("SELECT 1 FROM settings WHERE setting_key='content.offices_seeded'")->fetchColumn();
     }
+    public static function ensure(PDO $db):void
+    {
+        // Fast path: normal requests never take the migration lock after completion.
+        if(self::imported($db)){return;}
+        // Attribute automatic release data to the system, not an incidental visitor session.
+        $hadActor=isset($_SESSION['uid']);$actor=$_SESSION['uid']??null;
+        unset($_SESSION['uid']);
+        try{self::run($db);}
+        finally{if($hadActor){$_SESSION['uid']=$actor;}}
+    }
     public static function run(PDO $db,bool $withinTransaction=false):void
     {
         if($withinTransaction&&!$db->inTransaction()){throw new \LogicException('Missing outer transaction');}
