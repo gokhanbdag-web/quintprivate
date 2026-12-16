@@ -58,6 +58,11 @@ final class Records
             if ($section==='menus') { $this->validateMenu($key,$payload); }
             if (in_array($section,['news','rss'],true) && $payload['category']!=='' && !$this->byKey('categories',$payload['category'])) { throw new \InvalidArgumentException('Unknown category key.'); }
             if ($section==='rss' && $enabled && ($payload['url']===''||!$payload['rights'])) { throw new \InvalidArgumentException('An enabled feed requires a URL and reuse permission.'); }
+            if ($section==='rss') {
+                if($payload['url']!==''){\Quint\Automation\HttpClient::host($payload['url']);}
+                if($payload['article_scope']!==''){\Quint\Automation\ArticleExcerpt::validateScope($payload['article_scope']);}
+                if($payload['article_rights']&&(!$payload['rights']||$payload['article_scope']==='')){throw new \InvalidArgumentException('Article fetching requires reuse permission and an explicit approved HTTPS scope.');}
+            }
             if ($section==='markets' && $enabled && $payload['symbol']==='') { throw new \InvalidArgumentException('A symbol is required.'); }
             if ($section==='news' && $enabled) {
                 if($id){$q=$this->db->prepare('SELECT 1 FROM rss_imports WHERE record_id=?');$q->execute([$id]);if($q->fetchColumn()){foreach($translations as $t){if(!\Quint\Automation\NewsQuality::meaningful($t['title'],$t['body'])){throw new \InvalidArgumentException('Imported news requires meaningful content in all four languages.');}}}}

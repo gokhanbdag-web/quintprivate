@@ -18,7 +18,7 @@ final class FeedParser
             $items=$root->xpath('//*[local-name()="channel"]/*[local-name()="item"] | /*[local-name()="feed"]/*[local-name()="entry"]')?:[];
             $result=[];
             foreach(array_slice($items,0,100) as $item){
-                $first=static function(string $name)use($item):string{$nodes=$item->xpath('./*[local-name()="'.$name.'"]');return $nodes?(string)$nodes[0]:'';};
+                $first=static function(string $name)use($item):string{$nodes=$item->xpath('./*[local-name()="'.$name.'"]');return $nodes?($nodes[0]->xpath('./*')?($nodes[0]->asXML()?:''):(string)$nodes[0]):'';};
                 $url=trim($first('link'));
                 if($url===''){
                     foreach($item->xpath('./*[local-name()="link"]')?:[] as $node){$attr=$node->attributes();if(!isset($attr['rel'])||(string)$attr['rel']==='alternate'){$url=(string)($attr['href']??'');break;}}
