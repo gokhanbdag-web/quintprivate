@@ -48,7 +48,7 @@ final class SourceHealth
         if(empty($source['rights'])){return $result;}
         foreach(array_slice($items,0,12) as $item){
             $body=$item['summary'];$available=(int)($item['available_chars']??0);
-            if(!NewsQuality::meaningful($item['title'],$body)&&!empty($source['article_rights'])&&!empty($source['article_scope'])&&ArticleExcerpt::allowed($source['article_scope'],$item['url'])){
+            if((!NewsQuality::meaningful($item['title'],$body)||((int)($source['excerpt_percent']??0)>0&&!NewsQuality::meaningful($item['title'],SourceLicense::excerpt($source,$body,$available))))&&!empty($source['article_rights'])&&!empty($source['article_scope'])&&ArticleExcerpt::allowed($source['article_scope'],$item['url'])){
                 try{$body=ArticleExcerpt::extract($http->request($item['url']),$item['title'],$available);}catch(\Throwable $e){continue;}
             }
             $body=SourceLicense::excerpt($source,$body,$available);

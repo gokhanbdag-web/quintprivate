@@ -7,6 +7,20 @@ for section in pages blocks menus header footer categories news rss markets temp
   expect "$(status "$base/admin/$section")" 200
   grep -q 'panel-sidebar' "$body"
 done
+expect "$(status "$base/admin/rss")" 200
+grep -q 'Official finance RSS source catalog' "$body"
+token="$(csrf)"
+expect "$(status -X POST --data 'csrf=wrong&action=catalog-add&catalog_key=ecb' "$base/admin/rss")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-add&catalog_key=invalid' "$base/admin/rss")" 400
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-add&catalog_key=ecb' "$base/admin/rss")" 303
+rss_location="$(sed -n 's/^[Ll]ocation: //p' "$headers" | tr -d '\r')"
+expect "$(status "$base$rss_location")" 200
+grep -q 'Test feed and preview' "$body"
+grep -q 'Last successful import for saved configuration' "$body"
+token="$(csrf)"
+expect "$(status -X POST --data 'csrf=wrong&action=probe' "$base${rss_location%%\?*}")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-add&catalog_key=ecb' "$base/admin/rss")" 303
+test "$(sed -n 's/^[Ll]ocation: //p' "$headers" | tr -d '\r')" = "$rss_location"
 expect "$(status "$base/admin/automation")" 200
 grep -q 'Run News Import Now' "$body"
 grep -q 'Review incomplete imported news' "$body"
@@ -75,11 +89,12 @@ expect "$(status "$base/admin/login")" 200
 token="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'email=web-editor@example.test&password=editor-test-password' "$base/admin/login")" 303
 expect "$(status "$base/admin/pages")" 200
-for section in users roles translation smtp identity callback contact audit automation european-markets; do expect "$(status "$base/admin/$section")" 403; done
+for section in users roles rss translation smtp identity callback contact audit automation european-markets; do expect "$(status "$base/admin/$section")" 403; done
 expect "$(status "$base/admin/pages/new")" 200
 token="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=save&data[enabled]=0' "$base/admin/translation")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=run-news' "$base/admin/automation")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=review-news' "$base/admin/automation")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-add&catalog_key=ecb' "$base/admin/rss")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" "$base/admin/logout")" 303
 echo "Admin HTTP and access-control assertions passed"

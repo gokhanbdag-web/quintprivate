@@ -45,11 +45,11 @@ final class NewsImporter
             if($expectedSource!==null&&$source['payload']!==$expectedSource){$this->db->rollBack();return false;}
             if(!empty($item['enriched'])&&(empty($source['payload']['article_rights'])||empty($source['payload']['article_scope'])||!ArticleExcerpt::allowed($source['payload']['article_scope'],$item['url']))){$this->db->rollBack();return false;}
             $metrics=SourceLicense::metrics($item['summary'],(int)($item['available_chars']??0));
-            if(!SourceLicense::permits($source['payload'],$metrics)){$this->db->rollBack();return false;}
+            if(!SourceLicense::permits($source['payload'],$metrics)||($translated[$source['payload']['language']]['body']??null)!==$item['summary']){$this->db->rollBack();return false;}
             $language=$source['payload']['language'];$name=$source['translations'][$language]['title']??'';
             if($name===''){throw new \RuntimeException('source_name_missing');}
             $key='rss-'.$fingerprint;
-            $payload=['category'=>$source['payload']['category'],'source'=>$name,'source_url'=>$item['url'],'published_at'=>$item['published_at'],'license_metrics'=>$metrics,'source_language'=>$language];
+            $payload=['category'=>$source['payload']['category'],'source'=>$name,'source_url'=>$item['url'],'published_at'=>$item['published_at'],'license_metrics'=>$metrics,'source_language'=>$language,'source_feed_url'=>$source['payload']['url']];
             if(!empty($item['enriched'])){$payload['enriched_url']=$item['url'];}
             $q=$this->db->prepare("INSERT INTO admin_records(section,record_key,enabled,payload) VALUES ('news',?,?,?)");
             $q->execute([$key,(int)$settings['auto_publish'],json_encode($payload,JSON_THROW_ON_ERROR)]);$id=(int)$this->db->lastInsertId();

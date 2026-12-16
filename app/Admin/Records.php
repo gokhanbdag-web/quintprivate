@@ -63,7 +63,11 @@ final class Records
                     if($payload['url']!==''){\Quint\Automation\HttpClient::host($payload['url']);}
                     if($payload['article_scope']!==''){\Quint\Automation\ArticleExcerpt::validateScope($payload['article_scope']);}
                 }catch(\Throwable $e){throw new \InvalidArgumentException('Use a valid public HTTPS feed and approved article directory.');}
-                if($payload['rights']&&($existing===null||!empty($existing['payload']['license_url'])||array_key_exists($key,\Quint\Automation\SourceCatalog::entries()))&&array_key_exists($key,\Quint\Automation\SourceCatalog::entries())&&($payload['license_url']===''||trim($payload['license_notes'])==='')){throw new \InvalidArgumentException('Catalog sources require documented permission and a policy reference before reuse.');}
+                if($payload['rights']&&array_key_exists($key,\Quint\Automation\SourceCatalog::entries())&&($payload['license_url']===''||trim($payload['license_notes'])==='')){throw new \InvalidArgumentException('Catalog sources require documented permission and a policy reference before reuse.');}
+                if($existing&&!empty($existing['payload']['rights'])&&$payload['rights']&&$payload['url']!==$existing['payload']['url']){throw new \InvalidArgumentException('Clear reuse permission before changing the feed URL, then review the new source.');}
+                if($existing&&!empty($existing['payload']['article_rights'])&&$payload['article_rights']&&$payload['article_scope']!==($existing['payload']['article_scope']??'')){throw new \InvalidArgumentException('Clear article permission before changing its approved scope, then reconfirm.');}
+                $notices=array_column($translations,'license_notice');
+                if(count(array_filter($notices,static fn($v)=>trim($v)!==''))!==0&&count(array_filter($notices,static fn($v)=>trim($v)!==''))!==4){throw new \InvalidArgumentException('Provide publisher-specific notices in all four languages or leave all blank.');}
                 if($payload['article_rights']&&(!$payload['rights']||$payload['article_scope']==='')){throw new \InvalidArgumentException('Article fetching requires reuse permission and an explicit approved HTTPS scope.');}
             }
             if ($section==='markets' && $enabled && $payload['symbol']==='') { throw new \InvalidArgumentException('A symbol is required.'); }
@@ -78,6 +82,7 @@ final class Records
             if($section==='news'&&$existing&&!empty($existing['payload']['license_metrics'])){
                 $payload['license_metrics']=$existing['payload']['license_metrics'];
                 $payload['source_language']=$existing['payload']['source_language']??'en';
+                $payload['source_feed_url']=$existing['payload']['source_feed_url']??'';
                 $q=$this->db->prepare('SELECT source_id FROM rss_imports WHERE record_id=?');$q->execute([$id]);$sourceId=$q->fetchColumn();
                 if($sourceId){
                     $feed=$this->get('rss',(int)$sourceId);$language=$payload['source_language'];

@@ -5,7 +5,7 @@ use Quint\Core\Database;
 use Quint\Core\Storage;
 use Quint\Admin\Settings;
 use Quint\Admin\Records;
-use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,MyMemoryTranslator,NewsJob,NewsImporter,NewsRunner,MarketProvider,MarketJob,Setup,NewsQuality,ArticleExcerpt,ParallelTransport,FinanceFilter,SourceRotation};
+use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,MyMemoryTranslator,NewsJob,NewsImporter,NewsRunner,MarketProvider,MarketJob,Setup,NewsQuality,ArticleExcerpt,ParallelTransport,FinanceFilter,SourceRotation,SourceCatalog,SourceHealth,SourceLicense};
 use Quint\Content\SiteData;
 use Quint\Jobs\Notifications;
 function ok(bool $value,string $message):void{if(!$value){throw new RuntimeException($message);}}
@@ -195,6 +195,35 @@ ok((int)$db->query('SELECT COUNT(*) FROM rss_imports')->fetchColumn()===$beforeC
 ok(NewsQuality::review($db)===0,'Review idempotent');
 // Independent multi-source regression; leave existing single-source and scheduler assertions intact.
 $records=new Records($db);$db->exec("UPDATE rss_imports SET imported_day=UTC_DATE()-INTERVAL 1 DAY");
+$catalogId=SourceCatalog::add($db,'bis');$catalog=$records->get('rss',$catalogId);
+ok(count(SourceCatalog::entries())>=5&&SourceCatalog::add($db,'bis')===$catalogId,'Official catalog and idempotent add');
+ok((int)$catalog['enabled']===0&&empty($catalog['payload']['rights'])&&empty($catalog['payload']['article_rights'])&&(int)$catalog['payload']['excerpt_percent']===10,'Catalog does not grant permissions');
+fails(fn()=>SourceCatalog::add($db,'unknown'),'Unknown catalog entry accepted');
+$grant=$catalog['payload'];$grant['rights']='1';fails(fn()=>$records->save('rss',$catalogId,['record_key'=>'bis','enabled'=>'1','data'=>$grant,'t'=>$catalog['translations']]),'Catalog reused without evidence');
+$sample=str_repeat('The financial market reviewed investment conditions and monetary policy projections. ',20);
+$bounded=SourceLicense::excerpt(['excerpt_chars'=>200,'excerpt_words'=>15,'excerpt_percent'=>10],$sample,mb_strlen($sample,'UTF-8'));
+ok(SourceLicense::words($bounded)<=15&&mb_strlen($bounded,'UTF-8')<=min(200,(int)floor(mb_strlen($sample,'UTF-8')/10)),'Combined quote limits');
+ok(SourceLicense::excerpt(['excerpt_percent'=>10],$sample,0)===''&&!SourceLicense::permits(['excerpt_percent'=>10],[]),'Unknown percentage denominator rejected');
+ok(count(array_unique(array_map([SourceLicense::class,'notice'],['en','fr','de','nl'])))===4,'Four-language translation notices');
+$probeTransport=new class($xml) implements Transport {
+    private string $xml;public bool $fail=false;public int $calls=0;
+    public function __construct(string $xml){$this->xml=$xml;}
+    public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+        $this->calls++;ok(parse_url($url,PHP_URL_HOST)==='www.bis.org','Probe escaped saved origin');
+        if($this->fail){throw new RuntimeException('fixture network failure');}return $this->xml;
+    }
+};
+$probe=SourceHealth::probe($db,$catalogId,$probeTransport);
+ok($probe['status']==='ok'&&$probe['items']===7&&$probe['preview']===[]&&$probeTransport->calls===1,'Disabled unlicensed catalog connection test without preview');
+$probeTransport->fail=true;$probe=SourceHealth::probe($db,$catalogId,$probeTransport);
+ok($probe['status']==='failed'&&SourceHealth::status($db,$catalogId,$catalog['payload'])['status']==='failed','Failed feed health persisted');
+$grant['license_notes']='Fixture-only documented permission';$grant['excerpt_percent']='0';
+$records->save('rss',$catalogId,['record_key'=>'bis','enabled'=>'0','data'=>$grant,'t'=>$catalog['translations']]);
+ok(SourceHealth::status($db,$catalogId,$grant)['status']==='untested','Old health not reused for changed settings');
+$probeTransport->fail=false;$before=$importer->countToday();$probe=SourceHealth::probe($db,$catalogId,$probeTransport);
+ok($probe['status']==='ok'&&count($probe['preview'])===3&&$importer->countToday()===$before,'Licensed preview limited to three without publishing');
+$records->delete('rss',$catalogId);
+
 $names=['en'=>['title'=>'Universal source'],'fr'=>['title'=>'Universal source'],'de'=>['title'=>'Universal source'],'nl'=>['title'=>'Universal source']];
 $ids=[];
 foreach(['alpha','beta','gamma'] as $name){
@@ -225,6 +254,17 @@ NewsJob::run($db,$universal);
 $today=$db->query("SELECT source_id,COUNT(*) AS total FROM rss_imports WHERE imported_day=UTC_DATE() GROUP BY source_id")->fetchAll(PDO::FETCH_KEY_PAIR);
 ok($importer->countToday()===5&&(int)($today[$ids['alpha']]??0)===(class_exists(DOMDocument::class)?3:4)&&(int)($today[$ids['gamma']]??0)===1,'Daily cap and diverse RSS/Atom sources');
 ok(!in_array('https://unapproved.example/news/story',$universal->requests,true),'Unapproved article host was fetched');
+$alpha=$records->get('rss',$ids['alpha']);$health=SourceHealth::status($db,$ids['alpha'],$alpha['payload']);
+ok($health['status']==='ok'&&$health['origin']==='import'&&$health['last_import']!==''&&$health['today']>=3,'Importer updates source health and last success');
+$q=$db->prepare('SELECT record_id FROM rss_imports WHERE source_id=? LIMIT 1');$q->execute([$ids['alpha']]);$alphaStory=(int)$q->fetchColumn();
+foreach(['en','fr','de','nl'] as $locale){
+    $stories=array_column((new SiteData($db,$locale))->news(),null,'id');
+    ok(!empty($stories[$alphaStory]['data']['imported_excerpt']),'Imported notice flag '.$locale);
+}
+$data=$alpha['payload'];$data['excerpt_chars']='40';
+$records->save('rss',$ids['alpha'],['record_key'=>'universal-alpha','enabled'=>'1','data'=>$data,'t'=>$names]);
+ok(!in_array($alphaStory,array_column((new SiteData($db,'fr'))->news(),'id'),true),'Tighter license cap hides existing import');
+
 ok((int)$db->query("SELECT COUNT(*) FROM automation_events WHERE component='rss' AND event_code='non_financial_skipped'")->fetchColumn()>0,'Finance filter applied before translation');
 if(class_exists(DOMDocument::class)){
     ok((int)($today[$ids['beta']]??0)===1&&in_array('https://publisher.example/news/beta',$universal->requests,true),'Explicit cross-host enrichment');
