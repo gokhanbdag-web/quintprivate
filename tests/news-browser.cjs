@@ -19,6 +19,8 @@ const path=require('node:path');
    const detail=await page.goto(origin+'/news/market-update');assert.equal(detail.status(),200);
    assert.equal(await page.locator('.article-paper').count(),1);
    assert.equal(await page.locator('.article-source a').count(),1);
+   assert.ok((await page.locator('.article-heading h1').innerText()).length<=110);
+   assert.ok((await page.locator('.article-original-title').innerText()).length>110);
    assert.ok(await page.locator('.article-heading h1').evaluate(n=>parseFloat(getComputedStyle(n).fontSize)<=36.1));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
    await page.screenshot({path:path.join(out,label+'-detail.png'),fullPage:true,animations:'disabled'});
