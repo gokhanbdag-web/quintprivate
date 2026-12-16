@@ -14,7 +14,8 @@ final class ArticleExcerpt
     }
     public static function extract(string $html,string $title):string
     {
-        if(!class_exists(\DOMDocument::class)||strlen($html)>1048576){return '';}
+        if(!class_exists(\DOMDocument::class)){throw new \RuntimeException('article_dom_unavailable');}
+        if(strlen($html)>1048576){return '';}
         $doc=new \DOMDocument();$old=libxml_use_internal_errors(true);
         try{
             if(!$doc->loadHTML('<?xml encoding="UTF-8">'.$html,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING)){return '';}
