@@ -36,6 +36,18 @@ const fs=require('node:fs');
     const contact=lang==='de'?'/de/kontakt':(lang==='en'?'/contact':'/'+lang+'/contact');
     const contactResponse=await page.goto(origin+contact);assert.equal(contactResponse.status(),200);
     assert.equal(await page.locator('.contact-card').count(),2);
+    const offices=page.locator('.contact-offices');
+    assert.equal(await offices.locator('.office-entry').count(),4);
+    const countryNames={en:['United Kingdom','Netherlands','Luxembourg','Germany'],fr:['Royaume-Uni','Pays-Bas','Luxembourg','Allemagne'],de:['Vereinigtes Königreich','Niederlande','Luxemburg','Deutschland'],nl:['Verenigd Koninkrijk','Nederland','Luxemburg','Duitsland']};
+    assert.deepEqual(await offices.locator('h3').allTextContents(),countryNames[lang]);
+    assert.equal(await offices.locator('svg').count(),8);
+    assert.deepEqual(await offices.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['tel:+44203540611','tel:+31202266331','tel:+3228860459','tel:+4969200940092']);
+    assert.equal(await offices.locator('address').first().innerText(),'85 Gresham Street, London, EC2V 7NQ');
+    const formBox=await page.locator('#contact').boundingBox(),officeBox=await offices.boundingBox(),callbackBox=await page.locator('#callback').boundingBox();
+    assert.ok(formBox&&officeBox&&callbackBox);
+    if(label==='desktop'){assert.ok(officeBox.x>=formBox.x+formBox.width&&Math.abs(officeBox.y-formBox.y)<3);}
+    else{assert.ok(officeBox.y>=callbackBox.y+callbackBox.height&&Math.abs(officeBox.x-formBox.x)<3);}
+    assert.ok(callbackBox.y>=formBox.y+formBox.height);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
     await page.screenshot({path:path.join(out,label+'-contact-'+lang+'.png'),fullPage:true,animations:'disabled'});
    }
@@ -49,6 +61,7 @@ const fs=require('node:fs');
    if(label==='mobile'){await page.locator('.mobile-nav summary').click();assert.ok(await page.locator('.mobile-nav').evaluate(e=>e.open));}
    assert.deepEqual(errors,[]);await context.close();
   }
+  console.log('Contact offices browser acceptance passed: desktop and mobile, four languages, icons, safe telephone links, form left and offices right, callback preserved.');
   console.log('Site browser acceptance passed: four languages, desktop/mobile, language navigation, no fabricated chart, contact forms.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

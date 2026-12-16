@@ -3,10 +3,31 @@
 expect "$(status "$base/admin/login")" 200
 login_csrf="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$login_csrf" --data 'email=admin@example.test&password=test-password-12345' "$base/admin/login")" 303
-for section in pages blocks menus header footer categories news rss markets templates legal form-labels strings identity appearance forms translation news-settings market-settings smtp seo users roles callback contact audit automation site-maintenance european-markets; do
+for section in pages blocks menus header footer categories news rss markets templates legal offices form-labels strings identity appearance forms translation news-settings market-settings smtp seo users roles callback contact audit automation site-maintenance european-markets; do
   expect "$(status "$base/admin/$section")" 200
   grep -q 'panel-sidebar' "$body"
 done
+expect "$(status "$base/admin/offices")" 200
+grep -q 'Import initial offices' "$body"
+token="$(csrf)"
+expect "$(status -X POST --data 'csrf=wrong&action=import-offices' "$base/admin/offices")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=import-offices' "$base/admin/offices")" 303
+expect "$(status "$base/admin/offices")" 200
+grep -q 'united-kingdom' "$body"
+! grep -q 'Import initial offices' "$body"
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=import-offices' "$base/admin/offices")" 303
+expect "$(status "$base/admin/offices/new")" 200
+token="$(csrf)"
+args=(--data-urlencode "csrf=$token" --data 'action=save&record_key=http-office&enabled=1&sort_order=1' --data-urlencode 'data[address]=<script>office-test</script>' --data-urlencode 'data[phone]=+44 (0) 20 1234 5678')
+for lang in en fr de nl; do args+=(--data-urlencode "t[$lang][title]=HTTP office $lang"); done
+expect "$(status -X POST "${args[@]}" "$base/admin/offices/new")" 303
+office_location="$(sed -n 's/^[Ll]ocation: //p' "$headers" | tr -d '\r')"
+expect "$(status "$base$office_location")" 200
+grep -q 'HTTP office fr' "$body"
+grep -q '&lt;script&gt;office-test&lt;/script&gt;' "$body"
+expect "$(status -X POST --data 'csrf=wrong&action=delete' "$base${office_location%%\?*}")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=delete' "$base${office_location%%\?*}")" 303
+expect "$(status "$base${office_location%%\?*}")" 404
 expect "$(status "$base/admin/rss")" 200
 grep -q 'Official finance RSS source catalog' "$body"
 token="$(csrf)"
@@ -50,7 +71,7 @@ token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=origin&origin=https%3A%2F%2Fexample.test' "$base/admin/site-maintenance")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=origin&origin=https%3A%2F%2Fexample.test%2Fpath' "$base/admin/site-maintenance")" 400
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=origin&origin=https%3A%2F%2Fquint.kodvadisi.com.tr' "$base/admin/site-maintenance")" 303
-for section in pages blocks menus header footer categories news rss markets templates legal form-labels strings users roles; do
+for section in pages blocks menus header footer categories news rss markets templates legal offices form-labels strings users roles; do
   expect "$(status "$base/admin/$section/new")" 200
   grep -q 'name="action" value="save"' "$body"
 done
@@ -104,6 +125,7 @@ expect "$(status "$base/admin/login")" 200
 token="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'email=web-editor@example.test&password=editor-test-password' "$base/admin/login")" 303
 expect "$(status "$base/admin/pages")" 200
+expect "$(status "$base/admin/offices")" 200
 for section in users roles rss translation smtp identity callback contact audit automation european-markets; do expect "$(status "$base/admin/$section")" 403; done
 expect "$(status "$base/admin/pages/new")" 200
 token="$(csrf)"
