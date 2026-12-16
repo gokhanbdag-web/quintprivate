@@ -199,7 +199,9 @@ $catalogId=SourceCatalog::add($db,'bis');$catalog=$records->get('rss',$catalogId
 ok(count(SourceCatalog::entries())>=5&&SourceCatalog::add($db,'bis')===$catalogId,'Official catalog and idempotent add');
 ok((int)$catalog['enabled']===0&&empty($catalog['payload']['rights'])&&empty($catalog['payload']['article_rights'])&&(int)$catalog['payload']['excerpt_percent']===10,'Catalog does not grant permissions');
 fails(fn()=>SourceCatalog::add($db,'unknown'),'Unknown catalog entry accepted');
-$grant=$catalog['payload'];$grant['rights']='1';fails(fn()=>$records->save('rss',$catalogId,['record_key'=>'bis','enabled'=>'1','data'=>$grant,'t'=>$catalog['translations']]),'Catalog reused without evidence');
+ok((int)$catalog['payload']['excerpt_words']===400&&strpos($catalog['payload']['license_notes'],SourceCatalog::REVIEW_DATE)!==false,'BIS policy preset with date and word cap');
+foreach(\Quint\Core\Locale::ALL as $locale){ok(trim($catalog['translations'][$locale]['license_notice'])!=='','Catalog notice '.$locale);}
+$grant=$catalog['payload'];$grant['license_notes']='';$grant['rights']='1';fails(fn()=>$records->save('rss',$catalogId,['record_key'=>'bis','enabled'=>'1','data'=>$grant,'t'=>$catalog['translations']]),'Catalog reused without evidence');
 $sample=str_repeat('The financial market reviewed investment conditions and monetary policy projections. ',20);
 $bounded=SourceLicense::excerpt(['excerpt_chars'=>200,'excerpt_words'=>15,'excerpt_percent'=>10],$sample,mb_strlen($sample,'UTF-8'));
 ok(SourceLicense::words($bounded)<=15&&mb_strlen($bounded,'UTF-8')<=min(200,(int)floor(mb_strlen($sample,'UTF-8')/10)),'Combined quote limits');
@@ -222,7 +224,17 @@ $records->save('rss',$catalogId,['record_key'=>'bis','enabled'=>'0','data'=>$gra
 ok(SourceHealth::status($db,$catalogId,$grant)['status']==='untested','Old health not reused for changed settings');
 $probeTransport->fail=false;$before=$importer->countToday();$probe=SourceHealth::probe($db,$catalogId,$probeTransport);
 ok($probe['status']==='ok'&&count($probe['preview'])===3&&$importer->countToday()===$before,'Licensed preview limited to three without publishing');
+$custom=$records->get('rss',$catalogId);$p=$custom['payload'];$p['excerpt_chars']='180';$p['excerpt_words']='20';
+$records->save('rss',$catalogId,['record_key'=>'bis','sort_order'=>'7','enabled'=>'1','data'=>$p,'t'=>$custom['translations']]);
+SourceCatalog::apply($db,$catalogId);$updated=$records->get('rss',$catalogId);
+ok((int)$updated['enabled']===0&&empty($updated['payload']['rights'])&&empty($updated['payload']['article_rights']),'Preset resets approvals and publication');
+ok((int)$updated['sort_order']===7&&(int)$updated['payload']['excerpt_chars']===180&&(int)$updated['payload']['excerpt_words']===20&&(int)$updated['payload']['excerpt_percent']===10,'Preset preserves stricter caps and metadata');
+ok(strpos($updated['payload']['license_notes'],'Fixture-only documented permission')!==false,'Preset preserves prior evidence');
+SourceCatalog::apply($db,$catalogId);ok($records->get('rss',$catalogId)['payload']===$updated['payload'],'Preset idempotent');
 $records->delete('rss',$catalogId);
+foreach(['federal-reserve','ecb','bls','sec'] as $key){
+    $preset=SourceCatalog::preset($key);ok(count($preset['notices'])===4&&strpos($preset['notes'],SourceCatalog::REVIEW_DATE)!==false,'Policy preset '.$key);
+}
 
 $names=['en'=>['title'=>'Universal source'],'fr'=>['title'=>'Universal source'],'de'=>['title'=>'Universal source'],'nl'=>['title'=>'Universal source']];
 $ids=[];

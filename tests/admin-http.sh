@@ -17,6 +17,16 @@ rss_location="$(sed -n 's/^[Ll]ocation: //p' "$headers" | tr -d '\r')"
 expect "$(status "$base$rss_location")" 200
 grep -q 'Test feed and preview' "$body"
 grep -q 'Last successful import for saved configuration' "$body"
+grep -q 'Apply official license preset' "$body"
+token="$(csrf)"
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-preset' "$base${rss_location%%\?*}")" 400
+expect "$(status -X POST --data 'csrf=wrong&action=catalog-preset&confirm_reset=1' "$base${rss_location%%\?*}")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-preset&confirm_reset=1' "$base${rss_location%%\?*}")" 303
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=save&record_key=ecb&sort_order=33&data[rights]=1&data[license_notes]=&data[license_url]=&data[url]=https://www.ecb.europa.eu/rss/press.html&t[en][title]=RetainedDraftTitle' "$base${rss_location%%\?*}")" 400
+grep -q 'Your submitted values are retained below' "$body"
+grep -q 'RetainedDraftTitle' "$body"
+expect "$(status "$base$rss_location")" 200
+! grep -q 'RetainedDraftTitle' "$body"
 token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=probe' "$base${rss_location%%\?*}")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-add&catalog_key=ecb' "$base/admin/rss")" 303
