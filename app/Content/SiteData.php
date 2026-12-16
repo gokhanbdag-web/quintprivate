@@ -48,7 +48,7 @@ final class SiteData
             $office['data']['phones']=array_values($numbers);
         }unset($office);
         // A telephone-only country does not imply a physical address. Do not revive a disabled office.
-        $known=new \\Quint\\Admin\\Records($this->db);
+        $known=new \Quint\Admin\Records($this->db);
         foreach($groups as $group){
             if(empty($group['data']['standalone'])||$known->byKey('offices',$group['key'])){continue;}
             $group['data']['address']='';

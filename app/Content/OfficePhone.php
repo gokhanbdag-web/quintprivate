@@ -10,7 +10,7 @@ final class OfficePhone
         foreach(preg_split('/\\R/u',$value) as $line){
             $line=trim($line);if($line===''){continue;}
             $dial=self::dial($line);
-            if($dial===''){throw new \\InvalidArgumentException('Use one international telephone number starting with + per line.');}
+            if($dial===''){throw new \InvalidArgumentException('Use one international telephone number starting with + per line.');}
             if(!isset($out[$dial])){$out[$dial]=$line;}
         }
         return $out;
