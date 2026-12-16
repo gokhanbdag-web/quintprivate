@@ -33,6 +33,11 @@ expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-a
 test "$(sed -n 's/^[Ll]ocation: //p' "$headers" | tr -d '\r')" = "$rss_location"
 expect "$(status "$base/admin/automation")" 200
 grep -q 'Run News Import Now' "$body"
+grep -q 'Reset daily news quota' "$body"
+token="$(csrf)"
+expect "$(status -X POST --data 'csrf=wrong&action=reset-news-quota&confirm_reset=1' "$base/admin/automation")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=reset-news-quota' "$base/admin/automation")" 400
+expect "$(status "$base/admin/automation")" 200
 grep -q 'Review incomplete imported news' "$body"
 token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=review-news' "$base/admin/automation")" 403
@@ -105,6 +110,7 @@ token="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=save&data[enabled]=0' "$base/admin/translation")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=run-news' "$base/admin/automation")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=review-news' "$base/admin/automation")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=reset-news-quota&confirm_reset=1' "$base/admin/automation")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-add&catalog_key=ecb' "$base/admin/rss")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" "$base/admin/logout")" 303
 echo "Admin HTTP and access-control assertions passed"

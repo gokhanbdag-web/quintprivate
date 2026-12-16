@@ -53,7 +53,7 @@ final class HttpClient implements ParallelTransport
     {
         if($buffer->limit){throw new \RuntimeException('response_limit');}
         $status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
-        if(!$ok||$status<200||$status>=300){throw new \RuntimeException('http_failed');}
+        if(!$ok||$status<200||$status>=300){throw new HttpFailure($status,curl_errno($ch));}
         return $buffer->response;
     }
     public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string

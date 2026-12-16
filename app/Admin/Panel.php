@@ -55,6 +55,11 @@ final class Panel
             $_SESSION['rss_probe']=['id'=>$id,'result'=>$result];
             return $path.'/'.$id;
         }
+        if($section==='automation'&&$action==='reset-news-quota'){
+            if(Http::post('confirm_reset')!=='1'){throw new \InvalidArgumentException('Confirm the one-time daily quota reset.');}
+            \Quint\Automation\NewsDailyQuota::reset($this->db);
+            return $path.'?saved=1';
+        }
         if($section==='automation'&&$action==='review-news'){
             $_SESSION['news_review_count']=\Quint\Automation\NewsQuality::review($this->db);
             return $path;
@@ -141,7 +146,7 @@ final class Panel
             $q=$this->db->prepare('SELECT reserved_chars FROM translation_usage WHERE month_key=?');$q->execute([gmdate('Y-m')]);$data['usage']=(int)$q->fetchColumn();
             $translation=(new Settings($this->db))->get('translation');$data['quota']=$translation['monthly_limit'];$data['translation_provider']=$translation['provider'];
             if($translation['provider']==='mymemory'){$data['usage']=\Quint\Automation\MyMemoryTranslator::usage($this->db);$data['quota']=\Quint\Automation\MyMemoryTranslator::dailyLimit($translation);}
-            $data['imports']=(new \Quint\Automation\NewsImporter($this->db))->countToday();
+            $data['news_quota']=\Quint\Automation\NewsDailyQuota::stats($this->db);$data['imports']=$data['news_quota']['used'];
             $data['notifications']=$this->db->query('SELECT status,COUNT(*) AS total FROM inquiry_notifications GROUP BY status')->fetchAll();
         }
         elseif($section==='audit'){
