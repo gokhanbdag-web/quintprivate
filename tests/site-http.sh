@@ -20,6 +20,9 @@ grep -q 'Sitemap:' "$body"
 expect "$(status "$base/theme.css")" 200
 grep -q -- '--navy:#102030' "$body"
 expect "$(status "$base/news/market-update")" 200
+grep -q 'class="article-paper"' "$body"
+grep -q 'class="article-heading"' "$body"
+grep -q 'class="article-source"' "$body"
 grep -q 'Test publisher' "$body"
 expect "$(status "$base/contact")" 200
 token="$(csrf)"
