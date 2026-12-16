@@ -59,8 +59,10 @@ final class Records
             if (in_array($section,['news','rss'],true) && $payload['category']!=='' && !$this->byKey('categories',$payload['category'])) { throw new \InvalidArgumentException('Unknown category key.'); }
             if ($section==='rss' && $enabled && ($payload['url']===''||!$payload['rights'])) { throw new \InvalidArgumentException('An enabled feed requires a URL and reuse permission.'); }
             if ($section==='rss') {
-                if($payload['url']!==''){\Quint\Automation\HttpClient::host($payload['url']);}
-                if($payload['article_scope']!==''){\Quint\Automation\ArticleExcerpt::validateScope($payload['article_scope']);}
+                try{
+                    if($payload['url']!==''){\Quint\Automation\HttpClient::host($payload['url']);}
+                    if($payload['article_scope']!==''){\Quint\Automation\ArticleExcerpt::validateScope($payload['article_scope']);}
+                }catch(\Throwable $e){throw new \InvalidArgumentException('Use a valid public HTTPS feed and approved article directory.');}
                 if($payload['article_rights']&&(!$payload['rights']||$payload['article_scope']==='')){throw new \InvalidArgumentException('Article fetching requires reuse permission and an explicit approved HTTPS scope.');}
             }
             if ($section==='markets' && $enabled && $payload['symbol']==='') { throw new \InvalidArgumentException('A symbol is required.'); }
@@ -70,6 +72,10 @@ final class Records
                 if (!$date||$date->format('Y-m-d H:i:s')!==$payload['published_at']||$payload['source']===''||$payload['source_url']==='') { throw new \InvalidArgumentException('Source, URL and valid UTC date required.'); }
                 $q=$this->db->prepare("SELECT t.locale,t.payload FROM admin_record_translations t JOIN admin_records r ON r.id=t.record_id WHERE r.section='news' AND r.id<>?");
                 $q->execute([$id]);foreach($q->fetchAll() as $other){$v=json_decode($other['payload'],true);if(($v['slug']??'')===$translations[$other['locale']]['slug']){throw new \InvalidArgumentException('News slug already used.');}}
+            }
+            // Preserve internal enrichment provenance; editors cannot erase this rights constraint.
+            if($section==='news'&&$existing&&!empty($existing['payload']['enriched_url'])){
+                $payload['enriched_url']=$existing['payload']['enriched_url'];
             }
             $json=json_encode($payload,JSON_THROW_ON_ERROR);
             if ($id) {

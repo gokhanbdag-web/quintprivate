@@ -48,6 +48,7 @@ final class NewsImporter
             if($name===''){throw new \RuntimeException('source_name_missing');}
             $key='rss-'.$fingerprint;
             $payload=['category'=>$source['payload']['category'],'source'=>$name,'source_url'=>$item['url'],'published_at'=>$item['published_at']];
+            if(!empty($item['enriched'])){$payload['enriched_url']=$item['url'];}
             $q=$this->db->prepare("INSERT INTO admin_records(section,record_key,enabled,payload) VALUES ('news',?,?,?)");
             $q->execute([$key,(int)$settings['auto_publish'],json_encode($payload,JSON_THROW_ON_ERROR)]);$id=(int)$this->db->lastInsertId();
             $q=$this->db->prepare('INSERT INTO admin_record_translations(record_id,locale,payload) VALUES (?,?,?)');

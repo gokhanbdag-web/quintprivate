@@ -5,7 +5,7 @@ use Quint\Core\Database;
 use Quint\Core\Storage;
 use Quint\Admin\Settings;
 use Quint\Admin\Records;
-use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,MyMemoryTranslator,NewsJob,NewsImporter,NewsRunner,MarketProvider,MarketJob,Setup,NewsQuality,ArticleExcerpt,ParallelTransport};
+use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,MyMemoryTranslator,NewsJob,NewsImporter,NewsRunner,MarketProvider,MarketJob,Setup,NewsQuality,ArticleExcerpt,ParallelTransport,FinanceFilter,SourceRotation};
 use Quint\Content\SiteData;
 use Quint\Jobs\Notifications;
 function ok(bool $value,string $message):void{if(!$value){throw new RuntimeException($message);}}
@@ -31,12 +31,23 @@ fails(fn()=>(new HttpClient())->requestBatch(['https://127.0.0.1/']),'Parallel t
 fails(fn()=>(new HttpClient(microtime(true)-1))->requestBatch(['https://example.test/']),'Parallel budget not enforced');
 ok(!NewsQuality::meaningful('Headline','A tiny body.'),'Thin body rejected');
 ok(mb_strlen(NewsQuality::headline(str_repeat('meaningful headline ',15)),'UTF-8')<=110,'Headline display bound');
-ok(ArticleExcerpt::allowed('https://www.federalreserve.gov/feeds/press_all.xml','https://www.federalreserve.gov/newsevents/pressreleases/monetary20260101a.htm'),'Official article path');
+ok(ArticleExcerpt::allowed('https://www.federalreserve.gov/newsevents/pressreleases/','https://www.federalreserve.gov/newsevents/pressreleases/monetary20260101a.htm'),'Official article path');
 ok(!ArticleExcerpt::allowed('https://example.test/feed','https://www.federalreserve.gov/newsevents/pressreleases/monetary20260101a.htm'),'Cross-source fetch rejected');
-ok(!ArticleExcerpt::allowed('https://www.federalreserve.gov/feeds/press_all.xml','https://www.federalreserve.gov/newsevents/pressreleases/files/test.pdf'),'Non-HTML fetch rejected');
+ok(!ArticleExcerpt::allowed('https://www.federalreserve.gov/newsevents/pressreleases/','https://www.federalreserve.gov/newsevents/pressreleases/files/test.pdf'),'Non-HTML fetch rejected');
+ok(ArticleExcerpt::allowed('https://publisher.example/news/','https://publisher.example/news/central-bank-2026'),'Generic publisher HTML allowed');
+foreach(['https://evil.example/news/story','https://publisher.example.evil.example/news/story','https://publisher.example/newsroom/story','https://publisher.example/news/../private','https://publisher.example/news/%2e%2e/private','https://publisher.example/news/file.pdf','https://publisher.example:8443/news/story','http://publisher.example/news/story','https://user@publisher.example/news/story'] as $url){ok(!ArticleExcerpt::allowed('https://publisher.example/news/',$url),'Unsafe/out-of-scope article accepted: '.$url);}
+ok(!ArticleExcerpt::allowed('','https://publisher.example/news/story'),'Legacy blank scope must not authorize');
+ok(FinanceFilter::matches('Central bank decision','')&&FinanceFilter::matches('La banque centrale','')&&FinanceFilter::matches('Die Geldpolitik','')&&FinanceFilter::matches('De centrale bank',''),'Four-language finance topics');
+ok(!FinanceFilter::matches('Football match','The home team won after scoring two goals in the final minutes of a thrilling match.'),'Unrelated news accepted');
+$rotation=[];for($i=1;$i<=25;$i++){$rotation[]=['id'=>$i,'today'=>$i===24?1:0];}
+$ordered=SourceRotation::order($rotation,22);ok(count($ordered)===25&&array_column(array_slice($ordered,0,3),'id')===[23,25,1]&&end($ordered)['id']===24,'Unbounded source rotation and daily diversity');
 if(class_exists(DOMDocument::class)){
     $ex=ArticleExcerpt::extract('<p>Outside article navigation must never be copied into the article content or shown to the reader.</p><div id="article"><p>Repeated headline</p><p>The central bank announced a new economic projection following its review of credit conditions, employment and consumer prices.</p></div>','Repeated headline');
     ok(NewsQuality::meaningful('Repeated headline',$ex)&&!str_contains($ex,'Outside article'),'Extract only official article paragraphs');
+    $ex=ArticleExcerpt::extract('<main><nav><p>Outside navigation should never become part of the excerpt even when its paragraph contains sufficient text.</p></nav><article><header><p>Header boilerplate must never appear in the public summary of this financial news item.</p></header><p>The central bank published its monetary policy decision and revised economic growth forecasts following the latest meeting.</p><aside><p>Related information from an entirely unrelated article must never become part of this excerpt.</p></aside></article></main>','Bank decision');
+    ok(NewsQuality::meaningful('Bank decision',$ex)&&!str_contains($ex,'boilerplate')&&!str_contains($ex,'navigation')&&!str_contains($ex,'Related information'),'Semantic HTML and boilerplate exclusion');
+    ok(ArticleExcerpt::extract('<body><p>This unrelated page has plenty of text about banking and investments but no semantic article container whatsoever.</p></body>','Unrelated')==='','No unrestricted body fallback');
+    ok(ArticleExcerpt::extract('<article><meta itemprop="isAccessibleForFree" content="false"><p>The central bank published its monetary policy decision and revised economic growth forecasts following the latest meeting.</p></article>','Bank decision')==='','Explicit paywall excluded');
 }
 $atom='<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom fixture</title><link href="https://example.test/atom"/><summary>Permitted summary describes how the central bank assessed employment trends and issued its updated policy projections for the next quarter.</summary><updated>'.gmdate('c',time()-3600).'</updated></entry></feed>';
 ok(count(FeedParser::parse($atom))===1,'Atom parsed');
@@ -182,6 +193,51 @@ ok(NewsQuality::review($db)===1,'Low-quality imported story moved to draft');
 ok((int)(new Records($db))->get('news',$badId)['enabled']===0,'Review preserves editable draft');
 ok((int)$db->query('SELECT COUNT(*) FROM rss_imports')->fetchColumn()===$beforeCount,'Review preserves dedup and daily accounting');
 ok(NewsQuality::review($db)===0,'Review idempotent');
+// Independent multi-source regression; leave existing single-source and scheduler assertions intact.
+$records=new Records($db);$db->exec("UPDATE rss_imports SET imported_day=UTC_DATE()-INTERVAL 1 DAY");
+$names=['en'=>['title'=>'Universal source'],'fr'=>['title'=>'Universal source'],'de'=>['title'=>'Universal source'],'nl'=>['title'=>'Universal source']];
+$ids=[];
+foreach(['alpha','beta','gamma'] as $name){
+    $ids[$name]=$records->save('rss',0,['record_key'=>'universal-'.$name,'enabled'=>'1','data'=>['url'=>'https://'.$name.'.example/feed','language'=>'en','category'=>'markets','rights'=>'1','article_rights'=>$name==='beta'?'1':'0','article_scope'=>$name==='beta'?'https://publisher.example/news/':''],'t'=>$names]);
+}
+$db->exec("UPDATE admin_records SET enabled=0 WHERE section='rss' AND id NOT IN (".implode(',',array_values($ids)).")");
+$universal=new class($mm,$date) implements Transport{
+    public array $requests=[];private Transport $mm;private string $date;
+    public function __construct(Transport $mm,string $date){$this->mm=$mm;$this->date=$date;}
+    public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+        $host=parse_url($url,PHP_URL_HOST);
+        if($host==='api.mymemory.translated.net'){return $this->mm->request($url,$headers,$body,$maxBytes);}
+        $this->requests[]=$url;
+        if($host==='publisher.example'){return '<article><p>The central bank announced new monetary policy measures after evaluating economic growth and credit conditions in the latest quarter.</p></article>';}
+        if($host==='gamma.example'){
+            return '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Gamma investment outlook</title><link href="https://gamma.example/outlook"/><summary>Financial analysts reviewed market conditions and updated their investment forecasts following a change in economic policy.</summary><updated>'.gmdate('c',time()-3600).'</updated></entry></feed>';
+        }
+        if($host==='beta.example'){
+            return '<rss><channel><item><title>Beta monetary policy</title><link>https://publisher.example/news/beta</link><description>Beta monetary policy</description><pubDate>'.$this->date.'</pubDate></item><item><title>Unauthorized enrichment</title><link>https://unapproved.example/news/story</link><description>Unauthorized enrichment</description><pubDate>'.$this->date.'</pubDate></item></channel></rss>';
+        }
+        ok($host==='alpha.example','Unexpected universal feed request '.$url);
+        $xml='<rss><channel><item><title>Football match</title><link>https://alpha.example/sports</link><description>The home team won after scoring two goals in the final minutes of a thrilling match between local rivals.</description><pubDate>'.$this->date.'</pubDate></item>';
+        for($i=1;$i<=5;$i++){$xml.='<item><title>Alpha financial story '.$i.'</title><link>https://alpha.example/story-'.$i.'</link><description>Financial analysts published updated investment forecasts and reviewed economic growth and market conditions for the coming quarter.</description><pubDate>'.$this->date.'</pubDate></item>';}
+        return $xml.'</channel></rss>';
+    }
+};
+NewsJob::run($db,$universal);
+$today=$db->query("SELECT source_id,COUNT(*) AS total FROM rss_imports WHERE imported_day=UTC_DATE() GROUP BY source_id")->fetchAll(PDO::FETCH_KEY_PAIR);
+ok($importer->countToday()===5&&(int)($today[$ids['alpha']]??0)===(class_exists(DOMDocument::class)?3:4)&&(int)($today[$ids['gamma']]??0)===1,'Daily cap and diverse RSS/Atom sources');
+ok(!in_array('https://unapproved.example/news/story',$universal->requests,true),'Unapproved article host was fetched');
+ok((int)$db->query("SELECT COUNT(*) FROM automation_events WHERE component='rss' AND event_code='non_financial_skipped'")->fetchColumn()>0,'Finance filter applied before translation');
+if(class_exists(DOMDocument::class)){
+    ok((int)($today[$ids['beta']]??0)===1&&in_array('https://publisher.example/news/beta',$universal->requests,true),'Explicit cross-host enrichment');
+    $q=$db->prepare('SELECT record_id FROM rss_imports WHERE source_id=?');$q->execute([$ids['beta']]);$enriched=(int)$q->fetchColumn();
+    ok(in_array($enriched,array_column((new SiteData($db,'nl'))->news(),'id'),true),'Enriched article published in fourth language');
+    $beta=$records->get('rss',$ids['beta']);$data=$beta['payload'];$data['article_rights']='0';
+    $records->save('rss',$ids['beta'],['record_key'=>'universal-beta','enabled'=>'1','data'=>$data,'t'=>$names]);
+    ok(!in_array($enriched,array_column((new SiteData($db,'en'))->news(),'id'),true),'Article-specific permission revocation hides enrichment');
+}
+$before=count($universal->requests);NewsJob::run($db,$universal);ok(count($universal->requests)===$before,'Daily cap prevents additional feed requests');
+$db->exec("UPDATE rss_imports SET imported_day=UTC_DATE()-INTERVAL 1 DAY WHERE imported_day=UTC_DATE()");
+$db->exec("UPDATE admin_records SET enabled=0 WHERE section='rss' AND record_key LIKE 'universal-%'");
+$db->exec("UPDATE admin_records SET enabled=1 WHERE section='rss' AND id=".$sourceId);
 $settings->save('translation',['provider'=>'azure','mymemory_email'=>'']);
 
 $settings->save('news-settings',['enabled'=>'0']);
