@@ -53,6 +53,27 @@ for lang in en fr de nl; do
   expect "$(status "$base$path")" 200
   grep -q 'class="hero"' "$body"
 done
+php tests/office-upgrade.php prepare
+# A normal public request must install the release content, without login or a POST.
+expect "$(status "$base/contact")" 200
+grep -q 'class="contact-offices"' "$body"
+grep -q 'Claude Debussylaan 20, 1082 MD Amsterdam' "$body"
+php tests/office-upgrade.php verify
+for lang in en fr de nl; do
+  case "$lang" in en) contact=/contact; heading='Our offices'; country='Netherlands';; fr) contact=/fr/contact; heading='Nos bureaux'; country='Pays-Bas';; de) contact=/de/kontakt; heading='Unsere Standorte'; country='Niederlande';; nl) contact=/nl/contact; heading='Onze kantoren'; country='Nederland';; esac
+  expect "$(status "$base$contact")" 200
+  grep -q "$heading" "$body"
+  grep -q "$country" "$body"
+  grep -q 'href="tel:+31202266331"' "$body"
+done
+php tests/office-upgrade.php delete
+expect "$(status "$base/contact")" 200
+! grep -q 'Claude Debussylaan 20, 1082 MD Amsterdam' "$body"
+php tests/office-upgrade.php verify-deletion
+# Restore the original isolated installation fixture for existing acceptance tests.
+php tests/office-upgrade.php reset
+expect "$(status "$base/contact")" 200
+php tests/office-upgrade.php verify-fresh
 php tests/web-install.php
 expect "$(status "$base/")" 404
 php tests/core.php

@@ -8,7 +8,8 @@ for section in pages blocks menus header footer categories news rss markets temp
   grep -q 'panel-sidebar' "$body"
 done
 expect "$(status "$base/admin/offices")" 200
-grep -q 'Import initial offices' "$body"
+grep -q 'united-kingdom' "$body"
+! grep -q 'Import initial offices' "$body"
 token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=import-offices' "$base/admin/offices")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=import-offices' "$base/admin/offices")" 303
