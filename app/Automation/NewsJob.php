@@ -8,6 +8,7 @@ final class NewsJob
 {
     public static function run(PDO $db,?Transport $transport=null):void
     {
+        NewsQuality::review($db);
         $settings=new Settings($db);$news=$settings->get('news-settings');
         if(!$news['enabled']){return;}
         if((new NewsImporter($db))->countToday()>=min(5,(int)$news['daily_limit'])){return;}
@@ -25,10 +26,18 @@ final class NewsJob
             foreach($items as $item){
                 if($importer->countToday()>=$limit){break;}
                 if($importer->known($item)){continue;}
+                if(!NewsQuality::meaningful($item['title'],$item['summary'])){
+                    if(!empty($source['payload']['article_rights'])&&ArticleExcerpt::allowed($source['payload']['url'],$item['url'])){
+                        try{$item['summary']=ArticleExcerpt::extract($http->request($item['url']),$item['title']);}
+                        catch(\Throwable $e){Events::log($db,'rss','article_fetch_failed');continue;}
+                    }
+                    if(!NewsQuality::meaningful($item['title'],$item['summary'])){Events::log($db,'rss','thin_article_skipped');continue;}
+                }
                 try{
                     $texts=$translator->translate($source['payload']['language'],$item['title'],$item['summary']);
+                    foreach($texts as $text){if(!NewsQuality::meaningful($text['title'],$text['body'])){throw new \RuntimeException('translation_quality_failed');}}
                     if($importer->store((int)$ref['id'],$item,$texts)){Events::log($db,'rss','imported');}
-                }catch(\Throwable $e){Events::log($db,'translation',in_array($e->getMessage(),['quota_exhausted','f0_not_verified','f0_verification_unconfigured','translation_incomplete','mymemory_response_failed'],true)?$e->getMessage():'translation_failed');throw new \RuntimeException('translation_failed');}
+                }catch(\Throwable $e){Events::log($db,'translation',in_array($e->getMessage(),['quota_exhausted','f0_not_verified','f0_verification_unconfigured','translation_incomplete','mymemory_response_failed','translation_quality_failed','web_time_budget'],true)?$e->getMessage():'translation_failed');throw new \RuntimeException('translation_failed');}
             }
         }
         if(!$eligible){Events::log($db,'rss','no_sources');throw new \RuntimeException('no_sources');}
