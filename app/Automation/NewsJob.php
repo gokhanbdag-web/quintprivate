@@ -29,7 +29,7 @@ final class NewsJob
                 if(!NewsQuality::meaningful($item['title'],$item['summary'])){
                     if(!empty($source['payload']['article_rights'])&&ArticleExcerpt::allowed($source['payload']['url'],$item['url'])){
                         try{$item['summary']=ArticleExcerpt::extract($http->request($item['url']),$item['title']);}
-                        catch(\Throwable $e){Events::log($db,'rss','article_fetch_failed');continue;}
+                        catch(\Throwable $e){Events::log($db,'rss',$e->getMessage()==='article_dom_unavailable'?'article_dom_unavailable':'article_fetch_failed');continue;}
                     }
                     if(!NewsQuality::meaningful($item['title'],$item['summary'])){Events::log($db,'rss','thin_article_skipped');continue;}
                 }
