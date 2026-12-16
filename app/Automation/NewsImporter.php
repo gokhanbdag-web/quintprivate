@@ -29,7 +29,7 @@ final class NewsImporter
     {
         return hash('sha256',mb_strtolower(trim(preg_replace('/\s+/u',' ',$title)??''),'UTF-8'));
     }
-    public function store(int $sourceId,array $item,array $translated):bool
+    public function store(int $sourceId,array $item,array $translated,?array $expectedSource=null):bool
     {
         $fingerprint=FeedParser::fingerprint($item['url']);$title=self::titleHash($item['title']);
         foreach(Locale::ALL as $l){
@@ -42,10 +42,13 @@ final class NewsImporter
             $settings=(new Settings($this->db))->get('news-settings');
             $source=(new Records($this->db))->get('rss',$sourceId);
             if(!$settings['enabled']||!$source||!$source['enabled']||!$source['payload']['rights']||$this->known($item)||$this->countToday()>=min(5,(int)$settings['daily_limit'])){$this->db->rollBack();return false;}
+            if($expectedSource!==null&&$source['payload']!==$expectedSource){$this->db->rollBack();return false;}
+            if(!empty($item['enriched'])&&(empty($source['payload']['article_rights'])||empty($source['payload']['article_scope'])||!ArticleExcerpt::allowed($source['payload']['article_scope'],$item['url']))){$this->db->rollBack();return false;}
             $language=$source['payload']['language'];$name=$source['translations'][$language]['title']??'';
             if($name===''){throw new \RuntimeException('source_name_missing');}
             $key='rss-'.$fingerprint;
             $payload=['category'=>$source['payload']['category'],'source'=>$name,'source_url'=>$item['url'],'published_at'=>$item['published_at']];
+            if(!empty($item['enriched'])){$payload['enriched_url']=$item['url'];}
             $q=$this->db->prepare("INSERT INTO admin_records(section,record_key,enabled,payload) VALUES ('news',?,?,?)");
             $q->execute([$key,(int)$settings['auto_publish'],json_encode($payload,JSON_THROW_ON_ERROR)]);$id=(int)$this->db->lastInsertId();
             $q=$this->db->prepare('INSERT INTO admin_record_translations(record_id,locale,payload) VALUES (?,?,?)');

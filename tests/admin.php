@@ -41,6 +41,8 @@ $category=$records->save('categories',0,['record_key'=>'markets','enabled'=>'1',
 $rss=['record_key'=>'feed-one','enabled'=>'1','data'=>['url'=>'https://example.test/feed','language'=>'en','category'=>'markets','rights'=>'1'],'t'=>localized([])];
 $feed=$records->save('rss',0,$rss);
 $bad=$rss;$bad['record_key']='bad-feed';$bad['data']['rights']='0';rejected(fn()=>$records->save('rss',0,$bad),'Unlicensed feed enabled');
+$bad=$rss;$bad['record_key']='no-article-scope';$bad['data']['article_rights']='1';rejected(fn()=>$records->save('rss',0,$bad),'Article fetch without scope enabled');
+$bad=$rss;$bad['record_key']='bad-article-scope';$bad['data']['article_rights']='1';$bad['data']['article_scope']='https://publisher.example/news/?token=x';rejected(fn()=>$records->save('rss',0,$bad),'Article scope with query enabled');
 $bad=$rss;$bad['record_key']='bad-url';$bad['data']['url']='file:///etc/passwd';rejected(fn()=>$records->save('rss',0,$bad),'Unsafe feed URL');
 rejected(fn()=>$records->delete('categories',$category),'Referenced category removed');
 $newsT=localized(['title'=>'Fixture central bank releases its updated economic projections and discusses household lending conditions in the coming quarter and beyond','body'=>'Permitted summary','slug'=>'market-update','seo_title'=>'Market update','seo_description'=>'Summary']);
