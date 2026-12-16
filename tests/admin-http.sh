@@ -10,6 +10,7 @@ done
 expect "$(status "$base/admin/automation")" 200
 grep -q 'Run News Import Now' "$body"
 grep -q 'Review incomplete imported news' "$body"
+expect "$(status -X POST --data 'csrf=wrong&action=review-news' "$base/admin/automation")" 403
 token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=run-news' "$base/admin/automation")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=run-news' "$base/admin/automation")" 303
@@ -79,5 +80,6 @@ expect "$(status "$base/admin/pages/new")" 200
 token="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=save&data[enabled]=0' "$base/admin/translation")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=run-news' "$base/admin/automation")" 403
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=review-news' "$base/admin/automation")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" "$base/admin/logout")" 303
 echo "Admin HTTP and access-control assertions passed"
