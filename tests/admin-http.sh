@@ -9,6 +9,7 @@ for section in pages blocks menus header footer categories news rss markets temp
 done
 expect "$(status "$base/admin/automation")" 200
 grep -q 'Run News Import Now' "$body"
+grep -q 'Review incomplete imported news' "$body"
 token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=run-news' "$base/admin/automation")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=run-news' "$base/admin/automation")" 303
