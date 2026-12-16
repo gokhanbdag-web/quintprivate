@@ -42,6 +42,12 @@ final class Panel
             $newId=\Quint\Automation\SourceCatalog::add($this->db,Http::post('catalog_key'));
             return $path.'/'.$newId.'?saved=1';
         }
+        if($section==='rss'&&$id&&$action==='catalog-preset'){
+            if(Http::post('confirm_reset')!=='1'){throw new \InvalidArgumentException('Confirm that applying a preset disables this source and clears both permissions.');}
+            \Quint\Automation\SourceCatalog::apply($this->db,$id);
+            unset($_SESSION['rss_probe']);
+            return $path.'/'.$id.'?saved=1';
+        }
         if($section==='rss'&&$id&&$action==='probe'){
             if(!$this->auth->consume('rss-probe',(string)$_SESSION['uid'],5)){throw new \InvalidArgumentException('Feed test rate limit reached.');}
             $result=\Quint\Automation\SourceHealth::probe($this->db,$id);
@@ -164,10 +170,28 @@ final class Panel
                     $data['source_health']=[];
                     foreach($data['rows'] as $row){$source=$repo->get('rss',(int)$row['id']);if($source){$data['source_health'][(int)$row['id']]=\Quint\Automation\SourceHealth::status($this->db,(int)$row['id'],$source['payload']);}}
                 }elseif($id){
+                    $data['preset_key']=\Quint\Automation\SourceCatalog::matchingKey($data['record']);
                     $data['source_health']=\Quint\Automation\SourceHealth::status($this->db,$id,$data['record']['payload']);
                     $probe=$_SESSION['rss_probe']??[];unset($_SESSION['rss_probe']);
                     if(($probe['id']??0)===$id&&($probe['result']['fingerprint']??'')===\Quint\Automation\SourceHealth::fingerprint($data['record']['payload'])){$data['probe']=$probe['result'];}
                 }
+            }
+            // Restore only known scalar RSS fields from the failed request, never persist them or
+            // use unsaved values for health checks or preset matching.
+            if($section==='rss'&&$target!==''&&$error!==''&&Http::post('action')==='save'){
+                $draft=$data['record'];$draft['payload']=$draft['payload']??[];$draft['translations']=$draft['translations']??[];
+                foreach(['record_key','sort_order','enabled'] as $name){
+                    if(is_string($_POST[$name]??null)&&($name!=='record_key'||!$id)){$draft[$name]=$_POST[$name];}
+                }
+                foreach($data['common'] as $name=>$field){
+                    if(is_string($_POST['data'][$name]??null)){$draft['payload'][$name]=$_POST['data'][$name];}
+                }
+                foreach(\Quint\Core\Locale::ALL as $locale){
+                    foreach($data['localized'] as $name=>$field){
+                        if(is_string($_POST['t'][$locale][$name]??null)){$draft['translations'][$locale][$name]=$_POST['t'][$locale][$name];}
+                    }
+                }
+                $data['record']=$draft;$data['unsaved_rss']=true;unset($data['probe']);
             }
             if($section==='users'&&$target===''){$data['roles_matrix']=$repo->permissions();}
         }
