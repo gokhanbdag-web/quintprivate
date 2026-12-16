@@ -44,10 +44,12 @@ final class NewsImporter
             if(!$settings['enabled']||!$source||!$source['enabled']||!$source['payload']['rights']||$this->known($item)||$this->countToday()>=min(5,(int)$settings['daily_limit'])){$this->db->rollBack();return false;}
             if($expectedSource!==null&&$source['payload']!==$expectedSource){$this->db->rollBack();return false;}
             if(!empty($item['enriched'])&&(empty($source['payload']['article_rights'])||empty($source['payload']['article_scope'])||!ArticleExcerpt::allowed($source['payload']['article_scope'],$item['url']))){$this->db->rollBack();return false;}
+            $metrics=SourceLicense::metrics($item['summary'],(int)($item['available_chars']??0));
+            if(!SourceLicense::permits($source['payload'],$metrics)){$this->db->rollBack();return false;}
             $language=$source['payload']['language'];$name=$source['translations'][$language]['title']??'';
             if($name===''){throw new \RuntimeException('source_name_missing');}
             $key='rss-'.$fingerprint;
-            $payload=['category'=>$source['payload']['category'],'source'=>$name,'source_url'=>$item['url'],'published_at'=>$item['published_at']];
+            $payload=['category'=>$source['payload']['category'],'source'=>$name,'source_url'=>$item['url'],'published_at'=>$item['published_at'],'license_metrics'=>$metrics,'source_language'=>$language];
             if(!empty($item['enriched'])){$payload['enriched_url']=$item['url'];}
             $q=$this->db->prepare("INSERT INTO admin_records(section,record_key,enabled,payload) VALUES ('news',?,?,?)");
             $q->execute([$key,(int)$settings['auto_publish'],json_encode($payload,JSON_THROW_ON_ERROR)]);$id=(int)$this->db->lastInsertId();
@@ -58,7 +60,7 @@ final class NewsImporter
             }
             $q=$this->db->prepare('INSERT INTO rss_imports(fingerprint,title_hash,source_id,record_id,imported_day) VALUES (?,?,?,?,?)');
             $q->execute([$fingerprint,$title,$sourceId,$id,gmdate('Y-m-d')]);
-            Audit::log($this->db,'import','news',(string)$id);$this->db->commit();return true;
+            SourceHealth::imported($this->db,$sourceId,$source['payload']);Audit::log($this->db,'import','news',(string)$id);$this->db->commit();return true;
         }catch(\Throwable $e){$this->db->rollBack();throw $e;}
     }
 }

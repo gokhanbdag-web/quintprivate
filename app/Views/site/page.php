@@ -8,6 +8,7 @@
 <time class="news-meta" datetime="<?= $e(str_replace(' ','T',$article['data']['published_at']).'Z') ?>"><?= $e($article['data']['published_at'].' UTC') ?></time>
 </header>
 <div class="article-body"><p><?= nl2br($e($page['body'])) ?></p></div>
+<?php if(!empty($article['data']['imported_excerpt'])): ?><p class="small text-secondary"><?= $e(\Quint\Automation\SourceLicense::notice($locale)) ?></p><?php endif; ?>
 <footer class="article-source"><a href="<?= $e($article['data']['source_url']) ?>" rel="noopener noreferrer"><?= $e($article['data']['source'].' — '.$site->label('news.source')) ?> <span aria-hidden="true">↗</span></a></footer>
 </article></div></section>
 <?php else: ?>
