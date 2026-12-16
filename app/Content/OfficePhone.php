@@ -3,6 +3,18 @@ declare(strict_types=1);
 namespace Quint\Content;
 final class OfficePhone
 {
+    // Return a normalized, unique list of valid international telephone display values.
+    public static function lines(string $value):array
+    {
+        $out=[];
+        foreach(preg_split('/\\R/u',$value) as $line){
+            $line=trim($line);if($line===''){continue;}
+            $dial=self::dial($line);
+            if($dial===''){throw new \InvalidArgumentException('Use one international telephone number starting with + per line.');}
+            if(!isset($out[$dial])){$out[$dial]=$line;}
+        }
+        return $out;
+    }
     public static function dial(string $value):string
     {
         if(!preg_match('/^\+[1-9][0-9 ()-]{6,40}$/D',$value)){return '';}

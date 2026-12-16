@@ -3,7 +3,7 @@
 expect "$(status "$base/admin/login")" 200
 login_csrf="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$login_csrf" --data 'email=admin@example.test&password=test-password-12345' "$base/admin/login")" 303
-for section in pages blocks menus header footer categories news rss markets templates legal offices form-labels strings identity appearance forms translation news-settings market-settings smtp seo users roles callback contact audit automation site-maintenance european-markets; do
+for section in pages blocks menus header footer categories news rss markets templates legal offices office-phones form-labels strings identity appearance forms translation news-settings market-settings smtp seo users roles callback contact audit automation site-maintenance european-markets; do
   expect "$(status "$base/admin/$section")" 200
   grep -q 'panel-sidebar' "$body"
 done
@@ -72,7 +72,7 @@ token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=origin&origin=https%3A%2F%2Fexample.test' "$base/admin/site-maintenance")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=origin&origin=https%3A%2F%2Fexample.test%2Fpath' "$base/admin/site-maintenance")" 400
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=origin&origin=https%3A%2F%2Fquint.kodvadisi.com.tr' "$base/admin/site-maintenance")" 303
-for section in pages blocks menus header footer categories news rss markets templates legal offices form-labels strings users roles; do
+for section in pages blocks menus header footer categories news rss markets templates legal offices office-phones form-labels strings users roles; do
   expect "$(status "$base/admin/$section/new")" 200
   grep -q 'name="action" value="save"' "$body"
 done
@@ -127,6 +127,7 @@ token="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'email=web-editor@example.test&password=editor-test-password' "$base/admin/login")" 303
 expect "$(status "$base/admin/pages")" 200
 expect "$(status "$base/admin/offices")" 200
+expect "$(status "$base/admin/office-phones")" 200
 for section in users roles rss translation smtp identity callback contact audit automation european-markets; do expect "$(status "$base/admin/$section")" 403; done
 expect "$(status "$base/admin/pages/new")" 200
 token="$(csrf)"

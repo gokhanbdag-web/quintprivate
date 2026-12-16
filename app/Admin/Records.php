@@ -50,6 +50,12 @@ final class Records
             if($payload['phone']!==''&&\Quint\Content\OfficePhone::dial($payload['phone'])===''){throw new \InvalidArgumentException('Use an international telephone number starting with +.');}
             if($enabled&&($payload['address']===''||$payload['phone']==='')){throw new \InvalidArgumentException('An enabled office requires an address and telephone.');}
         }
+        if($section==='office-phones'){
+            if(strlen($payload['phones'])>4000){throw new \InvalidArgumentException('Telephone list is too long.');}
+            $phones=\Quint\Content\OfficePhone::lines($payload['phones']);
+            if($enabled&&!$phones){throw new \InvalidArgumentException('An enabled telephone group requires a number.');}
+            $payload['phones']=implode("\n",$phones);
+        }
         foreach (Locale::ALL as $locale) {
             foreach ($def[3] as $name=>$field) { $translations[$locale][$name]=Validation::field($field,$input['t'][$locale][$name]??''); }
             if ($enabled && trim((string)($translations[$locale]['title']??''))==='') { throw new \InvalidArgumentException('All four localized titles are required to enable an item.'); }

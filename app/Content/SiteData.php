@@ -36,6 +36,27 @@ final class SiteData
         foreach($q->fetchAll() as $row){$out[]=['id'=>(int)$row['id'],'key'=>$row['record_key'],'data'=>json_decode($row['payload'],true,512,JSON_THROW_ON_ERROR),'text'=>json_decode($row['translation'],true,512,JSON_THROW_ON_ERROR)];}
         return $this->recordCache[$section]=$out;
     }
+    public function contactOffices():array
+    {
+        $groups=array_column($this->records('office-phones'),null,'key');
+        $offices=$this->records('offices');
+        foreach($offices as &$office){
+            $primary=(string)($office['data']['phone']??'');
+            $numbers=$primary===''?[]:[OfficePhone::dial($primary)=>$primary];
+            $group=$groups[$office['key']]??null;
+            if($group){$numbers+=OfficePhone::lines($group['data']['phones']);unset($groups[$office['key']]);}
+            $office['data']['phones']=array_values($numbers);
+        }unset($office);
+        // A telephone-only country does not imply a physical address. Do not revive a disabled office.
+        $known=new \Quint\Admin\Records($this->db);
+        foreach($groups as $group){
+            if(empty($group['data']['standalone'])||$known->byKey('offices',$group['key'])){continue;}
+            $group['data']['address']='';
+            $group['data']['phones']=array_values(OfficePhone::lines($group['data']['phones']));
+            $offices[]=$group;
+        }
+        return $offices;
+    }
     public function group(string $section,string $field,string $value):array{return array_values(array_filter($this->records($section),static fn(array $r):bool=>($r['data'][$field]??'')===$value));}
     public function page(string $key): ?array
     {

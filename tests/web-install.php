@@ -15,6 +15,8 @@ verifyInstall($s->get('seo')['canonical']==='https://quint.kodvadisi.com.tr'&&$s
 foreach(['translation','market-settings','news-settings','smtp'] as $section){verifyInstall(!$s->get($section)['enabled'],'External provider enabled');}
 foreach(['en','fr','de','nl'] as $l){verifyInstall(count((new SiteData($db,$l))->records('offices'))===4,'Initial offices '.$l);}
 verifyInstall(\Quint\Content\OfficeSeed::imported($db),'Office import marker');
+verifyInstall(\Quint\Content\OfficeSeed::phonesImported($db),'Telephone import marker');
+foreach(['en','fr','de','nl'] as $l){verifyInstall(count((new SiteData($db,$l))->contactOffices())===5,'Initial contact country groups '.$l);}
 verifyInstall(!$s->get('forms')['contact_enabled']&&!$s->get('seo')['indexable'],'Public defaults unsafe');
 $before=$db->query('SELECT COUNT(*) FROM admin_records')->fetchColumn();
 $db->exec("UPDATE page_translations SET body='Preserve edited content' WHERE locale='en' AND page_id=(SELECT id FROM pages WHERE page_key='home')");
@@ -48,5 +50,5 @@ $db->exec("DELETE FROM localized_strings");
 $db->exec("DELETE FROM pages WHERE page_key<>'home'");
 $db->exec("UPDATE pages SET published=0 WHERE page_key='home'");
 $db->exec("UPDATE page_translations SET title='',body='',seo_title='',seo_description=''");
-$db->exec("DELETE FROM settings WHERE setting_key LIKE 'identity.%' OR setting_key LIKE 'seo.%' OR setting_key IN ('content.offices_seeded','content.privacy_markets_v1','content.privacy_banner_v2','privacy-preferences.version')");
+$db->exec("DELETE FROM settings WHERE setting_key LIKE 'identity.%' OR setting_key LIKE 'seo.%' OR setting_key IN ('content.offices_seeded','content.office_phones_v1','content.privacy_markets_v1','content.privacy_banner_v2','privacy-preferences.version')");
 $db->exec("DELETE FROM scheduled_jobs WHERE job_key<>'maintenance.cleanup'");

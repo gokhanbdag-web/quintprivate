@@ -35,6 +35,14 @@ $expected=['united-kingdom','netherlands','luxembourg','germany'];
 foreach(['en','fr','de','nl'] as $locale){testSite(array_column((new SiteData($db,$locale))->records('offices'),'key')===$expected,'Initial office order '.$locale);}
 testSite(\Quint\Content\OfficePhone::dial('+44 (0) 2035 406 11')==='+44203540611','Trunk prefix removed');
 testSite(\Quint\Content\OfficePhone::dial('javascript:alert(1)')==='','Unsafe phone rejected');
+$group=$officeRepo->byKey('office-phones','germany');
+$groupInput=['record_key'=>'germany','enabled'=>'1','sort_order'=>'40','data'=>$group['payload'],'t'=>$group['translations']];
+$badGroup=$groupInput;$badGroup['data']['phones']="+49 69 200 940 066\njavascript:alert(1)";deny(fn()=>$officeRepo->save('office-phones',(int)$group['id'],$badGroup));
+$duplicateGroup=$groupInput;$duplicateGroup['data']['phones'].="\n+4969200940066\n+4969200940092";
+$officeRepo->save('office-phones',(int)$group['id'],$duplicateGroup);
+$rows=array_column((new SiteData($db,'en'))->contactOffices(),null,'key');
+testSite(count($rows['germany']['data']['phones'])===4,'Additional telephone duplicates displayed');
+$officeRepo->save('office-phones',(int)$group['id'],$groupInput);
 $office=$officeRepo->byKey('offices','germany');
 $input=['record_key'=>'germany','enabled'=>'1','sort_order'=>'1','data'=>$office['payload'],'t'=>$office['translations']];
 $officeRepo->save('offices',(int)$office['id'],$input);
@@ -44,6 +52,7 @@ $bad=$input;$bad['t']['fr']['title']='';deny(fn()=>$officeRepo->save('offices',(
 $bad=$input;$bad['data']['address']='';deny(fn()=>$officeRepo->save('offices',(int)$office['id'],$bad));
 $input['enabled']='0';$officeRepo->save('offices',(int)$office['id'],$input);
 testSite(count((new SiteData($db,'en'))->records('offices'))===3,'Disabled office hidden');
+testSite(!in_array('germany',array_column((new SiteData($db,'en'))->contactOffices(),'key'),true),'Disabled office telephone group hidden');
 $input['enabled']='1';$input['sort_order']='40';$officeRepo->save('offices',(int)$office['id'],$input);
 $temporary=$input;$temporary['record_key']='temporary-office';$temporary['sort_order']='50';
 $id=$officeRepo->save('offices',0,$temporary);$officeRepo->delete('offices',$id);
