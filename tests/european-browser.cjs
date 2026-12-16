@@ -35,12 +35,18 @@ const fs=require('node:fs');
      await page.locator('#privacy-panel').waitFor();
      assert.equal(await page.locator('.equity-frame[src]').count(),0);
      assert.equal(externalRequests,0,'No TradingView requests before choice');
+     const rejection=page.waitForResponse(r=>r.url().endsWith('/privacy-preference')&&r.request().method()==='POST');
      await page.locator('[data-privacy-choice="reject"]').click();
+     assert.equal((await rejection).status(),200);
+     await page.locator('#privacy-panel').waitFor({state:'hidden'});
      assert.equal(await page.locator('.equity-frame[src]').count(),0);
      await page.locator('.privacy-footer').click();
      assert.equal(await page.locator('#privacy-external').isChecked(),false);
      await page.locator('#privacy-external').check();
+     const acceptance=page.waitForResponse(r=>r.url().endsWith('/privacy-preference')&&r.request().method()==='POST');
      await page.locator('[data-privacy-save]').click();
+     assert.equal((await acceptance).status(),200);
+     await page.locator('#privacy-dialog').waitFor({state:'hidden'});
     }
     assert.equal(await page.locator('#privacy-panel').isVisible(),false,'Choice persists across languages');
     assert.equal(await page.locator('.market-strip .equity-frame').count(),1);
@@ -70,9 +76,22 @@ const fs=require('node:fs');
    }
    await page.locator('.privacy-footer').click();
    await page.locator('#privacy-external').uncheck();
+   const withdrawal=page.waitForResponse(r=>r.url().endsWith('/privacy-preference')&&r.request().method()==='POST');
    await page.locator('[data-privacy-save]').click();
+   assert.equal((await withdrawal).status(),200);
+   await page.locator('#privacy-dialog').waitFor({state:'hidden'});
    assert.equal(await page.locator('.equity-frame[src]').count(),0,'Withdrawal removes active frames');
    await page.reload();assert.equal(await page.locator('.equity-frame[src]').count(),0,'Withdrawal persists');
+   for(const [lang,privacy] of [['en','/privacy'],['fr','/fr/confidentialite'],['de','/de/datenschutz'],['nl','/nl/privacy']]){
+    assert.equal((await page.goto(origin+privacy)).status(),200);
+    assert.ok(await page.locator('.privacy-paper').count()>=8);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+    await page.screenshot({path:path.join(out,'privacy-'+label+'-'+lang+'.png'),fullPage:true,animations:'disabled'});
+    await page.locator('.privacy-footer').click();
+    await page.locator('#privacy-dialog').waitFor();
+    await page.screenshot({path:path.join(out,'privacy-preferences-'+label+'-'+lang+'.png'),animations:'disabled'});
+    await page.locator('[data-privacy-close]').click();
+   }
    await context.close();
    const live=await browser.newContext({viewport:{width,height}});
    const actual=await live.newPage();
@@ -87,7 +106,10 @@ const fs=require('node:fs');
       actual.on('response',record);
       try{
        await actual.goto(origin+url,{waitUntil:'domcontentloaded'});
-       if(await actual.locator('#privacy-panel').isVisible())await actual.locator('[data-privacy-choice="accept"]').click();
+       if(await actual.locator('#privacy-panel').isVisible()){
+        await actual.locator('[data-privacy-choice="accept"]').click();
+        await actual.locator('#privacy-panel').waitFor({state:'hidden'});
+       }
        await actual.locator(selector).scrollIntoViewIfNeeded();
        const expected=kind==='home'?['/embed-widget/mini-symbol-overview/','/embed-widget/ticker-tape/']:['/embed-widget/market-overview/'];
        const deadline=Date.now()+40000;

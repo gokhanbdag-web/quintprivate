@@ -407,19 +407,19 @@
     "t": {
       "en": {
         "title": "Cookies and privacy preferences",
-        "body": "The website uses a session cookie for security and form protection and stores your privacy preference in browser storage for up to 180 days. Optional TradingView embeds stay blocked until enabled; withdrawing permission removes them from the page and prevents further loads. Third-party cookies already stored can be removed through your browser. Review the provider’s own policy for its technologies and retention."
+        "body": "The website uses a session cookie for security and form protection and stores your privacy preference in browser storage for up to 180 days. Optional TradingView embeds stay blocked until enabled; withdrawing permission removes them from the page and prevents further loads. Third-party cookies already stored can be removed through your browser. Review the provider’s own policy for its technologies and retention. Each decision is also recorded centrally with an anonymous random receipt, policy version, language, timestamp and choice for up to 180 days; no name, email or IP is stored in the receipt."
       },
       "fr": {
         "title": "Cookies et préférences de confidentialité",
-        "body": "Le site utilise un cookie de session pour la sécurité et les formulaires et conserve votre préférence dans le navigateur jusqu’à 180 jours. Les intégrations TradingView restent bloquées jusqu’à activation ; le retrait de l’accord les retire et empêche de nouveaux chargements. Supprimez les cookies tiers déjà stockés via le navigateur. Consultez la politique du fournisseur pour ses technologies et durées."
+        "body": "Le site utilise un cookie de session pour la sécurité et les formulaires et conserve votre préférence dans le navigateur jusqu’à 180 jours. Les intégrations TradingView restent bloquées jusqu’à activation ; le retrait de l’accord les retire et empêche de nouveaux chargements. Supprimez les cookies tiers déjà stockés via le navigateur. Consultez la politique du fournisseur pour ses technologies et durées. Chaque décision est aussi enregistrée pendant 180 jours au maximum avec un reçu aléatoire anonyme, la version, la langue, la date et le choix, sans nom, courriel ni adresse IP dans le reçu."
       },
       "de": {
         "title": "Cookies und Datenschutzeinstellungen",
-        "body": "Die Website nutzt ein Sitzungscookie zur Sicherheit und zum Formularschutz und speichert Ihre Datenschutzauswahl bis zu 180 Tage im Browser. Optionale TradingView-Einbettungen bleiben bis zur Aktivierung gesperrt; ein Widerruf entfernt sie und verhindert weitere Ladevorgänge. Bereits gespeicherte Drittanbieter-Cookies können Sie im Browser löschen. Beachten Sie die Richtlinie des Anbieters."
+        "body": "Die Website nutzt ein Sitzungscookie zur Sicherheit und zum Formularschutz und speichert Ihre Datenschutzauswahl bis zu 180 Tage im Browser. Optionale TradingView-Einbettungen bleiben bis zur Aktivierung gesperrt; ein Widerruf entfernt sie und verhindert weitere Ladevorgänge. Bereits gespeicherte Drittanbieter-Cookies können Sie im Browser löschen. Beachten Sie die Richtlinie des Anbieters. Jede Auswahl wird zusätzlich bis zu 180 Tage mit einem zufälligen pseudonymen Beleg, Version, Sprache, Zeitpunkt und Entscheidung gespeichert; Name, E-Mail und IP-Adresse stehen nicht im Beleg."
       },
       "nl": {
         "title": "Cookies en privacyvoorkeuren",
-        "body": "De website gebruikt een sessiecookie voor beveiliging en formulierbescherming en bewaart uw privacykeuze maximaal 180 dagen in de browser. TradingView blijft geblokkeerd tot activering; intrekking verwijdert de inhoud en voorkomt nieuwe verbindingen. Reeds opgeslagen cookies van derden kunt u via uw browser verwijderen. Raadpleeg het beleid van de aanbieder."
+        "body": "De website gebruikt een sessiecookie voor beveiliging en formulierbescherming en bewaart uw privacykeuze maximaal 180 dagen in de browser. TradingView blijft geblokkeerd tot activering; intrekking verwijdert de inhoud en voorkomt nieuwe verbindingen. Reeds opgeslagen cookies van derden kunt u via uw browser verwijderen. Raadpleeg het beleid van de aanbieder. Elke keuze wordt ook maximaal 180 dagen centraal vastgelegd met een willekeurig pseudoniem bewijs, versie, taal, tijdstip en keuze; naam, e-mail en IP-adres worden niet in het bewijs opgeslagen."
       }
     }
   },
@@ -1662,5 +1662,25 @@
       }
     },
     "enabled": 0
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-save-error",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Your preference could not be saved. Optional services remain blocked. Please try again."
+      },
+      "fr": {
+        "title": "Votre préférence n’a pas pu être enregistrée. Les services facultatifs restent bloqués. Réessayez."
+      },
+      "de": {
+        "title": "Ihre Auswahl konnte nicht gespeichert werden. Optionale Dienste bleiben gesperrt. Bitte erneut versuchen."
+      },
+      "nl": {
+        "title": "Uw voorkeur kon niet worden opgeslagen. Optionele diensten blijven geblokkeerd. Probeer het opnieuw."
+      }
+    }
   }
 ]

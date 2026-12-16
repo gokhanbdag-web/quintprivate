@@ -15,9 +15,10 @@ document.querySelectorAll('img.brand-mark').forEach(img=>{
 (()=>{
  const panel=document.getElementById('privacy-panel'),dialog=document.getElementById('privacy-dialog'),toggle=document.getElementById('privacy-external');
  if(!panel||!dialog||!toggle)return;
- const key='quint-privacy-choice',version=panel.dataset.policyVersion,ttl=180*24*60*60*1000;
- let choice=null;
- try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&saved.version===version&&typeof saved.external==='boolean'&&Number.isFinite(saved.expires)&&saved.expires>Date.now())choice=saved;}catch(e){}
+ const key='quint-privacy-choice',version=panel.dataset.policyVersion;
+ let choice=null,busy=false;
+ const valid=v=>v&&v.version===version&&typeof v.external==='boolean'&&/^[a-f0-9]{64}$/.test(v.receipt||'')&&Number.isFinite(v.expires)&&v.expires>Date.now();
+ try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(valid(saved))choice=saved;}catch(e){}
  const apply=()=>{
   const enabled=choice?.external===true;
   document.querySelectorAll('iframe[data-privacy-src]').forEach(frame=>{
@@ -27,11 +28,28 @@ document.querySelectorAll('img.brand-mark').forEach(img=>{
   });
   panel.hidden=choice!==null;toggle.checked=enabled;
  };
- const save=external=>{choice={version,external,expires:Date.now()+ttl};try{localStorage.setItem(key,JSON.stringify(choice));}catch(e){}if(dialog.open)dialog.close();apply();};
+ const save=async external=>{
+  if(busy)return;busy=true;
+  const previous=choice?.receipt||'';
+  const error=document.getElementById('privacy-save-error');
+  if(error)error.hidden=true;
+  // Withdrawal blocks the external resource immediately, even if the server is unavailable.
+  if(!external){choice=null;try{localStorage.removeItem(key);}catch(e){}apply();}
+  document.querySelectorAll('[data-privacy-choice],[data-privacy-save]').forEach(b=>b.disabled=true);
+  try{
+   const body=new URLSearchParams({csrf:panel.dataset.csrf,locale:panel.dataset.locale,version,external:external?'1':'0',previous});
+   const response=await fetch('/privacy-preference',{method:'POST',credentials:'same-origin',body});
+   if(!response.ok)throw Error('receipt');
+   const result=await response.json();
+   if(!valid(result)||result.external!==external)throw Error('invalid receipt');
+   choice=result;try{localStorage.setItem(key,JSON.stringify(choice));}catch(e){}
+  }catch(e){choice=null;try{localStorage.removeItem(key);}catch(err){}if(error){error.textContent=panel.dataset.error;error.hidden=false;}}
+  finally{busy=false;document.querySelectorAll('[data-privacy-choice],[data-privacy-save]').forEach(b=>b.disabled=false);if(dialog.open)dialog.close();apply();}
+ };
  document.querySelectorAll('[data-privacy-choice]').forEach(b=>b.addEventListener('click',()=>save(b.dataset.privacyChoice==='accept')));
  document.querySelectorAll('[data-privacy-open]').forEach(b=>b.addEventListener('click',()=>{toggle.checked=choice?.external===true;if(!dialog.open)dialog.showModal();}));
  document.querySelector('[data-privacy-close]')?.addEventListener('click',()=>dialog.close());
  document.querySelector('[data-privacy-save]')?.addEventListener('click',()=>save(toggle.checked));
- window.addEventListener('storage',e=>{if(e.key===key){try{const v=JSON.parse(e.newValue||'null');choice=v&&v.version===version&&typeof v.external==='boolean'&&Number.isFinite(v.expires)&&v.expires>Date.now()?v:null;}catch(err){choice=null;}apply();}});
+ window.addEventListener('storage',e=>{if(e.key===key){try{const v=JSON.parse(e.newValue||'null');choice=valid(v)?v:null;}catch(err){choice=null;}apply();}});
  apply();
 })();

@@ -40,6 +40,11 @@ jobs:
         if: matrix.php == '8.4' && matrix.database == 'mysql:8.0'
         run: |
           npm install --no-save --no-package-lock playwright@1.51.1 bootstrap@5.3.3
+          # The runner's unrelated Microsoft apt mirror can return HTTP 403.
+          # Chromium still installs all required dependencies via Ubuntu sources.
+          for source in /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources; do
+            if [ -f "$source" ]; then sudo mv "$source" "$source.disabled"; fi
+          done
           npx playwright install --with-deps chromium
       - name: Core integration
         env:

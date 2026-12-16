@@ -75,6 +75,8 @@ php tests/office-upgrade.php reset
 expect "$(status "$base/contact")" 200
 php tests/office-upgrade.php verify-fresh
 php tests/privacy-markets.php
+expect "$(status "$base/privacy-preference")" 405
+expect "$(status -X POST --data 'csrf=wrong&locale=en&version=1&external=1' "$base/privacy-preference")" 403
 for privacy in /privacy /fr/confidentialite /de/datenschutz /nl/privacy; do
   expect "$(status "$base$privacy")" 200
   grep -q 'class="privacy-reading-grid"' "$body"

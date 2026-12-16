@@ -22,6 +22,19 @@ final class SiteController
             if($method!=='GET'){Http::fail(405);return;}
             if($path==='/robots.txt'){$seo->robots();}else{$seo->sitemap();}return;
         }
+        if($path==='/privacy-preference'){
+            if($method!=='POST'){Http::fail(405);return;}
+            if(!Session::valid(Http::post('csrf'))){Http::fail(403);return;}
+            $now=time();$attempt=$_SESSION['privacy_attempt']??[0,0];
+            if($attempt[0]<$now-60){$attempt=[$now,0];}
+            if($attempt[1]>=30){Http::fail(429);return;}
+            $_SESSION['privacy_attempt']=[$attempt[0],$attempt[1]+1];
+            try{
+                $result=\Quint\PublicSite\CookieConsent::record($this->db,Http::post('locale'),Http::post('version'),Http::post('external'),Http::post('previous'));
+                header('Content-Type: application/json; charset=utf-8');echo json_encode($result,JSON_THROW_ON_ERROR);
+            }catch(\InvalidArgumentException $e){Http::fail(400);}catch(\Throwable $e){Http::fail(503);}
+            return;
+        }
         if($method==='POST'){
             if(!preg_match('#^/(?:((?:fr|de|nl))/)?form-submit/(contact|callback)$#D',$path,$m)){Http::fail(405);return;}
             $locale=$m[1]?:'en';$kind=$m[2];
