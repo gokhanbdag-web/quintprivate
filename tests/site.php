@@ -30,6 +30,30 @@ foreach(['en','fr','de','nl'] as $locale){
     testSite($site->markets('hero')[0]['quote']===null,'No invented data');
     testSite($site->pageUrl('contact')!=='','Localized contact link');
 }
+$officeRepo=new Records($db);
+$expected=['united-kingdom','netherlands','luxembourg','germany'];
+foreach(['en','fr','de','nl'] as $locale){testSite(array_column((new SiteData($db,$locale))->records('offices'),'key')===$expected,'Initial office order '.$locale);}
+testSite(\Quint\Content\OfficePhone::dial('+44 (0) 2035 406 11')==='+44203540611','Trunk prefix removed');
+testSite(\Quint\Content\OfficePhone::dial('javascript:alert(1)')==='','Unsafe phone rejected');
+$office=$officeRepo->byKey('offices','germany');
+$input=['record_key'=>'germany','enabled'=>'1','sort_order'=>'1','data'=>$office['payload'],'t'=>$office['translations']];
+$officeRepo->save('offices',(int)$office['id'],$input);
+testSite((new SiteData($db,'de'))->records('offices')[0]['key']==='germany','Office sort changed');
+$bad=$input;$bad['data']['phone']='javascript:alert(1)';deny(fn()=>$officeRepo->save('offices',(int)$office['id'],$bad));
+$bad=$input;$bad['t']['fr']['title']='';deny(fn()=>$officeRepo->save('offices',(int)$office['id'],$bad));
+$bad=$input;$bad['data']['address']='';deny(fn()=>$officeRepo->save('offices',(int)$office['id'],$bad));
+$input['enabled']='0';$officeRepo->save('offices',(int)$office['id'],$input);
+testSite(count((new SiteData($db,'en'))->records('offices'))===3,'Disabled office hidden');
+$input['enabled']='1';$input['sort_order']='40';$officeRepo->save('offices',(int)$office['id'],$input);
+$temporary=$input;$temporary['record_key']='temporary-office';$temporary['sort_order']='50';
+$id=$officeRepo->save('offices',0,$temporary);$officeRepo->delete('offices',$id);
+testSite($officeRepo->get('offices',$id)===null,'Office deleted');
+$officeRepo->delete('offices',(int)$office['id']);
+\Quint\Content\OfficeSeed::run($db);
+testSite($officeRepo->byKey('offices','germany')===null,'Deleted starter office not restored');
+$officeRepo->save('offices',0,$input);
+testSite(array_column((new SiteData($db,'en'))->records('offices'),'key')===$expected,'Office restore for browser fixture');
+echo "Contact offices service acceptance passed: four languages, CRUD, order, enable/disable, telephone validation, one-time import.\n";
 $settings=new Settings($db);
 deny(fn()=>$settings->save('forms',['contact_enabled'=>'1','privacy_confirmed'=>'0']));
 $service=new InquiryService($db);

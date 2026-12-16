@@ -42,6 +42,11 @@ final class Records
         $enabled=($input['enabled']??'')==='1'?1:0;
         $payload=[];$translations=[];
         foreach ($def[2] as $name=>$field) { $payload[$name]=Validation::field($field,$input['data'][$name]??Registry::defaultValue($field)); }
+        if($section==='offices'){
+            if(strlen($payload['address'])>1000){throw new \InvalidArgumentException('Office address is too long.');}
+            if($payload['phone']!==''&&\Quint\Content\OfficePhone::dial($payload['phone'])===''){throw new \InvalidArgumentException('Use an international telephone number starting with +.');}
+            if($enabled&&($payload['address']===''||$payload['phone']==='')){throw new \InvalidArgumentException('An enabled office requires an address and telephone.');}
+        }
         foreach (Locale::ALL as $locale) {
             foreach ($def[3] as $name=>$field) { $translations[$locale][$name]=Validation::field($field,$input['t'][$locale][$name]??''); }
             if ($enabled && trim((string)($translations[$locale]['title']??''))==='') { throw new \InvalidArgumentException('All four localized titles are required to enable an item.'); }

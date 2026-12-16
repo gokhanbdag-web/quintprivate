@@ -29,6 +29,8 @@ final class Registry
                 ['symbol'=>['Provider symbol','text'],'kind'=>['Asset class','select',['index'=>'Index','equity'=>'Equity','currency'=>'Currency','commodity'=>'Commodity','crypto'=>'Crypto']],'region'=>['Placement','select',['hero'=>'Hero','ticker'=>'Ticker','overview'=>'Overview','detail'=>'Detail']]],['title'=>$text,'body'=>$body]],
             'templates'=>['Email templates','settings.manage',[],['title'=>['Subject','text'],'body'=>['Message body','textarea']]],
             'legal'=>['Legal & company content','content.manage',[],['title'=>$text,'body'=>$body,'url'=>$link]],
+            'offices'=>['Contact offices','content.manage',
+                ['address'=>['Street address (plain text)','textarea'],'phone'=>['International telephone (e.g. +44 20 1234 5678)','text']],['title'=>['Country / office name','text']]],
             'form-labels'=>['Form labels & messages','content.manage',[],['title'=>$text,'body'=>$body]],
             'strings'=>['Site interface strings','content.manage',[],['title'=>['Value','text'],'body'=>['Long value','textarea']]],
         ];

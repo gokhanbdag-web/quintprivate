@@ -25,6 +25,10 @@ grep -q 'class="article-heading"' "$body"
 grep -q 'class="article-source"' "$body"
 grep -q 'Test publisher' "$body"
 expect "$(status "$base/contact")" 200
+grep -q 'class="contact-offices"' "$body"
+grep -q '85 Gresham Street, London, EC2V 7NQ' "$body"
+grep -q 'href="tel:+44203540611"' "$body"
+grep -q 'id="callback"' "$body"
 token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong' "$base/form-submit/contact")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'name=Test+user&email=test%40example.test&message=CI+HTTP+test&consent=1' "$base/form-submit/contact")" 303
