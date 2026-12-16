@@ -56,15 +56,22 @@ final class SiteData
     }
     public function news():array
     {
-        $imports=$this->db->query("SELECT i.record_id,r.enabled,r.payload,n.payload AS news_payload FROM rss_imports i LEFT JOIN admin_records r ON r.id=i.source_id AND r.section='rss' LEFT JOIN admin_records n ON n.id=i.record_id AND n.section='news' WHERE i.record_id IS NOT NULL")->fetchAll();
+        $imports=$this->db->query("SELECT i.record_id,i.source_id,r.enabled,r.payload,n.payload AS news_payload FROM rss_imports i LEFT JOIN admin_records r ON r.id=i.source_id AND r.section='rss' LEFT JOIN admin_records n ON n.id=i.record_id AND n.section='news' WHERE i.record_id IS NOT NULL")->fetchAll();
         $blocked=array_fill_keys(\Quint\Automation\NewsQuality::importedReviewIds($this->db),true);
-        foreach($imports as $import){
+        $imported=[];$notices=[];$sourceRepo=new \Quint\Admin\Records($this->db);foreach($imports as $import){
             $p=json_decode($import['payload']??'{}',true);$n=json_decode($import['news_payload']??'{}',true);
-            if(empty($import['enabled'])||empty($p['rights'])||(!empty($n['enriched_url'])&&(empty($p['article_rights'])||empty($p['article_scope'])||!\Quint\Automation\ArticleExcerpt::allowed($p['article_scope'],$n['enriched_url'])))){
+            $imported[(int)$import['record_id']]=true;
+            if(!empty($p['rights'])&&$import['source_id']!==null&&!isset($notices[(int)$import['source_id']])){
+                $source=$sourceRepo->get('rss',(int)$import['source_id']);
+                $notices[(int)$import['source_id']]=(string)($source['translations'][$this->locale]['license_notice']??'');
+            }
+            $imported[(int)$import['record_id']]=$notices[(int)($import['source_id']??0)]??'';
+            if(empty($import['enabled'])||empty($p['rights'])||(!empty($n['source_feed_url'])&&$n['source_feed_url']!==($p['url']??''))||!\Quint\Automation\SourceLicense::permits($p,$n['license_metrics']??[])||(!empty($n['enriched_url'])&&(empty($p['article_rights'])||empty($p['article_scope'])||!\Quint\Automation\ArticleExcerpt::allowed($p['article_scope'],$n['enriched_url'])))){
                 $blocked[(int)$import['record_id']]=true;
             }
         }
         $rows=array_filter($this->records('news'),static fn(array $r):bool=>!isset($blocked[$r['id']])&&($r['data']['published_at']??'')<=gmdate('Y-m-d H:i:s'));
+        foreach($rows as &$row){if(isset($imported[$row['id']])){$row['data']['imported_excerpt']=true;$row['data']['publisher_notice']=$imported[$row['id']];}}unset($row);
         usort($rows,static fn(array $a,array $b):int=>strcmp($b['data']['published_at'],$a['data']['published_at']));
         return array_values($rows);
     }

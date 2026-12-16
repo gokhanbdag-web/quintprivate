@@ -38,6 +38,17 @@ final class Panel
     private function mutate(string $section,string $target,int $id): ?string
     {
         $action=Http::post('action');$path='/admin/'.$section;
+        if($section==='rss'&&$target===''&&$action==='catalog-add'){
+            $newId=\Quint\Automation\SourceCatalog::add($this->db,Http::post('catalog_key'));
+            return $path.'/'.$newId.'?saved=1';
+        }
+        if($section==='rss'&&$id&&$action==='probe'){
+            if(!$this->auth->consume('rss-probe',(string)$_SESSION['uid'],5)){throw new \InvalidArgumentException('Feed test rate limit reached.');}
+            $result=\Quint\Automation\SourceHealth::probe($this->db,$id);
+            Audit::log($this->db,'test','rss',(string)$id);
+            $_SESSION['rss_probe']=['id'=>$id,'result'=>$result];
+            return $path.'/'.$id;
+        }
         if($section==='automation'&&$action==='review-news'){
             $_SESSION['news_review_count']=\Quint\Automation\NewsQuality::review($this->db);
             return $path;
@@ -146,6 +157,17 @@ final class Panel
                 elseif($section==='roles'){} 
                 elseif($section==='pages'){$data['common']=[];$data['localized']=['slug'=>['Localized URL slug','text'],'title'=>['Page title','text'],'body'=>['Page content (plain text)','textarea'],'seo_title'=>['SEO title','text'],'seo_description'=>['SEO description','textarea']];}
                 else{$data['common']=$defs[$section][2];$data['localized']=$defs[$section][3];}
+            }
+            if($section==='rss'){
+                if($target===''){
+                    $data['catalog']=\Quint\Automation\SourceCatalog::entries();
+                    $data['source_health']=[];
+                    foreach($data['rows'] as $row){$source=$repo->get('rss',(int)$row['id']);if($source){$data['source_health'][(int)$row['id']]=\Quint\Automation\SourceHealth::status($this->db,(int)$row['id'],$source['payload']);}}
+                }elseif($id){
+                    $data['source_health']=\Quint\Automation\SourceHealth::status($this->db,$id,$data['record']['payload']);
+                    $probe=$_SESSION['rss_probe']??[];unset($_SESSION['rss_probe']);
+                    if(($probe['id']??0)===$id&&($probe['result']['fingerprint']??'')===\Quint\Automation\SourceHealth::fingerprint($data['record']['payload'])){$data['probe']=$probe['result'];}
+                }
             }
             if($section==='users'&&$target===''){$data['roles_matrix']=$repo->permissions();}
         }

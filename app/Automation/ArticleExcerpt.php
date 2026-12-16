@@ -25,8 +25,9 @@ final class ArticleExcerpt
             return $path!=='/'&&str_starts_with($path,self::path($scope))&&!preg_match('/\.(?:pdf|xml|rss|atom|json|zip|gz|docx?|xlsx?|pptx?|png|jpe?g|svg|gif|webp|mp[34]|exe)$/iD',$path);
         }catch(\Throwable $e){return false;}
     }
-    public static function extract(string $html,string $title):string
+    public static function extract(string $html,string $title,?int &$available=null):string
     {
+        $available=0;
         if(!class_exists(\DOMDocument::class)){throw new \RuntimeException('article_dom_unavailable');}
         if(strlen($html)>1048576||str_contains($html,"\0")||!preg_match('//u',$html)){return '';}
         $doc=new \DOMDocument();$old=libxml_use_internal_errors(true);
@@ -43,10 +44,10 @@ final class ArticleExcerpt
                         if(preg_match('/^(for media inquiries|for immediate release|last update|related information|media contacts|subscribe|sign up|accept cookies|all rights reserved|read more|share this|copyright|abonnez-vous|inscrivez-vous|jetzt abonnieren|meld u aan)/iu',$text)){continue;}
                         if(mb_strlen($text,'UTF-8')<60||NewsQuality::normalize($title)===$normalized||isset($seen[$normalized])){continue;}
                         $seen[$normalized]=true;$parts[]=$text;
-                        if(mb_strlen(implode(' ',$parts),'UTF-8')>=600){break;}
+
                     }
-                    $excerpt=NewsQuality::excerpt(implode(' ',$parts),600);
-                    if(NewsQuality::meaningful($title,$excerpt)){return $excerpt;}
+                    $full=implode(' ',$parts);$excerpt=NewsQuality::excerpt($full,600);
+                    if(NewsQuality::meaningful($title,$excerpt)){$available=mb_strlen($full,'UTF-8');return $excerpt;}
                 }
             }
             return '';

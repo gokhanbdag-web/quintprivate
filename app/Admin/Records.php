@@ -63,6 +63,11 @@ final class Records
                     if($payload['url']!==''){\Quint\Automation\HttpClient::host($payload['url']);}
                     if($payload['article_scope']!==''){\Quint\Automation\ArticleExcerpt::validateScope($payload['article_scope']);}
                 }catch(\Throwable $e){throw new \InvalidArgumentException('Use a valid public HTTPS feed and approved article directory.');}
+                if($payload['rights']&&array_key_exists($key,\Quint\Automation\SourceCatalog::entries())&&($payload['license_url']===''||trim($payload['license_notes'])==='')){throw new \InvalidArgumentException('Catalog sources require documented permission and a policy reference before reuse.');}
+                if($existing&&!empty($existing['payload']['rights'])&&$payload['rights']&&$payload['url']!==$existing['payload']['url']){throw new \InvalidArgumentException('Clear reuse permission before changing the feed URL, then review the new source.');}
+                if($existing&&!empty($existing['payload']['article_rights'])&&$payload['article_rights']&&$payload['article_scope']!==($existing['payload']['article_scope']??'')){throw new \InvalidArgumentException('Clear article permission before changing its approved scope, then reconfirm.');}
+                $notices=array_column($translations,'license_notice');
+                if(count(array_filter($notices,static fn($v)=>trim($v)!==''))!==0&&count(array_filter($notices,static fn($v)=>trim($v)!==''))!==4){throw new \InvalidArgumentException('Provide publisher-specific notices in all four languages or leave all blank.');}
                 if($payload['article_rights']&&(!$payload['rights']||$payload['article_scope']==='')){throw new \InvalidArgumentException('Article fetching requires reuse permission and an explicit approved HTTPS scope.');}
             }
             if ($section==='markets' && $enabled && $payload['symbol']==='') { throw new \InvalidArgumentException('A symbol is required.'); }
@@ -72,6 +77,24 @@ final class Records
                 if (!$date||$date->format('Y-m-d H:i:s')!==$payload['published_at']||$payload['source']===''||$payload['source_url']==='') { throw new \InvalidArgumentException('Source, URL and valid UTC date required.'); }
                 $q=$this->db->prepare("SELECT t.locale,t.payload FROM admin_record_translations t JOIN admin_records r ON r.id=t.record_id WHERE r.section='news' AND r.id<>?");
                 $q->execute([$id]);foreach($q->fetchAll() as $other){$v=json_decode($other['payload'],true);if(($v['slug']??'')===$translations[$other['locale']]['slug']){throw new \InvalidArgumentException('News slug already used.');}}
+            }
+            // Preserve internal enrichment and original excerpt metrics; editors cannot erase rights constraints.
+            if($section==='news'&&$existing&&!empty($existing['payload']['license_metrics'])){
+                $payload['license_metrics']=$existing['payload']['license_metrics'];
+                $payload['source_language']=$existing['payload']['source_language']??'en';
+                $payload['source_feed_url']=$existing['payload']['source_feed_url']??'';
+                $q=$this->db->prepare('SELECT source_id FROM rss_imports WHERE record_id=?');$q->execute([$id]);$sourceId=$q->fetchColumn();
+                if($sourceId){
+                    $feed=$this->get('rss',(int)$sourceId);$language=$payload['source_language'];
+                    $body=$translations[$language]['body']??'';
+                    if($feed&&$enabled){
+                        $metrics=\Quint\Automation\SourceLicense::metrics($body,(int)$payload['license_metrics']['available']);
+                        if(!\Quint\Automation\SourceLicense::permits($feed['payload'],$metrics)){throw new \InvalidArgumentException('Edited source excerpt exceeds approved limits.');}
+                        $payload['license_metrics']=$metrics;
+                    }else{
+                        $payload['license_metrics']=\Quint\Automation\SourceLicense::metrics($body,(int)$payload['license_metrics']['available']);
+                    }
+                }
             }
             // Preserve internal enrichment provenance; editors cannot erase this rights constraint.
             if($section==='news'&&$existing&&!empty($existing['payload']['enriched_url'])){
@@ -117,6 +140,7 @@ final class Records
             $q=$this->db->query("SELECT section,payload FROM admin_records WHERE section IN ('menus','news','rss')");
             foreach($q->fetchAll() as $row){$v=json_decode($row['payload'],true);if(($section==='menus'&&$row['section']==='menus'&&($v['parent']??'')===$key)||($section==='categories'&&in_array($row['section'],['news','rss'],true)&&($v['category']??'')===$key)){throw new \InvalidArgumentException('Remove dependent records first.');}}
             $q=$this->db->prepare('DELETE FROM admin_records WHERE section=? AND id=?');$q->execute([$section,$id]);
+            if($section==='rss'){\Quint\Automation\SourceHealth::remove($this->db,$id);}
             if($section==='strings'){$q=$this->db->prepare('DELETE FROM localized_strings WHERE string_key=?');$q->execute([$key]);}
             Audit::log($this->db,'delete',$section,(string)$id);$this->db->commit();
         } catch (\Throwable $e) {$this->db->rollBack();throw $e;}

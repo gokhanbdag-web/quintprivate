@@ -34,19 +34,20 @@ final class NewsJob
                 SourceRotation::attempted($db,$id);
                 $source=$queue['source'];
                 if($queue['items']===null){
-                    try{$queue['items']=FeedParser::parse($http->request($source['url']));}
+                    try{$queue['items']=FeedParser::parse($http->request($source['url']));SourceHealth::feed($db,$id,$source,true,count($queue['items']),'import');}
                     catch(\Throwable $e){
                         if($e->getMessage()==='web_time_budget'){throw $e;}
-                        Events::log($db,'rss','feed_failed');$failed=true;$queue['done']=true;continue;
+                        SourceHealth::feed($db,$id,$source,false,0,'import');Events::log($db,'rss','feed_failed');$failed=true;$queue['done']=true;continue;
                     }
                 }
                 // Bound work per source/round so a noisy feed does not monopolize other sources.
                 for($attempt=0;$attempt<8&&isset($queue['items'][$queue['offset']]);$attempt++){
                     $item=$queue['items'][$queue['offset']++];
                     if($importer->known($item)){continue;}
-                    if(!NewsQuality::meaningful($item['title'],$item['summary'])){
+                    $available=(int)($item['available_chars']??0);
+                    if(!NewsQuality::meaningful($item['title'],$item['summary'])||((int)($source['excerpt_percent']??0)>0&&!NewsQuality::meaningful($item['title'],SourceLicense::excerpt($source,$item['summary'],$available)))){
                         if(!empty($source['article_rights'])&&!empty($source['article_scope'])&&ArticleExcerpt::allowed($source['article_scope'],$item['url'])){
-                            try{$item['summary']=ArticleExcerpt::extract($http->request($item['url']),$item['title']);$item['enriched']=true;}
+                            try{$item['summary']=ArticleExcerpt::extract($http->request($item['url']),$item['title'],$available);$item['enriched']=true;}
                             catch(\Throwable $e){
                                 if($e->getMessage()==='web_time_budget'){throw $e;}
                                 Events::log($db,'rss',$e->getMessage()==='article_dom_unavailable'?'article_dom_unavailable':'article_fetch_failed');continue;
@@ -54,6 +55,8 @@ final class NewsJob
                         }
                         if(!NewsQuality::meaningful($item['title'],$item['summary'])){Events::log($db,'rss','thin_article_skipped');continue;}
                     }
+                    $item['summary']=SourceLicense::excerpt($source,$item['summary'],$available);$item['available_chars']=$available;
+                    if(!NewsQuality::meaningful($item['title'],$item['summary'])){Events::log($db,'rss','license_excerpt_skipped');continue;}
                     if(!FinanceFilter::matches($item['title'],$item['summary'])){Events::log($db,'rss','non_financial_skipped');continue;}
                     try{
                         $texts=$translator->translate($source['language'],$item['title'],$item['summary']);
