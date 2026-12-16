@@ -14,6 +14,11 @@ $db=Database::connect(Storage::config());$settings=new Settings($db);
 foreach(['127.0.0.1','10.0.0.1','169.254.169.254','100.64.0.1','192.168.0.1','224.0.0.1','::1'] as $ip){ok(!HttpClient::publicIp($ip),'Blocked IP '.$ip);}
 ok(HttpClient::publicIp('8.8.8.8'),'Public IP');
 foreach(['http://example.test','https://127.0.0.1/','https://example.test:8443/','https://user@example.test/','https://localhost/'] as $url){fails(fn()=>HttpClient::host($url),'Unsafe URL accepted');}
+fails(fn()=>FeedParser::parse('<html><body>Access denied</body></html>'),'HTML accepted as RSS');
+foreach([[403,0,'http_status'],[429,0,'http_status'],[302,0,'redirect_blocked'],[0,28,'timeout'],[0,60,'tls_failed']] as [$status,$curl,$kind]){
+    $d=SourceHealth::diagnostic(new \Quint\Automation\HttpFailure($status,$curl));ok($d===['code'=>$kind,'http'=>$status,'curl'=>$curl],'Safe diagnostic '.$kind);
+}
+ok(SourceHealth::diagnostic(new RuntimeException('private secret'))['code']==='feed_failed','No raw diagnostic leakage');
 fails(fn()=>FeedParser::parse('<!DOCTYPE rss [<!ENTITY ext SYSTEM "file:///etc/passwd">]><rss>&ext;</rss>'),'XXE accepted');
 fails(fn()=>FeedParser::parse("\0<rss/>"),'Binary XML accepted');
 $date=gmdate('D, d M Y H:i:s',time()-3600).' GMT';
@@ -107,7 +112,10 @@ $sourceId=(int)$row['source_id'];$db->exec('UPDATE admin_records SET enabled=0 W
 ok(!in_array((int)$row['record_id'],array_column((new SiteData($db,'en'))->news(),'id'),true),'Revoked feed content still visible');
 $db->exec('UPDATE admin_records SET enabled=1 WHERE id='.$sourceId);
 (new Records($db))->delete('news',(int)$row['record_id']);
-ok($importer->countToday()===5,'Deletion reset daily limit');
+ok($importer->countToday()===4,'Deleted import releases exactly one daily slot');
+$quota=\Quint\Automation\NewsDailyQuota::stats($db);
+ok($quota['deleted']===1&&$quota['remaining']===1&&$quota['total']===5,'Deleted import counted separately');
+ok((int)$db->query('SELECT COUNT(*) FROM rss_imports WHERE record_id IS NULL')->fetchColumn()===1,'Deleted fingerprint retained for deduplication');
 $settings->save('translation',['enabled'=>'1','provider'=>'mymemory','mymemory_email'=>'']);
 ok(MyMemoryTranslator::dailyLimit($settings->get('translation'))===5000,'Anonymous MyMemory cap');
 $parts=MyMemoryTranslator::segments(str_repeat('économie ',100));
@@ -287,6 +295,13 @@ if(class_exists(DOMDocument::class)){
     ok(!in_array($enriched,array_column((new SiteData($db,'en'))->news(),'id'),true),'Article-specific permission revocation hides enrichment');
 }
 $before=count($universal->requests);NewsJob::run($db,$universal);ok(count($universal->requests)===$before,'Daily cap prevents additional feed requests');
+$historyBefore=(int)$db->query('SELECT COUNT(*) FROM rss_imports')->fetchColumn();
+\Quint\Automation\NewsDailyQuota::reset($db);
+$quota=\Quint\Automation\NewsDailyQuota::stats($db);
+ok($quota['used']===0&&$quota['remaining']===5&&$quota['reset']===5&&$quota['reset_done'],'Explicit reset restores quota without deleting news');
+ok((int)$db->query('SELECT COUNT(*) FROM rss_imports')->fetchColumn()===$historyBefore,'Reset retains all duplicate history');
+fails(fn()=>\Quint\Automation\NewsDailyQuota::reset($db),'Second reset accepted');
+$db->exec("DELETE FROM settings WHERE setting_key='automation.rss_quota_reset'");
 $db->exec("UPDATE rss_imports SET imported_day=UTC_DATE()-INTERVAL 1 DAY WHERE imported_day=UTC_DATE()");
 $db->exec("UPDATE admin_records SET enabled=0 WHERE section='rss' AND record_key LIKE 'universal-%'");
 $db->exec("UPDATE admin_records SET enabled=1 WHERE section='rss' AND id=".$sourceId);
