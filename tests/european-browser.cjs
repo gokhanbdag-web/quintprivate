@@ -85,8 +85,13 @@ const fs=require('node:fs');
    for(const [lang,privacy] of [['en','/privacy'],['fr','/fr/confidentialite'],['de','/de/datenschutz'],['nl','/nl/privacy']]){
     assert.equal((await page.goto(origin+privacy)).status(),200);
     assert.ok(await page.locator('.privacy-paper').count()>=8);
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
     await page.screenshot({path:path.join(out,'privacy-'+label+'-'+lang+'.png'),fullPage:true,animations:'disabled'});
+    const privacyWidth=await page.evaluate(()=>{
+     const root=document.documentElement;
+     return {scroll:root.scrollWidth,viewport:root.clientWidth,overflow:[...document.querySelectorAll('main *')].filter(el=>el.getBoundingClientRect().right>root.clientWidth+2).slice(0,12).map(el=>({tag:el.tagName,cls:el.className,text:el.textContent.slice(0,80)}))};
+    });
+    assert.ok(privacyWidth.scroll<=privacyWidth.viewport+2,'Privacy viewport overflow '+label+' '+lang+' '+JSON.stringify(privacyWidth));
+    assert.ok(await page.locator('.privacy-heading h1').evaluate(el=>el.scrollWidth<=el.clientWidth+2),'Localized heading must wrap within its own box '+label+' '+lang);
     await page.locator('.privacy-footer').click();
     await page.locator('#privacy-dialog').waitFor();
     await page.screenshot({path:path.join(out,'privacy-preferences-'+label+'-'+lang+'.png'),animations:'disabled'});

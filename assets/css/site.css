@@ -64,3 +64,14 @@ a{color:inherit}h1,h2,h3{font-family:var(--heading);line-height:1.18;font-weight
 @media(prefers-reduced-motion:reduce){.exchange-track{animation:none}.exchange-strip{overflow-x:auto}}
 @media(max-width:900px){.privacy-reading-grid{grid-template-columns:1fr;gap:18px}.privacy-index{position:static;grid-template-columns:repeat(2,minmax(0,1fr));padding:18px}.privacy-index strong{grid-column:1/-1}.privacy-paper{padding:20px}.privacy-panel{grid-template-columns:1fr;gap:12px;padding:18px;inset:auto 12px 12px}.privacy-panel h2{font-size:1.2rem}.privacy-panel p{font-size:.8rem}.privacy-actions button{font-size:.76rem;padding:9px}.privacy-footer{float:none;display:block;margin-top:8px}.hero-market .equity-consent-placeholder{min-height:290px}}
 @media(max-width:420px){.privacy-index{grid-template-columns:1fr}.privacy-panel{inset:auto 8px 8px;padding:14px}.privacy-actions{gap:5px}.privacy-actions button{min-width:85px}}
+
+/* Long localized privacy titles must wrap rather than expand the viewport. */
+.privacy-heading h1{max-width:100%;min-width:0;overflow-wrap:anywhere;hyphens:auto}
+.privacy-index,.privacy-index>*{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+.privacy-index{grid-template-columns:minmax(0,1fr)}
+.privacy-reading,.privacy-paper{max-width:100%;min-width:0}
+.privacy-inline,.privacy-footer,.privacy-actions button{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.privacy-dialog{box-sizing:border-box;overflow-wrap:anywhere}
+@media(max-width:900px){.privacy-reading-grid{grid-template-columns:minmax(0,1fr)}.privacy-index{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.privacy-heading h1{font-size:clamp(1.65rem,6.5vw,2.1rem);line-height:1.25}}
+@media(max-width:420px){.privacy-index{grid-template-columns:minmax(0,1fr)}}

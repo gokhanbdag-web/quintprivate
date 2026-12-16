@@ -12,7 +12,7 @@
 <footer class="article-source"><a href="<?= $e($article['data']['source_url']) ?>" rel="noopener noreferrer"><?= $e($article['data']['source'].' — '.$site->label('news.source')) ?> <span aria-hidden="true">↗</span></a></footer>
 </article></div></section>
 <?php else: ?>
-<section class="inner-hero<?= $page['page_key']==='news'?' news-index-heading':'' ?>"><div class="container-xl"><h1><?= $e($page['title']) ?></h1></div></section>
+<section class="inner-hero<?= $page['page_key']==='news'?' news-index-heading':($page['page_key']==='privacy'?' privacy-heading':'') ?>"><div class="container-xl"><h1><?= $e($page['title']) ?></h1></div></section>
 <section class="site-section"><div class="container-xl"><?php if($page['page_key']==='privacy'){require __DIR__.'/privacy-content.php';}else{ ?><article class="reading"><p><?= nl2br($e($page['body'])) ?></p></article><?php } ?>
 <?php if($page['page_key']==='markets'): ?><?php $widgetKind='overview';require __DIR__.'/equity-widget.php'; ?><?php endif; ?>
 <?php if($page['page_key']==='news'): $news=$site->news();require __DIR__.'/news.php';endif; ?>
