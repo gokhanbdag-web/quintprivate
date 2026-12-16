@@ -116,6 +116,7 @@ ok($importer->countToday()===4,'Deleted import releases exactly one daily slot')
 $quota=\Quint\Automation\NewsDailyQuota::stats($db);
 ok($quota['deleted']===1&&$quota['remaining']===1&&$quota['total']===5,'Deleted import counted separately');
 ok((int)$db->query('SELECT COUNT(*) FROM rss_imports WHERE record_id IS NULL')->fetchColumn()===1,'Deleted fingerprint retained for deduplication');
+ok($importer->known(['url'=>$record['payload']['source_url'],'title'=>$record['translations']['en']['title']]),'Deleted article still blocked by duplicate history');
 $settings->save('translation',['enabled'=>'1','provider'=>'mymemory','mymemory_email'=>'']);
 ok(MyMemoryTranslator::dailyLimit($settings->get('translation'))===5000,'Anonymous MyMemory cap');
 $parts=MyMemoryTranslator::segments(str_repeat('économie ',100));
@@ -295,6 +296,16 @@ if(class_exists(DOMDocument::class)){
     ok(!in_array($enriched,array_column((new SiteData($db,'en'))->news(),'id'),true),'Article-specific permission revocation hides enrichment');
 }
 $before=count($universal->requests);NewsJob::run($db,$universal);ok(count($universal->requests)===$before,'Daily cap prevents additional feed requests');
+$gamma=$records->get('rss',$ids['gamma']);
+$q=$db->prepare('SELECT record_id FROM rss_imports WHERE source_id=? AND imported_day=? AND record_id IS NOT NULL LIMIT 1');$q->execute([$ids['gamma'],gmdate('Y-m-d')]);
+$deletedId=(int)$q->fetchColumn();$deletedStory=$records->get('news',$deletedId);
+$records->delete('news',$deletedId);
+ok($importer->countToday()===4&&$importer->known(['url'=>$deletedStory['payload']['source_url'],'title'=>$deletedStory['translations']['en']['title']]),'Same-day deletion frees quota without permitting repeat news');
+$replacement=['url'=>'https://gamma.example/replacement-quota-fixture','title'=>'Fresh financial market policy update','summary'=>'The financial market reviewed new monetary policy projections and investment conditions for the coming quarter.','published_at'=>gmdate('Y-m-d H:i:s')];
+$replacement['available_chars']=mb_strlen($replacement['summary'],'UTF-8');$translations=[];
+foreach(\Quint\Core\Locale::ALL as $locale){$translations[$locale]=['title'=>$replacement['title'],'body'=>$replacement['summary']];}
+ok($importer->store($ids['gamma'],$replacement,$translations,$gamma['payload'])&&$importer->countToday()===5,'New unique news fills released slot');
+ok(!$importer->store($ids['gamma'],$replacement,$translations,$gamma['payload']),'Duplicate replacement blocked');
 $historyBefore=(int)$db->query('SELECT COUNT(*) FROM rss_imports')->fetchColumn();
 \Quint\Automation\NewsDailyQuota::reset($db);
 $quota=\Quint\Automation\NewsDailyQuota::stats($db);
