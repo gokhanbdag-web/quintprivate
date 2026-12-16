@@ -38,6 +38,10 @@ final class Panel
     private function mutate(string $section,string $target,int $id): ?string
     {
         $action=Http::post('action');$path='/admin/'.$section;
+        if($section==='offices'&&$target===''&&$action==='import-offices'){
+            \Quint\Content\OfficeSeed::run($this->db);
+            return $path.'?saved=1';
+        }
         if($section==='rss'&&$target===''&&$action==='catalog-add'){
             $newId=\Quint\Automation\SourceCatalog::add($this->db,Http::post('catalog_key'));
             return $path.'/'.$newId.'?saved=1';
@@ -169,6 +173,7 @@ final class Panel
                 elseif($section==='pages'){$data['common']=[];$data['localized']=['slug'=>['Localized URL slug','text'],'title'=>['Page title','text'],'body'=>['Page content (plain text)','textarea'],'seo_title'=>['SEO title','text'],'seo_description'=>['SEO description','textarea']];}
                 else{$data['common']=$defs[$section][2];$data['localized']=$defs[$section][3];}
             }
+            if($section==='offices'&&$target===''){$data['offices_seeded']=\Quint\Content\OfficeSeed::imported($this->db);}
             if($section==='rss'){
                 if($target===''){
                     $data['catalog']=\Quint\Automation\SourceCatalog::entries();

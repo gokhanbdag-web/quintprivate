@@ -25,6 +25,7 @@ final class Seeder
             if($records->byKey($r['section'],$r['key'])){continue;}
             $records->save($r['section'],0,['record_key'=>$r['key'],'enabled'=>'1','sort_order'=>(string)$r['order'],'data'=>$r['data'],'t'=>$r['t']],$withinTransaction);
         }
+        OfficeSeed::run($db,$withinTransaction);
         $identity=$settings->get('identity');if($identity['brand']===''){$settings->save('identity',$data['identity']+($origin===null?[]:['website'=>$origin]),[],$withinTransaction);}
         $seo=$settings->get('seo');if($seo['canonical']===''){$settings->save('seo',$origin===null?$data['seo']:['canonical'=>$origin,'indexable'=>0],[],$withinTransaction);}
         $db->exec("INSERT IGNORE INTO scheduled_jobs(job_key,interval_seconds,next_run) VALUES ('inquiries.notify',60,UTC_TIMESTAMP())");

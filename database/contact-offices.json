@@ -1,0 +1,114 @@
+[
+  {
+    "section": "offices",
+    "key": "united-kingdom",
+    "order": 10,
+    "data": {
+      "address": "85 Gresham Street, London, EC2V 7NQ",
+      "phone": "+44 (0) 2035 406 11"
+    },
+    "t": {
+      "en": {
+        "title": "United Kingdom"
+      },
+      "fr": {
+        "title": "Royaume-Uni"
+      },
+      "de": {
+        "title": "Vereinigtes Königreich"
+      },
+      "nl": {
+        "title": "Verenigd Koninkrijk"
+      }
+    }
+  },
+  {
+    "section": "offices",
+    "key": "netherlands",
+    "order": 20,
+    "data": {
+      "address": "Claude Debussylaan 20, 1082 MD Amsterdam",
+      "phone": "+31 (0) 20 2 266 331"
+    },
+    "t": {
+      "en": {
+        "title": "Netherlands"
+      },
+      "fr": {
+        "title": "Pays-Bas"
+      },
+      "de": {
+        "title": "Niederlande"
+      },
+      "nl": {
+        "title": "Nederland"
+      }
+    }
+  },
+  {
+    "section": "offices",
+    "key": "luxembourg",
+    "order": 30,
+    "data": {
+      "address": "26-28, rue Edward Steichen, L-2540",
+      "phone": "+32 (0) 2 886 04 59"
+    },
+    "t": {
+      "en": {
+        "title": "Luxembourg"
+      },
+      "fr": {
+        "title": "Luxembourg"
+      },
+      "de": {
+        "title": "Luxemburg"
+      },
+      "nl": {
+        "title": "Luxemburg"
+      }
+    }
+  },
+  {
+    "section": "offices",
+    "key": "germany",
+    "order": 40,
+    "data": {
+      "address": "Mainzer Landstraße 1, 60329 Frankfurt",
+      "phone": "+49 (0) 6 920 09 400 92"
+    },
+    "t": {
+      "en": {
+        "title": "Germany"
+      },
+      "fr": {
+        "title": "Allemagne"
+      },
+      "de": {
+        "title": "Deutschland"
+      },
+      "nl": {
+        "title": "Duitsland"
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "offices",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Our offices"
+      },
+      "fr": {
+        "title": "Nos bureaux"
+      },
+      "de": {
+        "title": "Unsere Standorte"
+      },
+      "nl": {
+        "title": "Onze kantoren"
+      }
+    }
+  }
+]
