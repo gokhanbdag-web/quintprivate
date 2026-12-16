@@ -13,7 +13,7 @@ final class NewsJob
         $settings=new Settings($db);$news=$settings->get('news-settings');
         if(!$news['enabled']){return;}
         $limit=min(5,(int)$news['daily_limit']);$importer=new NewsImporter($db);
-        if($importer->countToday()>=$limit){return;}
+        if($importer->countToday()>=$limit){Events::log($db,'rss','daily_limit_reached');return;}
         $translation=$settings->get('translation',true);
         if(!$translation['enabled']){Events::log($db,'rss','translation_disabled');throw new \RuntimeException('translation_disabled');}
         $http=$transport??new HttpClient();
@@ -34,16 +34,17 @@ final class NewsJob
                 SourceRotation::attempted($db,$id);
                 $source=$queue['source'];
                 if($queue['items']===null){
-                    try{$queue['items']=FeedParser::parse($http->request($source['url']));SourceHealth::feed($db,$id,$source,true,count($queue['items']),'import');}
+                    $started=microtime(true);
+                    try{$queue['items']=FeedParser::parse($http->request($source['url']));SourceHealth::feed($db,$id,$source,true,count($queue['items']),'import',[],(int)round((microtime(true)-$started)*1000));}
                     catch(\Throwable $e){
                         if($e->getMessage()==='web_time_budget'){throw $e;}
-                        SourceHealth::feed($db,$id,$source,false,0,'import');Events::log($db,'rss','feed_failed');$failed=true;$queue['done']=true;continue;
+                        SourceHealth::feed($db,$id,$source,false,0,'import',SourceHealth::diagnostic($e),(int)round((microtime(true)-$started)*1000));Events::log($db,'rss','feed_failed');$failed=true;$queue['done']=true;continue;
                     }
                 }
                 // Bound work per source/round so a noisy feed does not monopolize other sources.
                 for($attempt=0;$attempt<8&&isset($queue['items'][$queue['offset']]);$attempt++){
                     $item=$queue['items'][$queue['offset']++];
-                    if($importer->known($item)){continue;}
+                    if($importer->known($item)){Events::log($db,'rss','duplicate_skipped');continue;}
                     $available=(int)($item['available_chars']??0);
                     if(!NewsQuality::meaningful($item['title'],$item['summary'])||((int)($source['excerpt_percent']??0)>0&&!NewsQuality::meaningful($item['title'],SourceLicense::excerpt($source,$item['summary'],$available)))){
                         if(!empty($source['article_rights'])&&!empty($source['article_scope'])&&ArticleExcerpt::allowed($source['article_scope'],$item['url'])){

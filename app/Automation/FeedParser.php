@@ -15,6 +15,7 @@ final class FeedParser
         try{
             $root=simplexml_load_string($xml,'SimpleXMLElement',LIBXML_NONET|LIBXML_NOCDATA);
             if(!$root){throw new \RuntimeException('invalid_xml');}
+            if(!in_array(strtolower($root->getName()),['rss','feed'],true)){throw new \RuntimeException('not_rss');}
             $items=$root->xpath('//*[local-name()="channel"]/*[local-name()="item"] | /*[local-name()="feed"]/*[local-name()="entry"]')?:[];
             $result=[];
             foreach(array_slice($items,0,100) as $item){

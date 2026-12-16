@@ -13,7 +13,7 @@ final class NewsImporter
     public function __construct(PDO $db){$this->db=$db;}
     public function countToday():int
     {
-        $q=$this->db->prepare('SELECT COUNT(*) FROM rss_imports WHERE imported_day=?');$q->execute([gmdate('Y-m-d')]);return (int)$q->fetchColumn();
+        return NewsDailyQuota::stats($this->db)['used'];
     }
     public function known(array $item):bool
     {
