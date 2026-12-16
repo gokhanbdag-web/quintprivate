@@ -17,6 +17,8 @@ const fs=require('node:fs');
     assert.equal(await page.locator('html').getAttribute('lang'),lang==='nl'?'nl-BE':lang);
     assert.equal(await page.locator('.site-header .brand-wordmark').innerText(),'Quint Private Equity');
     assert.equal(await page.locator('.site-header .brand-mark').count(),0);
+    assert.equal(await page.locator('.site-footer .brand-wordmark').innerText(),'Quint Private Equity');
+    assert.equal(await page.locator('.site-footer .brand-mark').count(),0);
     assert.equal(await page.locator('.news-card').count(),0);
     assert.equal(await page.locator('.news-empty').count(),1);
     assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex, nofollow');

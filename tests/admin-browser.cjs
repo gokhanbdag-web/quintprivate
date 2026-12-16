@@ -105,6 +105,41 @@ const path = require('node:path');
       assert.equal(await page.locator('input[name="t[fr][title]"]').inputValue(),'Browser '+label+' fr');
       await page.goto(origin+'/fr/'+key+'-fr');
       assert.ok((await page.locator('h1').innerText()).includes('Browser '+label+' fr'));
+      // Real wide PNG upload, preserving the existing brand setting.
+      await page.goto(origin+'/admin/identity');
+      const brand=await page.locator('input[name="data[brand]"]').inputValue();
+      assert.ok(brand.trim().length>0,'Keep the stored site name when uploading');
+      const png=await page.evaluate(()=>{
+        const canvas=document.createElement('canvas');canvas.width=800;canvas.height=200;
+        const ctx=canvas.getContext('2d');ctx.fillStyle='#101d30';ctx.fillRect(0,0,800,200);
+        ctx.fillStyle='#ffffff';ctx.font='bold 72px sans-serif';ctx.fillText('QUINT',36,135);
+        return canvas.toDataURL('image/png').split(',')[1];
+      });
+      await page.locator('#upload-logo').setInputFiles({name:'wide-logo.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+      await Promise.all([page.waitForURL(/\/admin\/identity\?saved=1$/),page.getByRole('button',{name:'Upload Logo',exact:true}).click()]);
+      assert.equal(await page.locator('input[name="data[brand]"]').inputValue(),brand);
+      for(const lang of ['en','fr','de','nl']){
+        const prefix=lang==='en'?'':'/'+lang;
+        const result=await page.goto(origin+prefix+'/'+key+'-'+lang);
+        assert.equal(result.status(),200);
+        for(const area of ['.site-header','.site-footer']){
+          const logo=page.locator(area+' .brand-mark');
+          assert.equal(await logo.count(),1);
+          assert.equal(await page.locator(area+' .brand-wordmark').count(),0,'No duplicate visible site name');
+          assert.equal(await logo.getAttribute('alt'),brand);
+          assert.equal(await logo.getAttribute('src'),'/media/logo/png');
+          const metrics=await logo.evaluate(async el=>{
+            await el.decode();const r=el.getBoundingClientRect(),parent=el.closest('.brand').getBoundingClientRect();
+            return {w:r.width,h:r.height,natural:el.naturalWidth,right:r.right,left:r.left,parentRight:parent.right,vw:document.documentElement.clientWidth,sw:document.documentElement.scrollWidth,fit:getComputedStyle(el).objectFit};
+          });
+          assert.equal(metrics.natural,800,'Actual wide uploaded image decoded');
+          assert.ok(metrics.w>=(label==='desktop'?250:150)&&metrics.h>=(label==='desktop'?60:50),'Logo too small '+JSON.stringify(metrics));
+          assert.ok(metrics.left>=0&&metrics.right<=metrics.vw+2&&metrics.right<=metrics.parentRight+2&&metrics.sw<=metrics.vw+2,'Logo clipped or page overflow '+JSON.stringify(metrics));
+          assert.equal(metrics.fit,'contain');
+        }
+        if(lang==='en')await page.screenshot({path:path.join(out,label+'-uploaded-logo.png'),fullPage:true,animations:'disabled'});
+      }
+      console.log('Uploaded logo acceptance passed: '+label+', four languages, header/footer logo only, brand retained, no clipping.');
       assert.deepEqual(errors,[]);
       await context.close();
     }
