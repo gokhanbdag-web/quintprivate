@@ -4,6 +4,8 @@ for lang in en fr de nl; do
   expect "$(status "$base$prefix/")" 200
   grep -q 'class="hero"' "$body"
   grep -Eq '/assets/css/home\.css\?v=[a-f0-9]{16}"' "$body"
+  grep -Eq '/assets/css/header\.css\?v=[a-f0-9]{16}"' "$body"
+  grep -q 'class="site-header"' "$body"
   grep -q 'src="/assets/home/district.svg"' "$body"
   grep -q 'id="calendar"' "$body"
   grep -q 'class="home-heading"' "$body"
@@ -27,11 +29,15 @@ expect "$(status "$base/theme.css")" 200
 grep -q -- '--navy:#102030' "$body"
 expect "$(status "$base/news/market-update")" 200
 grep -q 'class="article-paper"' "$body"
+grep -Eq '/assets/css/header\.css\?v=[a-f0-9]{16}"' "$body"
 grep -q 'class="article-heading"' "$body"
 grep -q 'class="article-source"' "$body"
 grep -q 'Test publisher' "$body"
 expect "$(status "$base/contact")" 200
 if grep -q '/assets/css/home.css' "$body"; then echo "Homepage theme leaked into contact page" >&2; exit 1; fi
+grep -Eq '/assets/css/header\.css\?v=[a-f0-9]{16}"' "$body"
+grep -q 'href="/#calendar"' "$body"
+grep -q 'href="/#information"' "$body"
 grep -q 'class="contact-offices"' "$body"
 grep -q '85 Gresham Street, London, EC2V 7NQ' "$body"
 grep -q 'href="tel:+44203540611"' "$body"
