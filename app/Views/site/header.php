@@ -1,4 +1,4 @@
-<?php require __DIR__.'/menu.php';$names=['en'=>'English','fr'=>'Français','de'=>'Deutsch','nl'=>'Nederlands'];$flags=['en'=>'gb','fr'=>'fr','de'=>'de','nl'=>'be']; ?>
+<?php require __DIR__.'/menu.php';$names=['en'=>'English','fr'=>'Français','de'=>'Deutsch','nl'=>'Nederlands'];$flags=['en'=>'gb','fr'=>'fr','de'=>'de','nl'=>'nl']; ?>
 <div class="utility"><div class="container-xl utility-inner">
 <ul class="utility-links"><?php $renderMenu($site->group('menus','location','utility')); ?></ul>
 <div class="utility-meta"><?php foreach($site->records('header') as $entry): ?><span><?= $e($entry['text']['title']) ?><?php if($entry['text']['body']!==''): ?> · <?= $e($entry['text']['body']) ?><?php endif; ?><?php if($entry['text']['url']!==''&&$entry['text']['button']!==''): ?> <a href="<?= $e($entry['text']['url']) ?>"><?= $e($entry['text']['button']) ?></a><?php endif; ?></span><?php endforeach; ?>
