@@ -188,9 +188,37 @@ const fs=require('node:fs');
         await strip.screenshot({path:path.join(out,'european-ticker-'+label+'-'+lang+'.png'),animations:'disabled',timeout:15000});
         assert.equal(await actual.locator('.market-overview .price-line').count(),3);
         assert.equal(await actual.locator('.market-overview .market-source').count(),3);
-        await actual.locator('.hero').scrollIntoViewIfNeeded();
+        // Chromium can omit an off-screen cross-origin frame from a full-page capture.
+        // Record the index at its new location, with the cookie notice still untouched.
+        await actual.locator(selector).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
        }
        await actual.waitForTimeout(4500);
+        if(kind==='home'){
+         const index=actual.locator(selector);
+         await actual.frameLocator(selector).locator('body').waitFor({state:'visible',timeout:15000});
+         const png=await index.screenshot({path:path.join(out,'european-index-'+label+'-'+lang+'.png'),animations:'disabled',timeout:15000});
+         // Check the actual captured pixels in a blank page, independent of the provider DOM.
+         const viewer=await live.newPage();
+         try{
+          const contrast=await viewer.evaluate(async data=>{
+           const image=new Image();
+           image.src='data:image/png;base64,'+data;
+           await image.decode();
+           const canvas=document.createElement('canvas');
+           canvas.width=image.width;canvas.height=image.height;
+           const ctx=canvas.getContext('2d');
+           ctx.drawImage(image,0,0);
+           const pixels=ctx.getImageData(10,10,image.width-20,image.height-20).data;
+           let low=255,high=0;
+           for(let i=0;i<pixels.length;i+=4){
+            const light=(pixels[i]+pixels[i+1]+pixels[i+2])/3;
+            low=Math.min(low,light);high=Math.max(high,light);
+           }
+           return high-low;
+          },png.toString('base64'));
+          assert.ok(contrast>30,'Blank TradingView index capture '+label+' '+lang);
+         }finally{await viewer.close();}
+        }
         const providerCookies=(await live.cookies()).filter(c=>/tradingview/i.test(c.domain));
         if(providerCookies.length){
          const evidence={viewport:label,locale:lang,kind,cookies:providerCookies.map(cookieMeta),setCookieResponses:await collectProvider()};

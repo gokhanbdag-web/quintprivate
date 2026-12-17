@@ -54,7 +54,7 @@ body.home-sans { --body:Arial,Helvetica,sans-serif }
 .site-section { padding:var(--home-pad) 0; overflow-wrap:anywhere }
 .site-section h2 { font-size:clamp(2.2rem,4.3vw,3.8rem); line-height:1.12; text-wrap:balance }
 .home-heading { display:flex; align-items:end; justify-content:space-between; gap:30px; margin-bottom:40px }
-.home-heading h2, .home-heading p:last-child { margin:0 }
+.home-heading h2, .home-heading > p { margin:0 }
 .home-heading > p { max-width:360px; color:var(--home-muted); font-size:.93rem }
 .home-insights .service-grid { gap:22px }
 .home-insights .service-card { display:flex; flex-direction:column; padding:0; overflow:hidden; border:1px solid var(--home-line); border-radius:0 }
