@@ -1,6 +1,6 @@
 # Quint Private Equity homepage
 
-The homepage adapts the supplied financial district illustration, monogram and three topic illustrations as local SVGs. The dark navigation, split heading, editorial cards, calendar, principles, disclosure links and contact section use home.css only on the home route. The uploaded logo and stored brand take priority. Inner pages keep their routes and theme.
+The homepage adapts the supplied financial district illustration, monogram and three topic illustrations as local SVGs. The white navigation bar between the dark utility strip and hero, split heading, editorial cards, calendar, principles, disclosure links and contact section use home.css only on the home route. The uploaded logo and stored brand take priority. Inner pages keep their routes and theme.
 
 The first home request upgrades the original starter translations once. A modified language keeps its own copy. The upgrade preserves disabled entries, ordering and deleted starter blocks. Edit titles and text in Homepage blocks and the home.* labels in Site interface strings. The home.highlight suffix is accented only if it matches the end of the hero title.
 
