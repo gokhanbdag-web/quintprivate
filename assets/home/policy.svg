@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210">
+<rect width="360" height="210" fill="#263e4b"/>
+<g fill="#b9ae93" opacity=".85">
+<path d="M40 74L180 17L320 74Z"/>
+<rect x="42" y="80" width="276" height="8"/>
+<rect x="52" y="174" width="256" height="9"/>
+<rect x="40" y="188" width="280" height="8"/>
+<!-- columns -->
+<path d="M71 94H92V168H71ZM120 94H141V168H120ZM169 94H190V168H169ZM218 94H239V168H218ZM267 94H288V168H267Z"/>
+</g>
+<path d="M0 45H360M0 110H360M0 175H360" stroke="#ffffff" opacity=".09"/>
+</svg>

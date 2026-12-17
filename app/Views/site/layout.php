@@ -14,8 +14,12 @@
 <?php if($site->asset('favicon')!==''): ?><link rel="icon" href="<?= $e($site->asset('favicon')) ?>"><?php endif; ?>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 <link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/site.css')) ?>"><link rel="stylesheet" href="/theme.css">
+<?php $isHome = $page['page_key'] === 'home'; if ($isHome): ?>
+<link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/home.css')) ?>">
+<?php endif; ?>
 <script src="<?= $e(\Quint\Core\AssetVersion::url('/assets/js/site.js')) ?>" defer></script></head>
-<body class="quint-site"><a class="skip-site" href="#main"><?= $e($site->label('skip')) ?></a>
+<body class="quint-site<?= $isHome && strtolower($site->appearance['navy']) === '#101d30' ? ' home-navy' : '' ?><?= $isHome && $site->appearance['body_font'] === 'sans' ? ' home-sans' : '' ?>"><a class="skip-site" href="#main"><?= $e($site->label('skip')) ?></a>
+<?php if ($isHome) { require __DIR__.'/home-data.php'; } ?>
 <?php require __DIR__.'/header.php'; ?>
 <main id="main">
 <?php if($page['page_key']==='home'){require __DIR__.'/home.php';}else{require __DIR__.'/page.php';} ?>

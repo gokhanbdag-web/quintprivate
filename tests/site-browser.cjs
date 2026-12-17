@@ -24,6 +24,33 @@ const fs=require('node:fs');
     assert.equal(await page.locator('.news-empty').count(),1);
     assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex, nofollow');
     assert.equal(await page.locator('.service-card').count(),6);
+    const copy=JSON.parse(fs.readFileSync('database/homepage.json','utf8'));
+    assert.equal(await page.locator('.hero h1').textContent(),copy.hero.t[lang].title);
+    assert.equal(await page.locator('.hero h1 em').innerText(),copy['home.highlight'].t[lang].title);
+    assert.equal(await page.locator('.hero iframe').count(),0);
+    assert.equal(await page.locator('.home-insights .service-card img').count(),3);
+    assert.equal(await page.locator('.home-principles .service-card').count(),3);
+    assert.equal(await page.locator('.information-grid article').count(),4);
+    assert.equal(await page.locator('.calendar-list a[href^="https://"][rel~="noopener"]').count(),4);
+    assert.equal(await page.locator('.language-menu a[lang="nl-BE"] img').getAttribute('src'),'/assets/flags/nl.svg');
+    assert.equal(await page.locator('main a[href="#"],main [data-topic],.preview-note').count(),0);
+    assert.ok(await page.locator('.hero-art img,.home-insights img').evaluateAll(async images=>{
+     await Promise.all(images.map(img=>img.decode()));
+     return images.length===4&&images.every(img=>img.naturalWidth>0&&img.clientWidth>0);
+    }));
+    const [intro,art]=await Promise.all(['.hero-copy','.hero-art'].map(sel=>page.locator(sel).boundingBox()));
+    assert.ok(label==='desktop'?art.x>=intro.x+intro.width-1:art.y>=intro.y+intro.height-1);
+    for(const selector of ['.hero .site-gold','.home-secondary','.callout .btn','.home-news .section-link','.home-info a']){
+     const href=await page.locator(selector).first().getAttribute('href');
+     assert.ok(href.startsWith(root)&&href!==root,'Localized page link '+href);
+     assert.equal((await page.request.get(origin+href)).status(),200);
+    }
+    if(lang==='en')assert.equal(await page.locator('.home-secondary').getAttribute('href'),'/about-site');
+    if(label==='mobile'){
+     await page.locator('.mobile-nav summary').click();
+     assert.ok(await page.locator('.mobile-nav a[href="#calendar"]').isVisible());
+     await page.locator('.mobile-nav summary').click();
+    }
     assert.equal(await page.locator('.market-overview .market-chart').count(),3);
     assert.equal(await page.locator('.price-line').count(),0);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));

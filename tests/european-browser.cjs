@@ -74,11 +74,16 @@ const fs=require('node:fs');
    for(const [lang,marketPath] of routes){
     const root=lang==='en'?'/':'/'+lang+'/';
     assert.equal((await page.goto(origin+root)).status(),200);
-    assert.equal(await page.locator('.hero .equity-frame').count(),1);
+    assert.equal(await page.locator('.hero iframe').count(),0);
+    assert.equal(await page.locator('.hero .hero-art img[src="/assets/home/district.svg"]').count(),1);
+    assert.ok(await page.locator('.hero-art img').evaluate(async el=>{await el.decode();return el.clientWidth>0&&el.clientHeight>0;}));
+    assert.equal(await page.locator('.hero + .market-strip').count(),1);
+    assert.equal(await page.locator('.market-overview .market-index .equity-frame').count(),1);
+    assert.ok(await page.evaluate(()=>document.querySelector('.market-index').getBoundingClientRect().top>=document.querySelector('.market-strip').getBoundingClientRect().bottom));
     if(lang==='en'){
      await page.locator('#privacy-panel').waitFor();
      assert.equal(await page.locator('.equity-frame[src]').count(),2,'Both market frames exist before any choice');
-     await page.frameLocator('.hero .equity-frame').locator('#ci-widget').waitFor();
+     await page.frameLocator('.market-overview .market-index .equity-frame').locator('#ci-widget').waitFor();
      await page.locator('.market-strip').scrollIntoViewIfNeeded();
      await page.frameLocator('.market-strip .equity-frame').locator('#ci-widget').waitFor();
      assert.ok(externalRequests>=2,'Market frames actually request data before any choice');
@@ -109,15 +114,15 @@ const fs=require('node:fs');
     const asset=await page.locator('link[href^="/assets/css/site.css?v="]').getAttribute('href');
     assert.match(asset,/\?v=[a-f0-9]{16}$/);
     assert.ok((await page.request.get(origin+asset)).ok());
-    assert.ok(await page.locator('.hero .equity-frame').evaluate(el=>el.clientWidth>0&&Math.abs(el.getBoundingClientRect().width-el.parentElement.clientWidth)<=2&&el.clientHeight>=290),'Hero iframe must fill allocated area');
+    assert.ok(await page.locator('.market-overview .market-index .equity-frame').evaluate(el=>el.clientWidth>0&&Math.abs(el.getBoundingClientRect().width-el.parentElement.clientWidth)<=2&&el.clientHeight>=290),'Relocated index iframe must fill allocated area');
     assert.ok(await page.locator('.equity-ticker-scroll').evaluate(el=>el.querySelector('iframe').clientWidth>=900&&el.querySelector('iframe').clientHeight===62),'Ticker must not fall back to browser default 300x150');
     assert.ok(await page.locator('.market-strip').evaluate(el=>Math.abs(el.getBoundingClientRect().width-document.documentElement.clientWidth)<=2&&Math.abs(el.getBoundingClientRect().left)<=2),'Full viewport width ticker');
     const src=await page.locator('.market-strip iframe').getAttribute('src');
     const symbols=JSON.parse(decodeURIComponent(new URL(src).hash.slice(1))).symbols;
     assert.equal(symbols.length,40);assert.ok(symbols.every(s=>!s.proName.startsWith('CBOEEU:')));
-    await page.frameLocator('.hero .equity-frame').locator('#ci-widget').waitFor();
+    await page.frameLocator('.market-overview .market-index .equity-frame').locator('#ci-widget').waitFor();
     await page.frameLocator('.market-strip .equity-frame').locator('#ci-widget').waitFor();
-    await assertNoExternalNavigation(page,'.hero .equity-frame');
+    await assertNoExternalNavigation(page,'.market-overview .market-index .equity-frame');
     await assertNoExternalNavigation(page,'.market-strip .equity-frame');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
     assert.equal((await page.goto(origin+marketPath)).status(),200);
@@ -161,7 +166,7 @@ const fs=require('node:fs');
    actual.on('pageerror',e=>diagnostics.push(e.message.slice(0,250)));
    try{
     for(const [lang,marketPath] of routes){
-     for(const [url,kind,selector] of [[lang==='en'?'/':'/'+lang+'/','home','.hero .equity-frame'],[marketPath,'overview','.equity-widget-overview .equity-frame']]){
+     for(const [url,kind,selector] of [[lang==='en'?'/':'/'+lang+'/','home','.market-overview .market-index .equity-frame'],[marketPath,'overview','.equity-widget-overview .equity-frame']]){
       const loaded=new Set();
       const record=r=>{if(r.ok()&&r.url().startsWith('https://www.tradingview-widget.com/embed-widget/'))loaded.add(new URL(r.url()).pathname);};
       actual.on('response',record);
@@ -183,9 +188,37 @@ const fs=require('node:fs');
         await strip.screenshot({path:path.join(out,'european-ticker-'+label+'-'+lang+'.png'),animations:'disabled',timeout:15000});
         assert.equal(await actual.locator('.market-overview .price-line').count(),3);
         assert.equal(await actual.locator('.market-overview .market-source').count(),3);
-        await actual.locator('.hero').scrollIntoViewIfNeeded();
+        // Chromium can omit an off-screen cross-origin frame from a full-page capture.
+        // Record the index at its new location, with the cookie notice still untouched.
+        await actual.locator(selector).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
        }
        await actual.waitForTimeout(4500);
+        if(kind==='home'){
+         const index=actual.locator(selector);
+         await actual.frameLocator(selector).locator('body').waitFor({state:'visible',timeout:15000});
+         const png=await index.screenshot({path:path.join(out,'european-index-'+label+'-'+lang+'.png'),animations:'disabled',timeout:15000});
+         // Check the actual captured pixels in a blank page, independent of the provider DOM.
+         const viewer=await live.newPage();
+         try{
+          const contrast=await viewer.evaluate(async data=>{
+           const image=new Image();
+           image.src='data:image/png;base64,'+data;
+           await image.decode();
+           const canvas=document.createElement('canvas');
+           canvas.width=image.width;canvas.height=image.height;
+           const ctx=canvas.getContext('2d');
+           ctx.drawImage(image,0,0);
+           const pixels=ctx.getImageData(10,10,image.width-20,image.height-20).data;
+           let low=255,high=0;
+           for(let i=0;i<pixels.length;i+=4){
+            const light=(pixels[i]+pixels[i+1]+pixels[i+2])/3;
+            low=Math.min(low,light);high=Math.max(high,light);
+           }
+           return high-low;
+          },png.toString('base64'));
+          assert.ok(contrast>30,'Blank TradingView index capture '+label+' '+lang);
+         }finally{await viewer.close();}
+        }
         const providerCookies=(await live.cookies()).filter(c=>/tradingview/i.test(c.domain));
         if(providerCookies.length){
          const evidence={viewport:label,locale:lang,kind,cookies:providerCookies.map(cookieMeta),setCookieResponses:await collectProvider()};
