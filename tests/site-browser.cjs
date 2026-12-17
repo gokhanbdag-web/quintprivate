@@ -16,6 +16,11 @@ const fs=require('node:fs');
     const response=await page.goto(origin+root);assert.equal(response.status(),200);
     if(await page.locator('#privacy-panel').isVisible()){await page.locator('[data-privacy-choice="reject"]').click();await page.locator('#privacy-panel').waitFor({state:'hidden'});}
     assert.equal(await page.locator('html').getAttribute('lang'),lang==='nl'?'nl-BE':lang);
+    const background=selector=>page.locator(selector).evaluate(el=>getComputedStyle(el).backgroundColor);
+    const white='rgb(255, 255, 255)';
+    assert.equal(await background('.site-header'),white);
+    assert.notEqual(await background('.utility'),white);
+    assert.notEqual(await background('.hero'),white);
     assert.equal(await page.locator('.site-header .brand-wordmark').innerText(),'Quint Private Equity');
     assert.equal(await page.locator('.site-header .brand-mark').count(),0);
     assert.equal(await page.locator('.site-footer .brand-wordmark').innerText(),'Quint Private Equity');
@@ -49,6 +54,8 @@ const fs=require('node:fs');
     if(label==='mobile'){
      await page.locator('.mobile-nav summary').click();
      assert.ok(await page.locator('.mobile-nav a[href="#calendar"]').isVisible());
+     assert.equal(await background('.mobile-nav .main-nav'),await background('.hero'));
+     assert.equal(await page.locator('.mobile-nav a[href="#calendar"]').evaluate(el=>getComputedStyle(el).color),white);
      await page.locator('.mobile-nav summary').click();
     }
     assert.equal(await page.locator('.market-overview .market-chart').count(),3);
