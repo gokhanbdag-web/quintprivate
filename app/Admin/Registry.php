@@ -12,7 +12,7 @@ final class Registry
         $link=['Link','link'];
         return [
             'blocks'=>['Homepage blocks','content.manage',
-                ['region'=>['Section','select',['hero'=>'Hero','markets'=>'Market strip','services'=>'Services','overview'=>'Market overview','news'=>'News','callback'=>'Callback','custom'=>'Custom']]],
+                ['region'=>['Section','select',['hero'=>'Hero','markets'=>'Market strip','services'=>'Insights and principles','home-headings'=>'Homepage headings','calendar'=>'Economic calendar sources','information'=>'Corporate and legal information','overview'=>'Market overview','news'=>'News','callback'=>'Callback','custom'=>'Custom']]],
                 ['title'=>$text,'subtitle'=>['Subtitle','text'],'body'=>$body,'button'=>['Button label','text'],'url'=>$link]],
             'menus'=>['Navigation menus','content.manage',
                 ['location'=>['Location','select',['header'=>'Header','utility'=>'Utility','footer'=>'Footer']],'parent'=>['Parent record key (blank for top level)','text']],

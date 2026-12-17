@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210">
+<rect width="360" height="210" fill="#102638"/>
+<g fill="none" stroke="#b99a61" opacity=".55">
+<path d="M0 32H70L125 77H235L290 32H360M0 65H90L125 90M0 145H90L125 120M0 178H70L125 133H235L290 178H360M360 65H270L235 90M360 145H270L235 120M145 0V63M180 0V63M215 0V63M145 147V210M180 147V210M215 147V210"/>
+<rect x="125" y="63" width="110" height="84" stroke-width="2"/>
+<rect x="140" y="78" width="80" height="54" stroke="#7e9bad"/>
+</g>
+<g fill="#c6a773">
+<circle cx="70" cy="32" r="3"/>
+<circle cx="290" cy="178" r="3"/>
+<circle cx="90" cy="65" r="3"/>
+<circle cx="270" cy="145" r="3"/>
+</g>
+<text x="180" y="114" fill="#d6bd88" font-size="24" font-family="Georgia" text-anchor="middle">AI</text>
+</svg>

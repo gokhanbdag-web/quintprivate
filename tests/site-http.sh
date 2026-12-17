@@ -3,6 +3,12 @@ for lang in en fr de nl; do
   prefix="/$lang"; [[ "$lang" != en ]] || prefix=""
   expect "$(status "$base$prefix/")" 200
   grep -q 'class="hero"' "$body"
+  grep -Eq '/assets/css/home\.css\?v=[a-f0-9]{16}"' "$body"
+  grep -q 'src="/assets/home/district.svg"' "$body"
+  grep -q 'id="calendar"' "$body"
+  grep -q 'class="home-heading"' "$body"
+  grep -q 'class="information-grid"' "$body"
+  grep -q 'src="/assets/flags/nl.svg"' "$body"
   grep -q 'hreflang="nl-BE"' "$body"
   grep -q 'rel="canonical"' "$body"
   grep -q 'class="service-card"' "$body"
@@ -25,6 +31,7 @@ grep -q 'class="article-heading"' "$body"
 grep -q 'class="article-source"' "$body"
 grep -q 'Test publisher' "$body"
 expect "$(status "$base/contact")" 200
+if grep -q '/assets/css/home.css' "$body"; then echo "Homepage theme leaked into contact page" >&2; exit 1; fi
 grep -q 'class="contact-offices"' "$body"
 grep -q '85 Gresham Street, London, EC2V 7NQ' "$body"
 grep -q 'href="tel:+44203540611"' "$body"

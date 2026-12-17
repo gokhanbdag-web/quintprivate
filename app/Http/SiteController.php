@@ -50,6 +50,7 @@ final class SiteController
         }
         [$locale,$slug]=Locale::resolve($path);
         if($slug===null){Http::fail(404);return;}
+        if ($slug === '') { \Quint\Content\HomepageUpgrade::ensure($this->db); }
         $pages=new Pages($this->db);
         $site=new SiteData($this->db,$locale);
         $article=null;

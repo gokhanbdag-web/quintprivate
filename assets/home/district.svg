@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 460">
+<defs>
+<linearGradient id="sky" x2="0" y2="1">
+<stop stop-color="#1c3b54"/>
+<stop offset="1" stop-color="#091725"/>
+</linearGradient>
+<linearGradient id="glass" x2="1" y2="1">
+<stop stop-color="#36586d"/>
+<stop offset="1" stop-color="#10283c"/>
+</linearGradient>
+<pattern id="windows" width="21" height="24" patternUnits="userSpaceOnUse">
+<path d="M0 0H21M0 0V24" stroke="#a6bac7" stroke-opacity=".19"/>
+<rect x="5" y="5" width="11" height="14" fill="#b7a37b" opacity=".12"/>
+</pattern>
+<pattern id="lines" width="13" height="13" patternUnits="userSpaceOnUse">
+<path d="M0 0H13M0 0V13" stroke="#b6c6d2" stroke-opacity=".1"/>
+</pattern>
+</defs>
+<rect width="620" height="460" fill="url(#sky)"/>
+<circle cx="450" cy="110" r="125" fill="none" stroke="#c6a773" stroke-opacity=".23"/>
+<circle cx="450" cy="110" r="95" fill="none" stroke="#c6a773" stroke-opacity=".13"/>
+<path d="M0 360L620 180M0 410L620 225M0 460L620 270" stroke="#a1b1bd" opacity=".12"/>
+<path d="M-20 460V230L108 161V460Z" fill="#152e40"/>
+<path d="M-20 460V230L108 161V460Z" fill="url(#windows)"/>
+<path d="M100 460V123L240 56V460Z" fill="url(#glass)"/>
+<path d="M100 460V123L240 56V460Z" fill="url(#windows)"/>
+<path d="M240 56L311 106V460H240Z" fill="#0d2232"/>
+<path d="M240 56L311 106V460H240Z" fill="url(#lines)"/>
+<path d="M305 460V181L410 119V460Z" fill="#24465c"/>
+<path d="M305 460V181L410 119V460Z" fill="url(#windows)"/>
+<path d="M410 119L472 155V460H410Z" fill="#102a3b"/>
+<path d="M460 460V81L548 35V460Z" fill="url(#glass)"/>
+<path d="M460 460V81L548 35V460Z" fill="url(#windows)"/>
+<path d="M548 35L620 80V460H548Z" fill="#0e2434"/>
+<path d="M548 35L620 80V460H548Z" fill="url(#lines)"/>
+<path d="M100 123L240 56 311 106M460 81L548 35 620 80" stroke="#d0bb93" opacity=".8" fill="none"/>
+<path d="M20 390L100 335 155 355 228 275 288 295 350 220 412 245 485 147 590 92" fill="none" stroke="#d7be89" stroke-width="2" stroke-opacity=".85" stroke-dasharray="5 7"/>
+<circle cx="485" cy="147" r="4" fill="#e1c58c"/>
+<rect x="12" y="12" width="596" height="436" fill="none" stroke="#d7be89" opacity=".25"/>
+</svg>

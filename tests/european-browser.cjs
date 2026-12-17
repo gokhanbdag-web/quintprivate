@@ -74,11 +74,16 @@ const fs=require('node:fs');
    for(const [lang,marketPath] of routes){
     const root=lang==='en'?'/':'/'+lang+'/';
     assert.equal((await page.goto(origin+root)).status(),200);
-    assert.equal(await page.locator('.hero .equity-frame').count(),1);
+    assert.equal(await page.locator('.hero iframe').count(),0);
+    assert.equal(await page.locator('.hero .hero-art img[src="/assets/home/district.svg"]').count(),1);
+    assert.ok(await page.locator('.hero-art img').evaluate(async el=>{await el.decode();return el.clientWidth>0&&el.clientHeight>0;}));
+    assert.equal(await page.locator('.hero + .market-strip').count(),1);
+    assert.equal(await page.locator('.market-overview .market-index .equity-frame').count(),1);
+    assert.ok(await page.evaluate(()=>document.querySelector('.market-index').getBoundingClientRect().top>=document.querySelector('.market-strip').getBoundingClientRect().bottom));
     if(lang==='en'){
      await page.locator('#privacy-panel').waitFor();
      assert.equal(await page.locator('.equity-frame[src]').count(),2,'Both market frames exist before any choice');
-     await page.frameLocator('.hero .equity-frame').locator('#ci-widget').waitFor();
+     await page.frameLocator('.market-overview .market-index .equity-frame').locator('#ci-widget').waitFor();
      await page.locator('.market-strip').scrollIntoViewIfNeeded();
      await page.frameLocator('.market-strip .equity-frame').locator('#ci-widget').waitFor();
      assert.ok(externalRequests>=2,'Market frames actually request data before any choice');
@@ -109,15 +114,15 @@ const fs=require('node:fs');
     const asset=await page.locator('link[href^="/assets/css/site.css?v="]').getAttribute('href');
     assert.match(asset,/\?v=[a-f0-9]{16}$/);
     assert.ok((await page.request.get(origin+asset)).ok());
-    assert.ok(await page.locator('.hero .equity-frame').evaluate(el=>el.clientWidth>0&&Math.abs(el.getBoundingClientRect().width-el.parentElement.clientWidth)<=2&&el.clientHeight>=290),'Hero iframe must fill allocated area');
+    assert.ok(await page.locator('.market-overview .market-index .equity-frame').evaluate(el=>el.clientWidth>0&&Math.abs(el.getBoundingClientRect().width-el.parentElement.clientWidth)<=2&&el.clientHeight>=290),'Relocated index iframe must fill allocated area');
     assert.ok(await page.locator('.equity-ticker-scroll').evaluate(el=>el.querySelector('iframe').clientWidth>=900&&el.querySelector('iframe').clientHeight===62),'Ticker must not fall back to browser default 300x150');
     assert.ok(await page.locator('.market-strip').evaluate(el=>Math.abs(el.getBoundingClientRect().width-document.documentElement.clientWidth)<=2&&Math.abs(el.getBoundingClientRect().left)<=2),'Full viewport width ticker');
     const src=await page.locator('.market-strip iframe').getAttribute('src');
     const symbols=JSON.parse(decodeURIComponent(new URL(src).hash.slice(1))).symbols;
     assert.equal(symbols.length,40);assert.ok(symbols.every(s=>!s.proName.startsWith('CBOEEU:')));
-    await page.frameLocator('.hero .equity-frame').locator('#ci-widget').waitFor();
+    await page.frameLocator('.market-overview .market-index .equity-frame').locator('#ci-widget').waitFor();
     await page.frameLocator('.market-strip .equity-frame').locator('#ci-widget').waitFor();
-    await assertNoExternalNavigation(page,'.hero .equity-frame');
+    await assertNoExternalNavigation(page,'.market-overview .market-index .equity-frame');
     await assertNoExternalNavigation(page,'.market-strip .equity-frame');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
     assert.equal((await page.goto(origin+marketPath)).status(),200);
@@ -161,7 +166,7 @@ const fs=require('node:fs');
    actual.on('pageerror',e=>diagnostics.push(e.message.slice(0,250)));
    try{
     for(const [lang,marketPath] of routes){
-     for(const [url,kind,selector] of [[lang==='en'?'/':'/'+lang+'/','home','.hero .equity-frame'],[marketPath,'overview','.equity-widget-overview .equity-frame']]){
+     for(const [url,kind,selector] of [[lang==='en'?'/':'/'+lang+'/','home','.market-overview .market-index .equity-frame'],[marketPath,'overview','.equity-widget-overview .equity-frame']]){
       const loaded=new Set();
       const record=r=>{if(r.ok()&&r.url().startsWith('https://www.tradingview-widget.com/embed-widget/'))loaded.add(new URL(r.url()).pathname);};
       actual.on('response',record);

@@ -1,0 +1,164 @@
+/* Only the localized home page loads this stylesheet. Keep the site theme customizable. */
+body.quint-site {
+    --home-navy: var(--navy);
+    --home-deep: #071321;
+    --home-accent: #d7be89;
+    --home-cream: #f7f5f0;
+    --home-muted: #526374;
+    --home-line: #dfe4e8;
+    --home-pad: clamp(3.75rem, 7.2vw, 6.25rem);
+    line-height: 1.6;
+}
+body.home-navy { --home-navy:#0b1b2c }
+body.home-sans { --body:Arial,Helvetica,sans-serif }
+.container-xl { width:min(1240px, calc(100% - 80px)); max-width:none; padding-inline:0 }
+.utility, .site-footer { background:var(--home-deep); color:#c4cfdb }
+.utility { font-size:.74rem; letter-spacing:.02em }
+.utility-inner { min-height:36px }
+.utility-meta { flex-wrap:wrap }
+.site-header, .hero, .home-principles { background:var(--home-navy); color:#fff }
+.site-header { border-color:#ffffff1c }
+.nav-shell { min-height:84px; gap:24px }
+.nav-shell nav { min-width:0 }
+.main-nav { gap:10px clamp(12px,1.65vw,28px); flex-wrap:wrap; font-size:.8rem; letter-spacing:.01em }
+.main-nav a:hover, .site-footer a:hover { color:var(--home-accent) }
+.subnav ul a:hover { color:#735221 }
+.site-header .btn.site-dark { flex:none; color:#f1d3a0; border:1px solid var(--gold); padding:10px 19px; font-size:.81rem; border-radius:0; background:transparent }
+.site-header .btn.site-dark:hover { color:var(--home-deep); background:var(--home-accent) }
+.site-header .brand-with-logo { background:var(--white); padding:4px 10px }
+.site-footer .brand { display:inline-flex; align-items:center; gap:10px; color:white }
+.site-footer .brand-with-logo { box-sizing:content-box; max-width:calc(100% - 24px) }
+.home-mark { flex:none; height:auto }
+.quint-name { font:32px/.74 Georgia,serif; font-variant-caps:all-small-caps; letter-spacing:.1em; width:128px; padding-bottom:3px }
+.quint-name span { color:#d8c59b; font:13px/1 Arial,sans-serif; font-variant-caps:all-small-caps; letter-spacing:.2em; white-space:nowrap }
+.hero { padding:0 }
+.hero-grid { grid-template-columns:1.05fr .95fr; gap:35px; min-height:640px; padding:94px 0 88px }
+.hero-art { margin:0; min-width:0 }
+.hero-art img { display:block; width:100%; height:auto; box-shadow:0 20px 40px #0003 }
+.hero-art figcaption { display:flex; gap:1em; justify-content:space-between; margin-top:10px; color:#b0c1d0; font-size:.68rem; text-transform:uppercase; letter-spacing:.12em }
+.hero h1, .site-section h2 { font-weight:400; letter-spacing:-.035em; overflow-wrap:anywhere }
+.hero h1 { font-size:clamp(3.2rem,6.25vw,5.55rem); line-height:1.02; margin:0; text-wrap:balance }
+.hero h1 em { display:block; font-style:normal; color:var(--home-accent) }
+.hero-intro { color:#bfccd7; max-width:490px; margin:28px 0 0; font-size:1.05rem }
+.eyebrow { display:flex; gap:12px; align-items:center; color:#84652f; font-size:.72rem; letter-spacing:.19em; margin:0 0 15px }
+.eyebrow::before { content:""; background:currentColor; width:28px; height:1px; flex:none }
+.hero .eyebrow, .home-principles .eyebrow { color:var(--home-accent) }
+.hero .eyebrow { margin-bottom:27px }
+.home-actions { display:flex; flex-wrap:wrap; gap:16px; margin-top:35px }
+.home-actions .btn, .callout .btn { display:inline-flex; align-items:center; justify-content:center; gap:16px; padding:14px 23px; font-size:.83rem; font-weight:700; border-radius:0 }
+.home-actions .site-gold { background:#c6a773; border-color:#c6a773; color:#081726 }
+.home-actions .site-gold:hover { background:#e0c694 }
+.home-actions .home-secondary { color:#fff; border:1px solid #ffffff70 }
+.home-secondary:hover { background:#ffffff14 }
+.market-strip .equity-disabled { text-align:center; border:0; font-size:.85rem; padding:12px }
+.site-section { padding:var(--home-pad) 0; overflow-wrap:anywhere }
+.site-section h2 { font-size:clamp(2.2rem,4.3vw,3.8rem); line-height:1.12; text-wrap:balance }
+.home-heading { display:flex; align-items:end; justify-content:space-between; gap:30px; margin-bottom:40px }
+.home-heading h2, .home-heading p:last-child { margin:0 }
+.home-heading > p { max-width:360px; color:var(--home-muted); font-size:.93rem }
+.home-insights .service-grid { gap:22px }
+.home-insights .service-card { display:flex; flex-direction:column; padding:0; overflow:hidden; border:1px solid var(--home-line); border-radius:0 }
+.home-insights img { width:100%; height:auto; aspect-ratio:360/210; display:block }
+.insight-copy { padding:27px; display:flex; flex-direction:column; flex:1; gap:13px }
+.insight-copy > span { font-size:.68rem; text-transform:uppercase; letter-spacing:.12em; color:#80612c; font-weight:700 }
+.service-card h3, .information-grid h3 { font:700 1.18rem/1.3 var(--body); margin:0 }
+.service-card p { color:var(--home-muted); font-size:.9rem; margin:0 }
+.insight-copy a, .section-link { margin-top:auto; padding-top:12px; font-size:.82rem; font-weight:700; color:#745424; text-decoration:none }
+.insight-copy a:hover, .section-link:hover, .information-grid a:hover { text-decoration:underline }
+.home-calendar, .market-overview { background:var(--home-cream) }
+.home-calendar .container-xl, .market-feature { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:clamp(30px,5vw,70px); align-items:center }
+.home-calendar .home-heading { display:block; margin:0 }
+.home-calendar .home-heading > p { max-width:460px; margin-top:22px }
+.calendar-list { padding:12px 27px; background:var(--white); border:1px solid #e0ded7 }
+.calendar-row { display:grid; grid-template-columns:44px minmax(0,1fr) minmax(7em,30%); align-items:center; gap:16px; padding:19px 0; border-bottom:1px solid var(--home-line); font-size:.91rem }
+.calendar-row > span { display:grid; place-items:center; border:1px solid var(--home-line); min-height:38px; color:#80612c; font-weight:700 }
+.calendar-row small { display:block; color:var(--home-muted); font-size:.76rem }
+.calendar-row a, .calendar-list > p { color:var(--home-muted); font-size:.74rem }
+.calendar-row a { text-align:right; text-underline-offset:3px; padding-block:9px }
+.calendar-list > p { margin:13px 0 0 }
+.home-principles .home-heading > p, .home-principles .service-card p { color:#bbc9d5 }
+.home-principles .service-grid { gap:0; border-top:1px solid #ffffff38 }
+.home-principles .service-card { border:0; border-radius:0; background:none; padding:30px 30px 10px 0 }
+.home-principles .service-card + .service-card { border-left:1px solid #ffffff38; padding-left:30px }
+.home-principles .service-number { display:block; font:1.9rem var(--heading); color:var(--home-accent); margin-bottom:26px }
+.home-principles h3 { margin-bottom:14px }
+.market-feature { margin-bottom:60px }
+.market-index, .market-grid > * { min-width:0 }
+.market-chart, .news-card { border-radius:0 }
+.market-overview > .container-xl > h2 { font-size:clamp(1.9rem,3vw,2.8rem) }
+.home-news .section-link, .market-grid + .section-link { margin-top:12px }
+.home-info { padding-top:0 }
+.information-grid { display:grid; gap:18px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.information-grid article { padding:23px 25px; border:1px solid var(--home-line) }
+.information-grid h3 { font-size:1rem }
+.information-grid a, .site-footer nav a { text-decoration:none }
+.information-grid p { margin:8px 0 0; color:var(--home-muted); font-size:.85rem }
+.callout { background:#eae4d8; padding:65px 0; color:var(--home-navy) }
+.callout .container-xl { display:flex; align-items:center; justify-content:space-between; gap:30px }
+.callout h2 { font-size:clamp(2rem,4vw,3rem); margin:0 }
+.callout p { margin:10px 0 0; color:#515959 }
+.callout .btn { flex:none; max-width:100% }
+.footer-grid { grid-template-columns:1.35fr 1fr 1fr; gap:50px }
+.footer-grid h3 { font:700 .85rem var(--body); margin:18px 0 12px; color:#fff }
+.footer-grid p, .site-footer nav a { font-size:.82rem }
+.footer-bottom { font-size:.77rem; margin-top:40px }
+@media (max-width:1100px) {
+    .container-xl { width:calc(100% - 48px) }
+    .hero-grid { min-height:550px; padding:75px 0 }
+    .nav-shell { gap:16px }
+    .main-nav { gap:6px 14px }
+    .insight-copy { padding:20px }
+    .home-heading > p { max-width:315px }
+}
+@media (max-width:900px) {
+    .site-header .nav-shell { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto auto; padding:10px 0; min-height:72px }
+    .site-header .nav-shell nav { width:auto; border:0; order:3 }
+    .site-header .brand, .site-header .brand-with-logo { max-width:100%; justify-self:start; min-width:0 }
+    .site-header .brand-mark { max-width:100% }
+    .site-header .nav-shell .btn { max-width:none }
+    .mobile-nav > summary { font-size:0; min-width:44px; border:1px solid #ffffff60; justify-content:center; padding:0 }
+    .mobile-nav > summary::after { font-size:1.25rem }
+    .mobile-nav .main-nav { position:absolute; top:100%; inset-inline:0; z-index:6; background:var(--home-navy); padding:16px 24px; box-shadow:0 20px 25px #0003; align-items:stretch }
+    .mobile-nav .subnav ul { background:var(--steel); color:#fff }
+    .service-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .hero-grid { grid-template-columns:1fr 1fr; gap:24px }
+    .calendar-list { padding:12px 16px }
+    .calendar-row { gap:10px }
+    .home-actions { gap:10px }
+    .home-actions .btn { padding:12px 15px }
+    .home-principles .service-card, .home-principles .service-card + .service-card { padding:24px 16px }
+    .footer-grid { gap:22px }
+}
+@media (max-width:760px) {
+    .container-xl { width:calc(100% - 36px) }
+    .hero-grid, .service-grid, .information-grid, .home-calendar .container-xl, .market-feature, .footer-grid { grid-template-columns:minmax(0,1fr) }
+    .hero-grid { min-height:0; padding:65px 0 45px; gap:32px }
+    .hero h1 { font-size:clamp(2.6rem,11.4vw,4rem) }
+    .hero-intro { font-size:.97rem }
+    .hero-art figcaption { font-size:.6rem }
+    .home-heading, .callout .container-xl { display:block }
+    .home-heading { margin-bottom:25px }
+    .home-heading > p { margin-top:14px; max-width:none }
+    .home-principles .service-card, .home-principles .service-card + .service-card { padding:22px 0; border-left:0; border-bottom:1px solid #ffffff38 }
+    .home-principles .service-number { margin-bottom:10px }
+    .calendar-list { padding:8px 14px 16px }
+    .calendar-row { grid-template-columns:40px minmax(0,1fr); gap:0 12px; padding:14px 0 6px }
+    .calendar-row a { grid-column:2; text-align:left }
+    .callout .btn { margin-top:20px }
+    .callout { padding:48px 0 }
+    .footer-grid { gap:14px }
+}
+@media (max-width:560px) {
+    .site-header .nav-shell { gap:8px }
+    .site-header .nav-shell .btn { padding:9px 12px; font-size:.78rem }
+    .site-header .home-mark { width:34px }
+    .site-header .quint-name { font-size:27px; width:108px }
+    .site-header .quint-name span { font-size:11.5px }
+    .utility-meta { max-width:50% }
+    .utility-links { font-size:.68rem }
+}
+@media (max-width:375px) {
+    .site-header .home-mark { display:none }
+    .site-header .nav-shell .btn { padding:8px }
+    .home-actions .btn { width:100% }
+}
