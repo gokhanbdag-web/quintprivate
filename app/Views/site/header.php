@@ -7,10 +7,15 @@
 </div></div>
 <header class="site-header"><div class="container-xl nav-shell">
 <?php
+$headerBrand = true;
 require __DIR__.'/brand.php';
+unset($headerBrand);
 $navigation = $site->group('menus','location','header');
-$contactUrl = $isHome ? $homeLinks['contact'] : $site->pageUrl('contact');
-if ($isHome && $contactUrl !== '') {
+$contactUrl = $site->pageUrl('contact');
+$homeUrl = $site->pageUrl('home');
+$calendarLink = $homeUrl !== '' && $site->group('blocks','region','calendar') ? ($isHome ? '#calendar' : $homeUrl.'#calendar') : '';
+$informationLink = $homeUrl !== '' && $site->group('blocks','region','information') ? ($isHome ? '#information' : $homeUrl.'#information') : '';
+if ($contactUrl !== '') {
     // The contact button already serves the default leaf. Keep submenus and custom labels.
     $parents = array_column(array_column($navigation,'data'),'parent');
     $navigation = array_filter($navigation, static fn(array $item): bool =>
@@ -23,11 +28,11 @@ if ($isHome && $contactUrl !== '') {
         <summary><?= $e($site->label('navigation')) ?></summary>
         <ul class="main-nav">
             <?php $renderMenu($navigation); ?>
-            <?php if ($isHome && $calendar && $site->label('home.calendar') !== ''): ?>
-                <li><a href="#calendar"><?= $e($site->label('home.calendar')) ?></a></li>
+            <?php if ($calendarLink !== '' && $site->label('home.calendar') !== ''): ?>
+                <li><a href="<?= $e($calendarLink) ?>"><?= $e($site->label('home.calendar')) ?></a></li>
             <?php endif; ?>
-            <?php if ($isHome && $information && $site->label('home.legal') !== ''): ?>
-                <li><a href="#information"><?= $e($site->label('home.legal')) ?></a></li>
+            <?php if ($informationLink !== '' && $site->label('home.legal') !== ''): ?>
+                <li><a href="<?= $e($informationLink) ?>"><?= $e($site->label('home.legal')) ?></a></li>
             <?php endif; ?>
         </ul>
     </details>

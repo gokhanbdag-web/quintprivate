@@ -17,8 +17,9 @@
 <?php $isHome = $page['page_key'] === 'home'; if ($isHome): ?>
 <link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/home.css')) ?>">
 <?php endif; ?>
+<link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/header.css')) ?>">
 <script src="<?= $e(\Quint\Core\AssetVersion::url('/assets/js/site.js')) ?>" defer></script></head>
-<body class="quint-site<?= $isHome && strtolower($site->appearance['navy']) === '#101d30' ? ' home-navy' : '' ?><?= $isHome && $site->appearance['body_font'] === 'sans' ? ' home-sans' : '' ?>"><a class="skip-site" href="#main"><?= $e($site->label('skip')) ?></a>
+<body class="quint-site<?= strtolower($site->appearance['navy']) === '#101d30' ? ' site-default-navy' : '' ?><?= $site->appearance['body_font'] === 'sans' ? ' site-sans' : '' ?>"><a class="skip-site" href="#main"><?= $e($site->label('skip')) ?></a>
 <?php if ($isHome) { require __DIR__.'/home-data.php'; } ?>
 <?php require __DIR__.'/header.php'; ?>
 <main id="main">

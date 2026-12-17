@@ -2,6 +2,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs');
+const {verifySharedHeaders}=require('./shared-header.cjs');
 (async()=>{
  const browser=await chromium.launch({headless:true});
  const origin=process.env.QUINT_TEST_ORIGIN||'http://127.0.0.1:8099';
@@ -98,6 +99,7 @@ const fs=require('node:fs');
    if(label==='mobile'){await page.locator('.mobile-nav summary').click();assert.ok(await page.locator('.mobile-nav').evaluate(e=>e.open));}
    assert.deepEqual(errors,[]);await context.close();
   }
+  await verifySharedHeaders(browser,origin,out);
   console.log('Contact offices browser acceptance passed: desktop and mobile, four languages, icons, safe telephone links, form left and offices right, callback preserved.');
   console.log('Site browser acceptance passed: four languages, desktop/mobile, language navigation, no fabricated chart, contact forms.');
  }finally{await browser.close();}
