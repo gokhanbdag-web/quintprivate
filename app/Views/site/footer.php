@@ -8,7 +8,7 @@
                 <?php if ($item['text']['url'] !== ''): ?><a href="<?= $e($item['text']['url']) ?>"><?= $e($item['text']['title']) ?></a><?php endif; ?>
             <?php endforeach; ?>
         </div>
-        <?php if ($isHome): ?>
+
             <nav aria-label="<?= $e($site->label('home.explore')) ?>">
                 <h3><?= $e($site->label('home.explore')) ?></h3>
                 <ul>
@@ -17,9 +17,8 @@
                     <?php endforeach; ?>
                 </ul>
             </nav>
-        <?php endif; ?>
         <nav aria-label="<?= $e($site->label('navigation')) ?>">
-            <?php if ($isHome): ?><h3><?= $e($site->label('home.information')) ?></h3><?php endif; ?>
+            <h3><?= $e($site->label('home.information')) ?></h3>
             <ul><?php $renderMenu($site->group('menus','location','footer')); ?></ul>
         </nav>
     </div>

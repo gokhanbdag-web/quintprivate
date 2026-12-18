@@ -18,9 +18,15 @@
 <link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/home.css')) ?>">
 <?php endif; ?>
 <link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/header.css')) ?>">
+<link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/public.css')) ?>">
 <script src="<?= $e(\Quint\Core\AssetVersion::url('/assets/js/site.js')) ?>" defer></script></head>
 <body class="quint-site<?= strtolower($site->appearance['navy']) === '#101d30' ? ' site-default-navy' : '' ?><?= $site->appearance['body_font'] === 'sans' ? ' site-sans' : '' ?>"><a class="skip-site" href="#main"><?= $e($site->label('skip')) ?></a>
-<?php if ($isHome) { require __DIR__.'/home-data.php'; } ?>
+<?php
+$homeLinks = [];
+foreach (['markets', 'news', 'about', 'contact', 'privacy'] as $destination) {
+    $homeLinks[$destination] = $site->pageUrl($destination);
+}
+if ($isHome) { require __DIR__.'/home-data.php'; } ?>
 <?php require __DIR__.'/header.php'; ?>
 <main id="main">
 <?php if($page['page_key']==='home'){require __DIR__.'/home.php';}else{require __DIR__.'/page.php';} ?>

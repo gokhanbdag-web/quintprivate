@@ -55,6 +55,12 @@ final class EuropeanMarkets
         }
         if($kind!=='overview'){throw new \InvalidArgumentException('Unknown widget');}
         $items=[];foreach($symbols as $symbol=>$title){$items[]=['s'=>$symbol,'d'=>$title];}
-        return ['script'=>'embed-widget-market-overview.js','config'=>['colorTheme'=>'light','dateRange'=>'12M','locale'=>$locale,'largeChartUrl'=>'','isTransparent'=>false,'showFloatingTooltip'=>false,'showSymbolLogo'=>true,'showChart'=>true,'width'=>'100%','height'=>'100%','tabs'=>[['title'=>self::labels($locale)['sector'],'symbols'=>$items,'originalTitle'=>'European equity indices']]]];
+        $tabs=[['title'=>self::labels($locale)['sector'],'symbols'=>$items,'originalTitle'=>'European equity indices']];
+        if($stocks){
+            $shares=[];
+            foreach($stocks as $id=>$name){$shares[]=['s'=>$id,'d'=>$name];}
+            array_unshift($tabs,['title'=>['en'=>'Shares','fr'=>'Actions','de'=>'Aktien','nl'=>'Aandelen'][$locale],'symbols'=>$shares,'originalTitle'=>'Shares']);
+        }
+        return ['script'=>'embed-widget-market-overview.js','config'=>['colorTheme'=>'light','dateRange'=>'12M','locale'=>$locale,'largeChartUrl'=>'','isTransparent'=>false,'showFloatingTooltip'=>false,'showSymbolLogo'=>true,'showChart'=>true,'width'=>'100%','height'=>'100%','tabs'=>$tabs]];
     }
 }

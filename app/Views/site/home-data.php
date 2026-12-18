@@ -1,8 +1,4 @@
 <?php
-$homeLinks = [];
-foreach (['markets', 'news', 'about', 'contact', 'privacy'] as $destination) {
-    $homeLinks[$destination] = $site->pageUrl($destination);
-}
 $headings = array_column($site->group('blocks','region','home-headings'), 'text', 'key');
 $calendar = $site->group('blocks','region','calendar');
 $information = $site->group('blocks','region','information');

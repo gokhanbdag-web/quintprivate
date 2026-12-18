@@ -11,10 +11,11 @@
 <?php if(!empty($article['data']['imported_excerpt'])): ?><p class="small text-secondary"><?= $e(\Quint\Automation\SourceLicense::notice($locale)) ?></p><?php if(!empty($article['data']['publisher_notice'])): ?><p class="small text-secondary"><?= nl2br($e($article['data']['publisher_notice'])) ?></p><?php endif; ?><?php endif; ?>
 <footer class="article-source"><a href="<?= $e($article['data']['source_url']) ?>" rel="noopener noreferrer"><?= $e($article['data']['source'].' — '.$site->label('news.source')) ?> <span aria-hidden="true">↗</span></a></footer>
 </article></div></section>
+<?php elseif($page['page_key']==='about'): require __DIR__.'/about.php'; ?>
 <?php else: ?>
 <section class="inner-hero<?= $page['page_key']==='news'?' news-index-heading':($page['page_key']==='privacy'?' privacy-heading':'') ?>"><div class="container-xl"><h1><?= $e($page['title']) ?></h1></div></section>
 <section class="site-section"><div class="container-xl"><?php if($page['page_key']==='privacy'){require __DIR__.'/privacy-content.php';}else{ ?><article class="reading"><p><?= nl2br($e($page['body'])) ?></p></article><?php } ?>
-<?php if($page['page_key']==='markets'): ?><?php $widgetKind='overview';require __DIR__.'/equity-widget.php'; ?><?php endif; ?>
+<?php if($page['page_key']==='markets'): ?><?php require __DIR__.'/shares.php'; ?><?php endif; ?>
 <?php if($page['page_key']==='news'): $news=$site->news();require __DIR__.'/news.php';endif; ?>
 <?php if($page['page_key']==='contact'): require __DIR__.'/forms.php';endif; ?>
 
