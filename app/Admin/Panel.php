@@ -79,9 +79,9 @@ final class Panel
         if($section==='automation'&&$action==='run-news'){
             Audit::log($this->db,'run','automation','rss.import');
             $before=(new \Quint\Automation\NewsImporter($this->db))->countToday();
-            $result=\Quint\Automation\NewsRunner::manual($this->db);
+            $result=\Quint\Automation\NewsRunner::manual($this->db,null,$reason);
             $after=(new \Quint\Automation\NewsImporter($this->db))->countToday();
-            $_SESSION['news_run_notice']=['status'=>$result,'count'=>max(0,$after-$before)];
+            $_SESSION['news_run_notice']=['status'=>$result,'reason'=>$reason,'count'=>max(0,$after-$before)];
             return $path;
         }
         if($section==='site-maintenance'){

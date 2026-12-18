@@ -213,11 +213,41 @@ ok(NewsQuality::review($db)===1,'Low-quality imported story moved to draft');
 ok((int)(new Records($db))->get('news',$badId)['enabled']===0,'Review preserves editable draft');
 ok((int)$db->query('SELECT COUNT(*) FROM rss_imports')->fetchColumn()===$beforeCount,'Review preserves dedup and daily accounting');
 ok(NewsQuality::review($db)===0,'Review idempotent');
+// Reproduce a web deadline after one complete article and one segment of the next.
+$slice=new class($mm,$xml) implements Transport{
+    public int $calls=0;
+    public bool $stall=false;
+    public function __construct(private Transport $mm,private string $xml){}
+    public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+        if($this->stall){throw new RuntimeException('web_time_budget');}
+        if(parse_url($url,PHP_URL_HOST)==='example.test'){
+            return str_replace(['Fixture article','story-'],['Deadline article','deadline-story-'],$this->xml);
+        }
+        if(++$this->calls===8){throw new RuntimeException('web_time_budget');}
+        return $this->mm->request($url,$headers,$body,$maxBytes);
+    }
+};
+$startCount=$importer->countToday();$startCalls=$mm->calls;
+ok(NewsRunner::manual($db,$slice)==='continuing'&&$importer->countToday()===$startCount+1,'One article saved before timeout');
+ok(count((new \Quint\Automation\NewsDrafts($db))->pending())===1,'Interrupted second article retained');
+ok(NewsRunner::manual($db,$slice)==='success'&&$importer->countToday()===$startCount+7,'Remaining six articles resumed');
+ok($mm->calls===$startCalls+42,'Only missing translations requested across slices');
+$slice->stall=true;
+ok(NewsRunner::manual($db,$slice)==='time_limit','No progress must not automatically loop');
+echo "News deadline recovery passed: one plus six, no duplicate calls, stall stopped\n";
 // Exhausted MyMemory capacity leaves a durable original and completed pieces; reset resumes without repeating them.
 $records=new Records($db);
 $pendingNames=array_fill_keys(\Quint\Core\Locale::ALL,['title'=>'Quota fixture']);
 $pendingId=$records->save('rss',0,['record_key'=>'quota-resume','enabled'=>'1','data'=>['url'=>'https://quota.example/feed','language'=>'en','category'=>'markets','rights'=>'1'],'t'=>$pendingNames]);
+$mixed=new class implements Transport{
+    public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+        if(parse_url($url,PHP_URL_HOST)==='quota.example'){throw new RuntimeException('dns_failed');}
+        return '<rss><channel/></rss>';
+    }
+};
+ok(NewsRunner::manual($db,$mixed)==='partial','One unavailable feed must not fail a healthy scan');
 $db->exec("UPDATE admin_records SET enabled=0 WHERE section='rss' AND id<>".$pendingId);
+ok(NewsRunner::manual($db,$mixed,$why)==='failed'&&$why==='feed_failed','All feeds unavailable must remain a failure');
 $quotaXml='<rss><channel><item><title>Quota financial story</title><link>https://quota.example/story</link><description>The central bank published new economic projections and discussed investment conditions after reviewing the latest financial results.</description><pubDate>'.$date.'</pubDate></item></channel></rss>';
 $qt=new class($mm,$quotaXml) implements Transport{
     public bool $empty=false;
@@ -234,7 +264,7 @@ ok(count($pending)===1&&$mm->calls===$before+1,'Quota exhaustion commits exactly
 $draftId=$pending[0];$draft=$records->get('news',$draftId);
 ok((int)$draft['enabled']===0&&!empty($draft['translations']['fr']['title'])&&$draft['translations']['fr']['body']==='','Partial fields stored in disabled actual news record');
 foreach(\Quint\Core\Locale::ALL as $locale){ok(!in_array($draftId,array_column((new SiteData($db,$locale))->news(),'id'),true),'Pending article not public '.$locale);}
-$before=$mm->calls;NewsJob::run($db,$qt);ok($mm->calls===$before&&$drafts->pending()===[$draftId],'Exhausted quota does not retry translated parts');
+$before=$mm->calls;ok(NewsRunner::manual($db,$qt)==='quota','Quota pause must stop continuation');ok($mm->calls===$before&&$drafts->pending()===[$draftId],'Exhausted quota does not retry translated parts');
 $qt->empty=true;$q->execute(['0',$key]);NewsJob::run($db,$qt);
 ok($mm->calls===$before+5&&$drafts->pending()===[]&&(int)$records->get('news',$draftId)['enabled']===1,'Quota reset resumes missing five pieces and publishes same record even after RSS removal');
 $completed=$records->get('news',$draftId);

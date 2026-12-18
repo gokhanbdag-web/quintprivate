@@ -7,12 +7,12 @@ use Quint\Admin\Records;
 
 final class NewsJob
 {
-    public static function run(PDO $db,?Transport $transport=null):void
+    public static function run(PDO $db,?Transport $transport=null,?NewsDrafts $drafts=null):string
     {
         NewsQuality::review($db);
         $settings=new Settings($db);$news=$settings->get('news-settings');
-        if(!$news['enabled']){return;}
-        $importer=new NewsImporter($db);$drafts=new NewsDrafts($db);
+        if(!$news['enabled']){return 'disabled';}
+        $importer=new NewsImporter($db);$web=$drafts!==null;$drafts??=new NewsDrafts($db);
         $translation=$settings->get('translation',true);
         if(!$translation['enabled']){Events::log($db,'rss','translation_disabled');throw new \RuntimeException('translation_disabled');}
         $http=$transport??new HttpClient();
@@ -22,9 +22,9 @@ final class NewsJob
             $draft=$drafts->get($id);
             if(!$draft){continue;}
             try{if($drafts->resume($draft,$translator)){Events::log($db,'rss','imported');}}
-            catch(\Throwable $e){if(self::translationFailure($db,$e)){return;}throw $e;}
+            catch(\Throwable $e){if(self::translationFailure($db,$e)){return 'quota';}throw $e;}
         }
-        $records=new Records($db);$failed=false;$eligible=false;$queues=[];
+        $records=new Records($db);$failed=false;$healthy=false;$eligible=false;$queues=[];
         foreach(SourceRotation::sources($db) as $ref){
             $id=(int)$ref['id'];$source=$records->get('rss',$id);
             if(!$source||!$source['enabled']||empty($source['payload']['rights'])){continue;}
@@ -40,7 +40,7 @@ final class NewsJob
                 $source=$queue['source'];
                 if($queue['items']===null){
                     $started=microtime(true);
-                    try{$queue['items']=FeedParser::parse($http->request($source['url']));SourceHealth::feed($db,$id,$source,true,count($queue['items']),'import',[],(int)round((microtime(true)-$started)*1000));}
+                    try{$queue['items']=FeedParser::parse($http->request($source['url']));$healthy=true;SourceHealth::feed($db,$id,$source,true,count($queue['items']),'import',[],(int)round((microtime(true)-$started)*1000));}
                     catch(\Throwable $e){
                         if($e->getMessage()==='web_time_budget'){throw $e;}
                         SourceHealth::feed($db,$id,$source,false,0,'import',SourceHealth::diagnostic($e),(int)round((microtime(true)-$started)*1000));Events::log($db,'rss','feed_failed');$failed=true;$queue['done']=true;continue;
@@ -67,7 +67,7 @@ final class NewsJob
                     try{
                         $draft=$drafts->begin($id,$item,$source);
                         if($draft&&$drafts->resume($draft,$translator)){Events::log($db,'rss','imported');break;}
-                    }catch(\Throwable $e){if(self::translationFailure($db,$e)){return;}throw $e;}
+                    }catch(\Throwable $e){if(self::translationFailure($db,$e)){return 'quota';}throw $e;}
                 }
                 $queue['done']=!isset($queue['items'][$queue['offset']]);
                 if(!$queue['done']){$remaining=true;}
@@ -75,7 +75,8 @@ final class NewsJob
             unset($queue);
         }while($remaining);
         unset($queue);
-        if($failed){throw new \RuntimeException('feed_failed');}
+        if($failed&&(!$web||(!$healthy&&!$drafts->madeProgress()))){throw new \RuntimeException('feed_failed');}
+        return $failed?'partial':'success';
     }
     private static function translationFailure(PDO $db,\Throwable $e):bool
     {

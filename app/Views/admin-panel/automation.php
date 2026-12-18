@@ -8,8 +8,34 @@
 <section class="panel-card mb-3"><h2>News import</h2>
 <p>Visitor-triggered news import: <strong><?= $data['news_settings']['visitor_scheduler']?'Enabled':'Disabled' ?></strong>. When enabled, successful home and news page visits can run due news imports without cron. No visits means no automatic web run. CLI cron remains supported.</p>
 <p>Last successful run (UTC): <?= $e((string)($data['last_news_success']?:'Not run')) ?>.</p>
-<?php if($data['news_run_notice']): $result=$data['news_run_notice']['status'];$messages=['success'=>'News import finished. New imports: '.(int)$data['news_run_notice']['count'].'. Check News articles and pending translation drafts.','failed'=>'News import failed or reached a time limit. Check the latest automation events; completed imports are retained.','disabled'=>'Enable automatic news in News automation settings first.','busy'=>'Another news import is already running.']; ?><p role="status" class="alert <?= $result==='success'?'alert-success':'alert-warning' ?>"><?= $e($messages[$result]??'News import did not run.') ?></p><?php endif; ?>
-<form method="post" action="/admin/automation"><input type="hidden" name="csrf" value="<?= $e($csrf) ?>"><button class="btn btn-primary" name="action" value="run-news">Run News Import Now</button> <a class="btn btn-outline-secondary" href="/admin/news-settings">News automation settings</a></form>
+<?php if($data['news_run_notice']):
+$notice=$data['news_run_notice'];$result=$notice['status'];
+$errors=[
+    'no_sources'=>'No enabled RSS source has confirmed publication rights.',
+    'feed_failed'=>'No RSS feed could be read. Check RSS sources.',
+    'translation_disabled'=>'Translation is disabled. Check translation settings.',
+    'mymemory_response_failed'=>'MyMemory did not return a usable translation.',
+    'rate_limit'=>'The translation service is limiting requests. Try again later.',
+    'provider_timeout'=>'The translation service timed out.',
+    'transport'=>'The translation service request failed.',
+    'translation_incomplete'=>'The translation service returned incomplete text.',
+    'f0_not_verified'=>'Azure F0 verification failed.',
+    'f0_verification_unconfigured'=>'Azure F0 verification is not configured.'
+];
+$messages=[
+    'success'=>'News import finished. Check News articles and pending translation drafts.',
+    'continuing'=>'Progress saved. Keep this page open to continue automatically.',
+    'time_limit'=>'Time limit reached without translation progress. Check RSS sources and retry manually.',
+    'partial'=>'Scan finished with RSS errors. Check RSS sources for details.',
+    'quota'=>'Translation capacity reached. Pending drafts will resume on a run after capacity returns.',
+    'failed'=>$errors[$notice['reason']??'']??'News import stopped. Check the latest automation events.',
+    'disabled'=>'Enable automatic news in News automation settings first.',
+    'busy'=>'Another news import is already running.'
+]; ?>
+<p role="status" class="alert <?= $result==='success'?'alert-success':($result==='continuing'?'alert-info':'alert-warning') ?>"><?= $e($messages[$result]??'News import did not run.') ?> New imports this request: <?= (int)$notice['count'] ?>.</p>
+<?php if($result==='continuing'): ?><button type="button" hidden class="btn btn-outline-secondary mb-2" data-stop-news>Stop automatic continuation</button><?php endif; ?>
+<?php endif; ?>
+<form method="post" action="/admin/automation"><input type="hidden" name="csrf" value="<?= $e($csrf) ?>"><button class="btn btn-primary" name="action" value="run-news" data-run-news>Run News Import Now</button> <a class="btn btn-outline-secondary" href="/admin/news-settings">News automation settings</a></form>
 <?php if($data['news_review_count']!==null): ?><p role="status">Moved <?= (int)$data['news_review_count'] ?> incomplete imported articles to draft for review. No records deleted.</p><?php endif; ?>
 <form method="post" action="/admin/automation" class="mt-2"><input type="hidden" name="csrf" value="<?= $e($csrf) ?>"><button class="btn btn-outline-secondary" name="action" value="review-news">Review incomplete imported news</button> <a href="/admin/news">News articles</a></form>
 <p class="small text-secondary mt-2 mb-0">Manual runs have no cooldown or article cap. The shared job lock prevents overlap. Translation quotas remain enforced; incomplete translations are kept as disabled drafts and resumed automatically. Auto-publication requires all four languages and valid source permission.</p>

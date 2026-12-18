@@ -9,15 +9,31 @@ use Quint\Jobs\Scheduler;
 final class NewsRunner
 {
     // The web path never executes SMTP, maintenance or market jobs.
-    private static function scheduler(PDO $db,?Transport $transport=null):Scheduler
+    private static function scheduler(PDO $db,?Transport $transport=null,?string &$reason=null):Scheduler
     {
         $http=$transport??new HttpClient(microtime(true)+40);
-        return new Scheduler($db,['rss.import'=>static function()use($db,$http):void{NewsJob::run($db,$http);}]);
+        return new Scheduler($db,['rss.import'=>static function()use($db,$http,&$reason):string{
+            $drafts=new NewsDrafts($db);
+            try{return NewsJob::run($db,$http,$drafts);}
+            catch(\Throwable $e){
+                $code=$e->getMessage();
+                if($code==='web_time_budget'){
+                    return $drafts->madeProgress()?'continuing':'time_limit';
+                }
+                if($e instanceof HttpFailure){
+                    $reason=$e->status===429?'rate_limit':($e->kind==='timeout'?'provider_timeout':'transport');
+                }elseif(in_array($code,['translation_disabled','no_sources','feed_failed','mymemory_response_failed','translation_incomplete','f0_not_verified','f0_verification_unconfigured'],true)){
+                    $reason=$code;
+                }
+                throw $e;
+            }
+        }]);
     }
-    public static function manual(PDO $db,?Transport $transport=null):string
+    public static function manual(PDO $db,?Transport $transport=null,?string &$reason=null):string
     {
+        $reason=null;
         Setup::sync($db);
-        return self::scheduler($db,$transport)->runOne('rss.import',true);
+        return self::scheduler($db,$transport,$reason)->runOne('rss.import',true);
     }
     public static function visitorDue(PDO $db):bool
     {
