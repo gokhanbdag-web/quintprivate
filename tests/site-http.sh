@@ -27,7 +27,8 @@ for lang in en fr de nl; do
   grep -q 'id="calendar"' "$body"
   grep -q 'class="home-heading"' "$body"
   grep -q 'class="information-grid"' "$body"
-  grep -q 'src="/assets/flags/nl.svg"' "$body"
+  grep -q 'class="flag-nl" aria-hidden="true"' "$body"
+  if grep -q '/assets/flags/nl.svg' "$body"; then exit 1; fi
   grep -q 'hreflang="nl-BE"' "$body"
   grep -q 'rel="canonical"' "$body"
   grep -q 'class="service-card"' "$body"

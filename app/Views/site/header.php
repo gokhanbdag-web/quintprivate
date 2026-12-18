@@ -1,9 +1,18 @@
-<?php require __DIR__.'/menu.php';$names=['en'=>'English','fr'=>'Français','de'=>'Deutsch','nl'=>'Nederlands'];$flags=['en'=>'gb','fr'=>'fr','de'=>'de','nl'=>'nl']; ?>
+<?php require __DIR__.'/menu.php';$names=['en'=>'English','fr'=>'Français','de'=>'Deutsch','nl'=>'Nederlands'];
+$renderFlag = static function (string $language) use ($e): void {
+    if ($language === 'nl') {
+        echo '<span class="flag-nl" aria-hidden="true"></span>';
+        return;
+    }
+    $flags = ['en'=>'gb', 'fr'=>'fr', 'de'=>'de'];
+    ?><img width="20" height="14" src="/assets/flags/<?= $e($flags[$language]) ?>.svg" alt=""><?php
+};
+?>
 <div class="utility"><div class="container-xl utility-inner">
 <ul class="utility-links"><?php $renderMenu($site->group('menus','location','utility')); ?></ul>
 <div class="utility-meta"><?php foreach($site->records('header') as $entry): ?><span><?= $e($entry['text']['title']) ?><?php if($entry['text']['body']!==''): ?> · <?= $e($entry['text']['body']) ?><?php endif; ?><?php if($entry['text']['url']!==''&&$entry['text']['button']!==''): ?> <a href="<?= $e($entry['text']['url']) ?>"><?= $e($entry['text']['button']) ?></a><?php endif; ?></span><?php endforeach; ?>
-<details class="language-menu"><summary aria-label="<?= $e($site->label('language')) ?>"><img width="20" height="14" src="/assets/flags/<?= $e($flags[$locale]) ?>.svg" alt=""> <?= $e(strtoupper($locale)) ?></summary>
-<ul><?php foreach($alternatives as $alt): $l=$alt['locale']; ?><li><a lang="<?= $e(\Quint\Core\Locale::HTML[$l]) ?>" href="<?= $e(\Quint\Core\Locale::url($l,$alt['slug'])) ?>" <?= $locale===$l?'aria-current="true"':'' ?>><img width="20" height="14" src="/assets/flags/<?= $e($flags[$l]) ?>.svg" alt=""> <?= $e($names[$l]) ?></a></li><?php endforeach; ?></ul></details></div>
+<details class="language-menu"><summary aria-label="<?= $e($site->label('language')) ?>"><?php $renderFlag($locale); ?> <?= $e(strtoupper($locale)) ?></summary>
+<ul><?php foreach($alternatives as $alt): $l=$alt['locale']; ?><li><a lang="<?= $e(\Quint\Core\Locale::HTML[$l]) ?>" href="<?= $e(\Quint\Core\Locale::url($l,$alt['slug'])) ?>" <?= $locale===$l?'aria-current="true"':'' ?>><?php $renderFlag($l); ?> <?= $e($names[$l]) ?></a></li><?php endforeach; ?></ul></details></div>
 </div></div>
 <header class="site-header"><div class="container-xl nav-shell">
 <?php
