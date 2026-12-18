@@ -44,3 +44,37 @@ body.site-sans .site-footer{font-family:Arial,Helvetica,sans-serif;--body:Arial,
 @media(max-width:1100px){.site-footer>.container-xl{width:calc(100% - 48px)}}
 @media(max-width:900px){.footer-grid{gap:22px}.qp-board,.qp-topics{grid-template-columns:minmax(0,1fr)}.site-header .brand:has(.quint-logo){min-width:0;max-width:100%;width:210px}.site-header .quint-logo{width:100%}}
 @media(max-width:760px){.site-footer>.container-xl{width:calc(100% - 36px)}.footer-grid,.qp-about>.container-xl,.qp-intro{grid-template-columns:minmax(0,1fr);gap:16px}.qp-about img{max-height:210px;object-fit:cover}.qp-filter input,.qp-filter select{flex-basis:100%;width:100%}.qp-stock{grid-template-columns:4rem minmax(0,1fr) 1rem;padding:10px 6px}.qp-guide h2{font-size:1.8rem}}
+
+/* Page progress and return control */
+.qp-top {
+  --edge:clamp(16px,2vw,32px);
+  position:fixed;
+  z-index:90;
+  right:max(var(--edge),env(safe-area-inset-right));
+  bottom:calc(var(--privacy-reserve,0px) + max(var(--edge),env(safe-area-inset-bottom)));
+  width:clamp(54px,5vw,66px);
+  aspect-ratio:1;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(circle at 32% 20%,#264561,#0d2036 53%,#06111f 90%);
+  box-shadow:inset 0 0 0 1px #d9b87888,0 5px 14px #02122540,0 14px 32px #02122522;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.qp-top[hidden]{display:none}
+.qp-top svg{display:block;width:100%;pointer-events:none}
+.qp-top:focus-visible{outline:3px solid #f6ce83;outline-offset:3px;box-shadow:0 0 0 7px #0d2036}
+.footer-bottom{padding-inline-end:80px}
+@media(prefers-reduced-motion:no-preference){
+  .qp-top{animation:qp-arrive .48s cubic-bezier(.2,.8,.2,1) backwards;transition:box-shadow .3s}
+  .qp-top .qp-meridian,.qp-top .qp-orbit{transform-origin:32px 33px}
+  .qp-top .qp-meridian{animation:qp-turn .85s ease-out}
+  .qp-top .qp-orbit{transition:transform .65s cubic-bezier(.2,.85,.25,1)}
+  .qp-top:is(:hover,:focus-visible) .qp-orbit{transform:rotate(180deg)}
+  .qp-top:is(:hover,:focus-visible) .qp-ascent{animation:qp-rise .62s ease-in-out both}
+  .qp-top:active .qp-ascent{opacity:.8}
+  @keyframes qp-arrive{from{opacity:0;transform:translateY(14px) scale(.78)}}
+  @keyframes qp-turn{0%{transform:scaleX(-1.75)}50%{transform:scaleX(0)}}
+  @keyframes qp-rise{35%{transform:translateY(3px)}75%{transform:translateY(-5px)}100%{transform:translateY(-2px)}}
+}

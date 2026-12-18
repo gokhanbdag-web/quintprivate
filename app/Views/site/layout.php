@@ -33,5 +33,6 @@ if ($isHome) { require __DIR__.'/home-data.php'; } ?>
 </main>
 <?php require __DIR__.'/exchange-logos.php'; ?>
 <?php require __DIR__.'/footer.php'; ?>
+<?php require __DIR__.'/back-to-top.php'; ?>
 <?php $privacyVersion=$site->privacyPreferences['version'];require __DIR__.'/privacy-panel.php'; ?>
 </body></html>
