@@ -14,6 +14,8 @@ body.site-sans .utility, body.site-sans .site-header { font-family:Arial,Helveti
 .utility-links a, .main-nav a { text-decoration:none }
 .language-menu { position:relative }
 .language-menu summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px }
+/* Keep the selector above the open dropdown's shadow. */
+.language-menu[open] summary { position:relative; z-index:9 }
 .language-menu summary::after { content:'▾'; font-size:.7em }
 .language-menu ul { position:absolute; right:0; top:100%; background:var(--white); color:var(--navy); z-index:8; min-width:170px; box-shadow:0 8px 24px #0002; border:1px solid #d9dfe5; padding:8px }
 .language-menu a { display:flex; gap:8px; padding:8px; text-decoration:none }
