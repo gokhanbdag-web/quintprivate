@@ -78,10 +78,30 @@ final class Panel
         }
         if($section==='automation'&&$action==='run-news'){
             Audit::log($this->db,'run','automation','rss.import');
-            $before=(new \Quint\Automation\NewsImporter($this->db))->countToday();
-            $result=\Quint\Automation\NewsRunner::manual($this->db,null,$reason);
-            $after=(new \Quint\Automation\NewsImporter($this->db))->countToday();
-            $_SESSION['news_run_notice']=['status'=>$result,'reason'=>$reason,'count'=>max(0,$after-$before)];
+            // The shared site session must not serialize other tabs behind network I/O.
+            $uid=$_SESSION['uid'];$csrf=Http::post('csrf');$sid=session_id();
+            if(!session_write_close()){throw new \RuntimeException('Cannot release session');}
+            try{
+                $before=(new \Quint\Automation\NewsImporter($this->db))->countToday();
+                $result=\Quint\Automation\NewsRunner::manual($this->db,null,$reason);
+                $stats=\Quint\Automation\NewsDailyQuota::stats($this->db);
+                $notice=['status'=>$result,'reason'=>$reason,'count'=>max(0,$stats['used']-$before)];
+            }finally{
+                // Reload current state. Never write the old session snapshot over a logout or a new login.
+                if(!session_start(['use_cookies'=>false])||session_id()!==$sid||($_SESSION['uid']??null)!==$uid||!Session::valid($csrf)){
+                    Http::fail(403);return null;
+                }
+            }
+            if(Http::post('mode')==='background'){
+                $provider=(new Settings($this->db))->get('translation')['provider'];
+                $usage=$provider==='mymemory'?\Quint\Automation\MyMemoryTranslator::usage($this->db):
+                    (int)$this->db->query("SELECT reserved_chars FROM translation_usage WHERE month_key=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m')")->fetchColumn();
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['status'=>$result,'message'=>NewsNotice::message($notice),'count'=>$notice['count'],
+                    'used'=>$stats['used'],'pending'=>$stats['pending'],'usage'=>number_format($usage)],JSON_THROW_ON_ERROR);
+                return null;
+            }
+            $_SESSION['news_run_notice']=$notice;
             return $path;
         }
         if($section==='site-maintenance'){
