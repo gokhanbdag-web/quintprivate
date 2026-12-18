@@ -2,6 +2,16 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs');
+const {setTimeout:delay}=require('node:timers/promises');
+
+// Poll from Node so the page's CSP can continue to prohibit eval.
+async function waitUntil(check,message){
+ const deadline=Date.now()+5000;
+ while(!await check()){
+  if(Date.now()>=deadline)assert.fail(message);
+  await delay(40);
+ }
+}
 const {verifySharedHeaders}=require('./shared-header.cjs');
 (async()=>{
  const browser=await chromium.launch({headless:true});
@@ -116,7 +126,7 @@ const {verifySharedHeaders}=require('./shared-header.cjs');
      const halfway=await offset();
      assert.ok(halfway>0&&halfway<100);
      await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
-     await page.waitForFunction(()=>Number(document.querySelector('.qp-progress').getAttribute('stroke-dashoffset'))<1);
+     await waitUntil(async()=>await offset()<1,'Progress ring did not reach the end');
      assert.ok(await offset()<halfway);
      if(keyboard){
       await topButton.focus();
@@ -126,7 +136,7 @@ const {verifySharedHeaders}=require('./shared-header.cjs');
       await page.screenshot({path:path.join(out,label+'-return.png'),animations:'disabled'});
       await topButton.click();
      }
-     await page.waitForFunction(()=>window.scrollY===0);
+     await waitUntil(()=>page.evaluate(()=>window.scrollY===0),'Did not return to the top');
      await topButton.waitFor({state:'hidden'});
      if(keyboard)assert.ok(await page.locator('.skip-site').evaluate(a=>a===document.activeElement));
      await page.emulateMedia({reducedMotion:null});
