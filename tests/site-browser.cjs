@@ -42,13 +42,12 @@ const {verifySharedHeaders}=require('./shared-header.cjs');
     assert.equal(await page.locator('.home-principles .service-card').count(),3);
     assert.equal(await page.locator('.information-grid article').count(),4);
     assert.equal(await page.locator('.calendar-list a[href^="https://"][rel~="noopener"]').count(),4);
-    assert.equal(await page.locator('.language-menu a[lang="nl-BE"] img').getAttribute('src'),'/assets/flags/nl.svg');
+    assert.equal(await page.locator('.language-menu a[lang="nl-BE"] .flag-nl[aria-hidden="true"]').count(),1);
+    assert.equal(await page.locator('.language-menu img[src*="nl.svg"]').count(),0);
     if(lang==='nl'){
      const menu=page.locator('.language-menu');
-     await menu.locator('summary').click();
-     for(const selector of ['summary img','a[lang="nl-BE"] img']){
-      const flag=menu.locator(selector);
-      await flag.evaluate(img=>img.decode());
+     async function checkFlag(selector){
+      const flag=menu.locator(selector+' .flag-nl');
       const screenshot=await flag.screenshot({animations:'disabled'});
       const stripes=await page.evaluate(async encoded=>{
        const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
@@ -61,8 +60,17 @@ const {verifySharedHeaders}=require('./shared-header.cjs');
       },screenshot.toString('base64'));
       assert.deepEqual(stripes,[[174,28,40,255],[255,255,255,255],[33,70,139,255]],label+' '+selector);
      }
-     await page.screenshot({path:path.join(out,label+'-nl-flag.png'),animations:'disabled'});
-     await menu.locator('summary').click();
+     for(const colorScheme of ['light','dark']){
+      await page.emulateMedia({colorScheme});
+      await checkFlag('summary');
+      await page.screenshot({path:path.join(out,label+'-nl-'+colorScheme+'-closed.png'),animations:'disabled'});
+      await menu.locator('summary').click();
+      await checkFlag('summary');
+      await checkFlag('a[lang="nl-BE"]');
+      await page.screenshot({path:path.join(out,label+'-nl-'+colorScheme+'-open.png'),animations:'disabled'});
+      await menu.locator('summary').click();
+     }
+     await page.emulateMedia({colorScheme:null});
      console.log('Dutch flag RGB checks passed: '+label);
     }
     assert.equal(await page.locator('main a[href="#"],main [data-topic],.preview-note').count(),0);
