@@ -17,8 +17,11 @@ final class MyMemoryTranslator
         $q=$db->prepare('SELECT setting_value FROM settings WHERE setting_key=?');$q->execute([self::usageKey()]);
         return (int)$q->fetchColumn();
     }
+    private static function providerQuotaKey():string{return 'mymemory-provider-quota.'.gmdate('Y-m-d');}
     private function reserve(int $bytes):void
     {
+        $q=$this->db->prepare('SELECT 1 FROM settings WHERE setting_key=?');$q->execute([self::providerQuotaKey()]);
+        if($q->fetchColumn()){throw new \RuntimeException('quota_exhausted');}
         $limit=self::dailyLimit($this->settings);$key=self::usageKey();
         if($bytes<1||$bytes>$limit){throw new \RuntimeException('quota_exhausted');}
         $this->db->beginTransaction();
@@ -56,11 +59,21 @@ final class MyMemoryTranslator
     private function decode(string $response):string
     {
         $data=json_decode($response,true,512,JSON_THROW_ON_ERROR);
+        if(!empty($data['quotaFinished'])){
+            $q=$this->db->prepare("INSERT IGNORE INTO settings(setting_key,setting_value) VALUES (?,'1')");$q->execute([self::providerQuotaKey()]);
+            throw new \RuntimeException('quota_exhausted');
+        }
         $value=$data['responseData']['translatedText']??null;
         if((int)($data['responseStatus']??0)!==200||!empty($data['quotaFinished'])||!is_string($value)||trim($value)===''){throw new \RuntimeException('mymemory_response_failed');}
         $value=trim(html_entity_decode($value,ENT_QUOTES|ENT_HTML5,'UTF-8'));
         if($value===''||!preg_match('//u',$value)||preg_match('/MYMEMORY WARNING|QUERY LENGTH LIMIT EXCEED/i',$value)){throw new \RuntimeException('mymemory_response_failed');}
         return $value;
+    }
+    public function translatePart(string $from,string $to,string $text):string
+    {
+        if(empty($this->settings['enabled'])||!in_array($from,Locale::ALL,true)||!in_array($to,Locale::ALL,true)||$from===$to||strlen($text)>500){throw new \RuntimeException('translation_disabled');}
+        $this->reserve(strlen($text));
+        return $this->decode($this->http->request($this->url($from,$to,$text)));
     }
     public function translate(string $from,string $title,string $summary):array
     {

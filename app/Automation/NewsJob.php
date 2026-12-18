@@ -12,12 +12,18 @@ final class NewsJob
         NewsQuality::review($db);
         $settings=new Settings($db);$news=$settings->get('news-settings');
         if(!$news['enabled']){return;}
-        $limit=min(5,(int)$news['daily_limit']);$importer=new NewsImporter($db);
-        if($importer->countToday()>=$limit){Events::log($db,'rss','daily_limit_reached');return;}
+        $importer=new NewsImporter($db);$drafts=new NewsDrafts($db);
         $translation=$settings->get('translation',true);
         if(!$translation['enabled']){Events::log($db,'rss','translation_disabled');throw new \RuntimeException('translation_disabled');}
         $http=$transport??new HttpClient();
         $translator=$translation['provider']==='mymemory'?new MyMemoryTranslator($db,$translation,$http):new AzureTranslator($db,$translation,$http);
+        // Resume the oldest eligible draft before scanning new feed entries, even if the item aged out of the feed.
+        foreach($drafts->pending() as $id){
+            $draft=$drafts->get($id);
+            if(!$draft){continue;}
+            try{if($drafts->resume($draft,$translator)){Events::log($db,'rss','imported');}}
+            catch(\Throwable $e){if(self::translationFailure($db,$e)){return;}throw $e;}
+        }
         $records=new Records($db);$failed=false;$eligible=false;$queues=[];
         foreach(SourceRotation::sources($db) as $ref){
             $id=(int)$ref['id'];$source=$records->get('rss',$id);
@@ -29,7 +35,6 @@ final class NewsJob
         do{
             $remaining=false;
             foreach($queues as $id=>&$queue){
-                if($importer->countToday()>=$limit){break 2;}
                 if($queue['done']){continue;}
                 SourceRotation::attempted($db,$id);
                 $source=$queue['source'];
@@ -60,10 +65,9 @@ final class NewsJob
                     if(!NewsQuality::meaningful($item['title'],$item['summary'])){Events::log($db,'rss','license_excerpt_skipped');continue;}
                     if(!FinanceFilter::matches($item['title'],$item['summary'])){Events::log($db,'rss','non_financial_skipped');continue;}
                     try{
-                        $texts=$translator->translate($source['language'],$item['title'],$item['summary']);
-                        foreach($texts as $text){if(!NewsQuality::meaningful($text['title'],$text['body'])){throw new \RuntimeException('translation_quality_failed');}}
-                        if($importer->store($id,$item,$texts,$source)){Events::log($db,'rss','imported');break;}
-                    }catch(\Throwable $e){Events::log($db,'translation',in_array($e->getMessage(),['quota_exhausted','f0_not_verified','f0_verification_unconfigured','translation_incomplete','mymemory_response_failed','translation_quality_failed','web_time_budget'],true)?$e->getMessage():'translation_failed');throw new \RuntimeException('translation_failed');}
+                        $draft=$drafts->begin($id,$item,$source);
+                        if($draft&&$drafts->resume($draft,$translator)){Events::log($db,'rss','imported');break;}
+                    }catch(\Throwable $e){if(self::translationFailure($db,$e)){return;}throw $e;}
                 }
                 $queue['done']=!isset($queue['items'][$queue['offset']]);
                 if(!$queue['done']){$remaining=true;}
@@ -72,5 +76,12 @@ final class NewsJob
         }while($remaining);
         unset($queue);
         if($failed){throw new \RuntimeException('feed_failed');}
+    }
+    private static function translationFailure(PDO $db,\Throwable $e):bool
+    {
+        $code=$e->getMessage();
+        Events::log($db,'translation',in_array($code,['quota_exhausted','f0_not_verified','f0_verification_unconfigured','translation_incomplete','mymemory_response_failed','translation_quality_failed','web_time_budget'],true)?$code:'translation_failed');
+        // Quota exhaustion is an expected pause, not a failed or partially published article.
+        return $code==='quota_exhausted';
     }
 }

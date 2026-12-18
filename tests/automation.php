@@ -15,6 +15,7 @@ foreach(['127.0.0.1','10.0.0.1','169.254.169.254','100.64.0.1','192.168.0.1','22
 ok(HttpClient::publicIp('8.8.8.8'),'Public IP');
 foreach(['http://example.test','https://127.0.0.1/','https://example.test:8443/','https://user@example.test/','https://localhost/'] as $url){fails(fn()=>HttpClient::host($url),'Unsafe URL accepted');}
 fails(fn()=>FeedParser::parse('<html><body>Access denied</body></html>'),'HTML accepted as RSS');
+fails(fn()=>FeedParser::parse('<rss/>'),'Malformed RSS without channel accepted');
 foreach([[403,0,'http_status'],[429,0,'http_status'],[302,0,'redirect_blocked'],[0,28,'timeout'],[0,60,'tls_failed']] as [$status,$curl,$kind]){
     $d=SourceHealth::diagnostic(new \Quint\Automation\HttpFailure($status,$curl));ok($d===['code'=>$kind,'http'=>$status,'curl'=>$curl],'Safe diagnostic '.$kind);
 }
@@ -56,6 +57,9 @@ if(class_exists(DOMDocument::class)){
 }
 $atom='<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom fixture</title><link href="https://example.test/atom"/><summary>Permitted summary describes how the central bank assessed employment trends and issued its updated policy projections for the next quarter.</summary><updated>'.gmdate('c',time()-3600).'</updated></entry></feed>';
 ok(count(FeedParser::parse($atom))===1,'Atom parsed');
+$rdf='<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel/><item><title>Beursgenoteerd bedrijf</title><link>https://example.test/rdf</link><description>De aandelen van het bedrijf stegen nadat de nieuwe kwartaalcijfers en resultaten aan de beleggers werden bekendgemaakt.</description><dc:date>'.gmdate('c',time()-3600).'</dc:date></item></rdf:RDF>';
+ok(count(FeedParser::parse($rdf))===1,'RSS 1.0 RDF and Dublin Core dates');
+ok(FinanceFilter::matches('Ahold share buyback update','')&&FinanceFilter::matches('Résultats trimestriels','')&&FinanceFilter::matches('Kwartaalcijfers','')&&FinanceFilter::matches('Quartalsergebnisse',''),'Benelux listed issuer topics');
 ok(FeedParser::fingerprint('https://example.test/story?utm_source=x&amp=1')===FeedParser::fingerprint('https://example.test/story?amp=1&utm_medium=y'),'Tracking dedup');
 fails(fn()=>Quota::reserve($db,101,100),'Quota request exceeded');
 Quota::reserve($db,60,100);fails(fn()=>Quota::reserve($db,41,100),'Quota cumulative exceeded');
@@ -102,8 +106,8 @@ $transport->paid=true;fails(fn()=>$translator->translate('en','Title','Summary')
 $transport->paid=false;
 $settings->save('news-settings',['enabled'=>'1','auto_publish'=>'1','daily_limit'=>'5']);
 NewsJob::run($db,$transport);$importer=new NewsImporter($db);
-ok($importer->countToday()===5&&$transport->translations===5,'Daily five imports');
-NewsJob::run($db,$transport);ok($transport->translations===5,'Duplicate imports translated again');
+ok($importer->countToday()===7&&$transport->translations===42,'All seven eligible imports exceed the obsolete five-article limit');
+NewsJob::run($db,$transport);ok($transport->translations===42,'Duplicate imports translated again');
 $row=$db->query('SELECT record_id,source_id FROM rss_imports LIMIT 1')->fetch();
 $record=(new Records($db))->get('news',(int)$row['record_id']);
 ok(count($record['translations'])===4&&(int)$record['enabled']===1,'Four translated languages');
@@ -112,17 +116,18 @@ $sourceId=(int)$row['source_id'];$db->exec('UPDATE admin_records SET enabled=0 W
 ok(!in_array((int)$row['record_id'],array_column((new SiteData($db,'en'))->news(),'id'),true),'Revoked feed content still visible');
 $db->exec('UPDATE admin_records SET enabled=1 WHERE id='.$sourceId);
 (new Records($db))->delete('news',(int)$row['record_id']);
-ok($importer->countToday()===4,'Deleted import releases exactly one daily slot');
+ok($importer->countToday()===6,'Deleted import excluded from stored count');
 $quota=\Quint\Automation\NewsDailyQuota::stats($db);
-ok($quota['deleted']===1&&$quota['remaining']===1&&$quota['total']===5,'Deleted import counted separately');
+ok($quota['deleted']===1&&$quota['total']===7&&!isset($quota['remaining']),'Deleted import counted separately');
 ok((int)$db->query('SELECT COUNT(*) FROM rss_imports WHERE record_id IS NULL')->fetchColumn()===1,'Deleted fingerprint retained for deduplication');
 ok($importer->known(['url'=>$record['payload']['source_url'],'title'=>$record['translations']['en']['title']]),'Deleted article still blocked by duplicate history');
 $settings->save('translation',['enabled'=>'1','provider'=>'mymemory','mymemory_email'=>'']);
 ok(MyMemoryTranslator::dailyLimit($settings->get('translation'))===5000,'Anonymous MyMemory cap');
 $parts=MyMemoryTranslator::segments(str_repeat('économie ',100));
 ok(count($parts)>1&&max(array_map('strlen',$parts))<=500&&implode(' ',$parts)===trim(str_repeat('économie ',100)),'UTF-8 segment limits and content');
-$mm=new class($xml) implements ParallelTransport {
-    public int $calls=0;public array $batches=[];public bool $reject=false;public string $email='';private string $xml;
+$mmXml=str_replace(['Fixture article 6','Fixture article 7','story-6','story-7'],['MyMemory article 6','MyMemory article 7','mm-story-6','mm-story-7'],$xml);
+$mm=new class($mmXml) implements ParallelTransport {
+    public int $calls=0;public array $batches=[];public bool $reject=false;public bool $quotaFinished=false;public string $email='';private string $xml;
     public function __construct(string $xml){$this->xml=$xml;}
     public function requestBatch(array $urls):array{$this->batches[]=count($urls);ok(count($urls)<=3,'Bounded translation batch');return array_map(fn(string $url):string=>$this->request($url),$urls);}
     public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
@@ -132,6 +137,7 @@ $mm=new class($xml) implements ParallelTransport {
         ok(strlen($q['q'])<=500&&preg_match('//u',$q['q'])===1&&($q['mt']??'')==='1','MyMemory segment contract');
         ok(($q['de']??'')===$this->email,'MyMemory email routing');
         $this->calls++;
+        if($this->quotaFinished){return json_encode(['responseStatus'=>403,'quotaFinished'=>true]);}
         return json_encode($this->reject?['responseStatus'=>403,'responseData'=>['translatedText'=>'MYMEMORY WARNING']]:['responseStatus'=>200,'responseData'=>['translatedText'=>explode('|',$q['langpair'])[1].' '.$q['q']]]);
     }
 };
@@ -143,6 +149,10 @@ $before=$mm->calls;fails(fn()=>$mt->translate('en',str_repeat('x',1700),'Summary
 ok($mm->calls===$before&&MyMemoryTranslator::usage($db)===$used,'Quota rejected before network');
 $mm->reject=true;fails(fn()=>$mt->translate('en','Title','Summary'),'Provider failure accepted');
 ok(MyMemoryTranslator::usage($db)>$used,'Failed attempt quota not refunded');$mm->reject=false;
+$mm->quotaFinished=true;$before=$mm->calls;fails(fn()=>$mt->translatePart('en','fr','Quota test'),'Provider quota-finished accepted');
+$mm->quotaFinished=false;fails(fn()=>$mt->translatePart('en','fr','Quota test'),'Provider quota hold bypassed');
+ok($mm->calls===$before+1,'Explicit provider quota avoids repeated network calls');
+$db->prepare('DELETE FROM settings WHERE setting_key=?')->execute(['mymemory-provider-quota.'.gmdate('Y-m-d')]);
 $mm->email='operator@example.test';$settings->save('translation',['mymemory_email'=>$mm->email]);
 ok(MyMemoryTranslator::dailyLimit($settings->get('translation'))===50000,'Contact email cap');
 $db->exec("UPDATE rss_imports SET imported_day=UTC_DATE()-INTERVAL 1 DAY");
@@ -175,19 +185,20 @@ $db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='rss
 ok(NewsRunner::visitor($db,$runnerTransport)==='busy'&&$mm->calls===$before,'Visitor cannot overlap CLI lock');
 $q=$other->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);$q->fetchColumn();
 $db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP()+INTERVAL 1 DAY WHERE job_key='rss.import'");
-ok(NewsRunner::manual($db,$runnerTransport)==='success'&&$importer->countToday()===5,'Manual bypasses schedule but honors daily cap');
-ok(NewsRunner::manual($db,$runnerTransport)==='cooldown','Manual global cooldown');
-ok(!NewsRunner::visitorDue($db),'Daily limit prevents visitor request');
+ok(NewsRunner::manual($db,$runnerTransport)==='success'&&$importer->countToday()===9,'Manual bypasses schedule with no daily cap');
+ok(NewsRunner::manual($db,$runnerTransport)==='success','Immediate manual rerun has no cooldown');
+ok(!NewsRunner::visitorDue($db),'Automatic visitor still respects scheduled interval');
 $db->exec("UPDATE rss_imports SET imported_day=UTC_DATE()-INTERVAL 1 DAY");
 $db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='rss.import'");
-ok(NewsRunner::visitor($db,$runnerTransport)==='success'&&$importer->countToday()===4,'Due visitor imports remaining articles');
+ok(NewsRunner::visitor($db,$runnerTransport)==='success'&&$importer->countToday()===0,'Due visitor does not reimport duplicates');
 ok(NewsRunner::visitor($db,$runnerTransport)==='not_due','Visitor respects advanced schedule');
 $runnerTransport->alternate=true;$mm->reject=true;
 $db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='rss.import'");
-ok(NewsRunner::visitor($db,$runnerTransport)==='failed'&&$importer->countToday()===4,'Failed visitor does not publish incomplete translation');
+ok(NewsRunner::visitor($db,$runnerTransport)==='failed'&&$importer->countToday()===0,'Failed visitor does not publish incomplete translation');
 ok((int)$db->query("SELECT COUNT(*) FROM scheduled_jobs WHERE job_key='rss.import' AND last_status='failed' AND next_run>UTC_TIMESTAMP()")->fetchColumn()===1,'Failure backoff persisted');
-ok(NewsRunner::manual($db,$runnerTransport)==='cooldown','Manual respects failure cooldown');
+ok(NewsRunner::manual($db,$runnerTransport)==='failed','Immediate manual retry after failure actually runs');
 $mm->reject=false;
+ok(NewsRunner::manual($db,$runnerTransport)==='success'&&$importer->countToday()===7,'Immediate successful retry resumes failed draft and imports all new items');
 $settings->save('news-settings',['visitor_scheduler'=>'0']);
 $db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='rss.import'");
 ok(NewsRunner::visitor($db,$runnerTransport)==='not_due','Disabled visitor mode cannot execute');
@@ -202,6 +213,52 @@ ok(NewsQuality::review($db)===1,'Low-quality imported story moved to draft');
 ok((int)(new Records($db))->get('news',$badId)['enabled']===0,'Review preserves editable draft');
 ok((int)$db->query('SELECT COUNT(*) FROM rss_imports')->fetchColumn()===$beforeCount,'Review preserves dedup and daily accounting');
 ok(NewsQuality::review($db)===0,'Review idempotent');
+// Exhausted MyMemory capacity leaves a durable original and completed pieces; reset resumes without repeating them.
+$records=new Records($db);
+$pendingNames=array_fill_keys(\Quint\Core\Locale::ALL,['title'=>'Quota fixture']);
+$pendingId=$records->save('rss',0,['record_key'=>'quota-resume','enabled'=>'1','data'=>['url'=>'https://quota.example/feed','language'=>'en','category'=>'markets','rights'=>'1'],'t'=>$pendingNames]);
+$db->exec("UPDATE admin_records SET enabled=0 WHERE section='rss' AND id<>".$pendingId);
+$quotaXml='<rss><channel><item><title>Quota financial story</title><link>https://quota.example/story</link><description>The central bank published new economic projections and discussed investment conditions after reviewing the latest financial results.</description><pubDate>'.$date.'</pubDate></item></channel></rss>';
+$qt=new class($mm,$quotaXml) implements Transport{
+    public bool $empty=false;
+    public function __construct(private Transport $mm,private string $xml){}
+    public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+        if(parse_url($url,PHP_URL_HOST)==='quota.example'){return $this->empty?'<rss><channel/></rss>':$this->xml;}
+        return $this->mm->request($url,$headers,$body,$maxBytes);
+    }
+};
+$key='mymemory-usage.'.gmdate('Y-m-d');$saved=MyMemoryTranslator::usage($db);$q=$db->prepare("UPDATE settings SET setting_value=? WHERE setting_key=?");$q->execute([(string)(50000-strlen('Quota financial story')),$key]);
+$before=$mm->calls;NewsJob::run($db,$qt);
+$drafts=new \Quint\Automation\NewsDrafts($db);$pending=$drafts->pending();
+ok(count($pending)===1&&$mm->calls===$before+1,'Quota exhaustion commits exactly one translated title and pending draft');
+$draftId=$pending[0];$draft=$records->get('news',$draftId);
+ok((int)$draft['enabled']===0&&!empty($draft['translations']['fr']['title'])&&$draft['translations']['fr']['body']==='','Partial fields stored in disabled actual news record');
+foreach(\Quint\Core\Locale::ALL as $locale){ok(!in_array($draftId,array_column((new SiteData($db,$locale))->news(),'id'),true),'Pending article not public '.$locale);}
+$before=$mm->calls;NewsJob::run($db,$qt);ok($mm->calls===$before&&$drafts->pending()===[$draftId],'Exhausted quota does not retry translated parts');
+$qt->empty=true;$q->execute(['0',$key]);NewsJob::run($db,$qt);
+ok($mm->calls===$before+5&&$drafts->pending()===[]&&(int)$records->get('news',$draftId)['enabled']===1,'Quota reset resumes missing five pieces and publishes same record even after RSS removal');
+$completed=$records->get('news',$draftId);
+foreach(\Quint\Core\Locale::ALL as $locale){ok(NewsQuality::meaningful($completed['translations'][$locale]['title'],$completed['translations'][$locale]['body']),'Resumed article complete '.$locale);}
+$q->execute([(string)$saved,$key]);
+$records->delete('rss',$pendingId);$db->exec("UPDATE admin_records SET enabled=1 WHERE id=".$sourceId);
+// Azure F0 also checkpoints under a monthly quota; permission changes and deletion prevent retries.
+$azureId=$records->save('rss',0,['record_key'=>'azure-resume','enabled'=>'1','data'=>['url'=>'https://azure-quota.example/feed','language'=>'en','category'=>'markets','rights'=>'1'],'t'=>$pendingNames]);
+$source=$records->get('rss',$azureId);$item=['title'=>'Azure financial story','summary'=>'Financial analysts reviewed market conditions and published revised forecasts for investment and economic growth in the next quarter.','url'=>'https://azure-quota.example/story','published_at'=>gmdate('Y-m-d H:i:s')];
+$item['available_chars']=mb_strlen($item['summary'],'UTF-8');$draft=$drafts->begin($azureId,$item,$source['payload']);$aid=(int)$draft['record_id'];
+$settings->save('translation',['provider'=>'azure']);
+$azure=new AzureTranslator($db,$settings->get('translation',true),$transport);
+$month=gmdate('Y-m');$quotaQ=$db->prepare('SELECT reserved_chars FROM translation_usage WHERE month_key=?');$quotaQ->execute([$month]);$savedAzure=(int)$quotaQ->fetchColumn();
+$setAzure=$db->prepare('UPDATE translation_usage SET reserved_chars=? WHERE month_key=?');$setAzure->execute([2000000-strlen($item['title']),$month]);
+$before=$transport->translations;fails(fn()=>$drafts->resume($draft,$azure),'Azure quota did not pause');
+ok($transport->translations===$before+1&&(int)$records->get('news',$aid)['enabled']===0,'Azure partial title checkpoint with no publication');
+$setAzure->execute([0,$month]);$db->exec('UPDATE admin_records SET enabled=0 WHERE id='.$azureId);
+ok(!$drafts->resume($drafts->get($aid),$azure)&&$transport->translations===$before+1,'Disabled source does not resume translation');
+$db->exec('UPDATE admin_records SET enabled=1 WHERE id='.$azureId);
+ok($drafts->resume($drafts->get($aid),$azure)&&$transport->translations===$before+6&&(int)$records->get('news',$aid)['enabled']===1,'Azure quota reset resumes remaining fields exactly once');
+$item['title']='Deleted pending financial story';$item['url']='https://azure-quota.example/deleted';
+$deletedDraft=$drafts->begin($azureId,$item,$source['payload']);$records->delete('news',(int)$deletedDraft['record_id']);
+ok(!$drafts->resume($deletedDraft,$azure)&&$drafts->get((int)$deletedDraft['record_id'])===null&&$importer->known($item),'Deleted pending draft cannot be resurrected');
+$setAzure->execute([$savedAzure,$month]);$records->delete('rss',$azureId);$settings->save('translation',['provider'=>'mymemory']);
 // Independent multi-source regression; leave existing single-source and scheduler assertions intact.
 $records=new Records($db);$db->exec("UPDATE rss_imports SET imported_day=UTC_DATE()-INTERVAL 1 DAY");
 $catalogId=SourceCatalog::add($db,'bis');$catalog=$records->get('rss',$catalogId);
@@ -241,7 +298,7 @@ ok((int)$updated['sort_order']===7&&(int)$updated['payload']['excerpt_chars']===
 ok(strpos($updated['payload']['license_notes'],'Fixture-only documented permission')!==false,'Preset preserves prior evidence');
 SourceCatalog::apply($db,$catalogId);ok($records->get('rss',$catalogId)['payload']===$updated['payload'],'Preset idempotent');
 $records->delete('rss',$catalogId);
-foreach(['federal-reserve','ecb','bls','sec'] as $key){
+foreach(['federal-reserve','ecb','bls','sec','afm-sector','dnb-financial-markets','ahold-delhaize','van-lanschot-kempen','la-libre-economie'] as $key){
     $preset=SourceCatalog::preset($key);ok(count($preset['notices'])===4&&strpos($preset['notes'],SourceCatalog::REVIEW_DATE)!==false,'Policy preset '.$key);
 }
 
@@ -273,7 +330,7 @@ $universal=new class($mm,$date) implements Transport{
 };
 NewsJob::run($db,$universal);
 $today=$db->query("SELECT source_id,COUNT(*) AS total FROM rss_imports WHERE imported_day=UTC_DATE() GROUP BY source_id")->fetchAll(PDO::FETCH_KEY_PAIR);
-ok($importer->countToday()===5&&(int)($today[$ids['alpha']]??0)===(class_exists(DOMDocument::class)?3:4)&&(int)($today[$ids['gamma']]??0)===1,'Daily cap and diverse RSS/Atom sources');
+ok($importer->countToday()===(class_exists(DOMDocument::class)?7:6)&&(int)($today[$ids['alpha']]??0)===5&&(int)($today[$ids['gamma']]??0)===1,'Uncapped diverse RSS/Atom sources');
 ok(!in_array('https://unapproved.example/news/story',$universal->requests,true),'Unapproved article host was fetched');
 $alpha=$records->get('rss',$ids['alpha']);$health=SourceHealth::status($db,$ids['alpha'],$alpha['payload']);
 ok($health['status']==='ok'&&$health['origin']==='import'&&$health['last_import']!==''&&$health['today']>=3,'Importer updates source health and last success');
@@ -295,24 +352,19 @@ if(class_exists(DOMDocument::class)){
     $records->save('rss',$ids['beta'],['record_key'=>'universal-beta','enabled'=>'1','data'=>$data,'t'=>$names]);
     ok(!in_array($enriched,array_column((new SiteData($db,'en'))->news(),'id'),true),'Article-specific permission revocation hides enrichment');
 }
-$before=count($universal->requests);NewsJob::run($db,$universal);ok(count($universal->requests)===$before,'Daily cap prevents additional feed requests');
+$before=$mm->calls;NewsJob::run($db,$universal);ok($mm->calls===$before,'Repeat scans do not translate known items');
 $gamma=$records->get('rss',$ids['gamma']);
 $q=$db->prepare('SELECT record_id FROM rss_imports WHERE source_id=? AND imported_day=? AND record_id IS NOT NULL LIMIT 1');$q->execute([$ids['gamma'],gmdate('Y-m-d')]);
 $deletedId=(int)$q->fetchColumn();$deletedStory=$records->get('news',$deletedId);
 $records->delete('news',$deletedId);
-ok($importer->countToday()===4&&$importer->known(['url'=>$deletedStory['payload']['source_url'],'title'=>$deletedStory['translations']['en']['title']]),'Same-day deletion frees quota without permitting repeat news');
+ok($importer->countToday()===(class_exists(DOMDocument::class)?6:5)&&$importer->known(['url'=>$deletedStory['payload']['source_url'],'title'=>$deletedStory['translations']['en']['title']]),'Same-day deletion preserves duplicate history');
 $replacement=['url'=>'https://gamma.example/replacement-quota-fixture','title'=>'Fresh financial market policy update','summary'=>'The financial market reviewed new monetary policy projections and investment conditions for the coming quarter.','published_at'=>gmdate('Y-m-d H:i:s')];
 $replacement['available_chars']=mb_strlen($replacement['summary'],'UTF-8');$translations=[];
 foreach(\Quint\Core\Locale::ALL as $locale){$translations[$locale]=['title'=>$replacement['title'],'body'=>$replacement['summary']];}
-ok($importer->store($ids['gamma'],$replacement,$translations,$gamma['payload'])&&$importer->countToday()===5,'New unique news fills released slot');
+ok($importer->store($ids['gamma'],$replacement,$translations,$gamma['payload'])&&$importer->countToday()===(class_exists(DOMDocument::class)?7:6),'Unique news stored without article quota');
 ok(!$importer->store($ids['gamma'],$replacement,$translations,$gamma['payload']),'Duplicate replacement blocked');
-$historyBefore=(int)$db->query('SELECT COUNT(*) FROM rss_imports')->fetchColumn();
-\Quint\Automation\NewsDailyQuota::reset($db);
 $quota=\Quint\Automation\NewsDailyQuota::stats($db);
-ok($quota['used']===0&&$quota['remaining']===5&&$quota['reset']===5&&$quota['reset_done'],'Explicit reset restores quota without deleting news');
-ok((int)$db->query('SELECT COUNT(*) FROM rss_imports')->fetchColumn()===$historyBefore,'Reset retains all duplicate history');
-fails(fn()=>\Quint\Automation\NewsDailyQuota::reset($db),'Second reset accepted');
-$db->exec("DELETE FROM settings WHERE setting_key='automation.rss_quota_reset'");
+ok(!isset($quota['limit'],$quota['remaining'])&&$quota['deleted']===1,'No reset or article quota, deletion history retained');
 $db->exec("UPDATE rss_imports SET imported_day=UTC_DATE()-INTERVAL 1 DAY WHERE imported_day=UTC_DATE()");
 $db->exec("UPDATE admin_records SET enabled=0 WHERE section='rss' AND record_key LIKE 'universal-%'");
 $db->exec("UPDATE admin_records SET enabled=1 WHERE section='rss' AND id=".$sourceId);

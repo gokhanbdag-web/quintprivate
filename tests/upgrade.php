@@ -4,7 +4,7 @@ if(PHP_SAPI!=='cli'||getenv('QUINT_ALLOW_HTTP')!=='1'||!getenv('QUINT_STORAGE_DI
 require dirname(__DIR__).'/bootstrap.php';
 $db=\Quint\Core\Database::connect(\Quint\Core\Storage::config());
 $mode=$argv[1]??'';
-$tables=['rss_imports','translation_usage','automation_cache','automation_events'];
+$tables=['rss_translation_drafts','rss_imports','translation_usage','automation_cache','automation_events'];
 $path=\Quint\Core\Storage::path('upgrade-fixture.json');
 $state=static function()use($db):array{
     $out=[];

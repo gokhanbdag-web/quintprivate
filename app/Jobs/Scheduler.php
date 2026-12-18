@@ -29,7 +29,7 @@ final class Scheduler
             $q=$this->db->prepare('SELECT interval_seconds,enabled,next_run<=UTC_TIMESTAMP() AS due FROM scheduled_jobs WHERE job_key=?');$q->execute([$key]);$job=$q->fetch();
             if(!$job||!$job['enabled']){return 'disabled';}
             if(!$manual&&!$job['due']){return 'not_due';}
-            if($manual){
+            if($manual&&$key!=='rss.import'){
                 $q=$this->db->prepare('SELECT status,TIMESTAMPDIFF(SECOND,COALESCE(finished_at,started_at),UTC_TIMESTAMP()) AS age FROM job_runs WHERE job_key=? ORDER BY id DESC LIMIT 1');$q->execute([$key]);$last=$q->fetch();
                 if($last&&(int)$last['age']<($last['status']==='success'?60:300)){return 'cooldown';}
             }

@@ -60,16 +60,13 @@ final class Panel
             return $path.'/'.$id;
         }
         if($section==='automation'&&$action==='reset-news-quota'){
-            if(Http::post('confirm_reset')!=='1'){throw new \InvalidArgumentException('Confirm the one-time daily quota reset.');}
-            \Quint\Automation\NewsDailyQuota::reset($this->db);
-            return $path.'?saved=1';
+            throw new \InvalidArgumentException('The daily article limit has been removed; translation quotas are not resettable.');
         }
         if($section==='automation'&&$action==='review-news'){
             $_SESSION['news_review_count']=\Quint\Automation\NewsQuality::review($this->db);
             return $path;
         }
         if($section==='automation'&&$action==='run-news'){
-            if(!$this->auth->consume('manual-news',(string)$_SESSION['uid'],5)){throw new \InvalidArgumentException('News import rate limit reached.');}
             Audit::log($this->db,'run','automation','rss.import');
             $before=(new \Quint\Automation\NewsImporter($this->db))->countToday();
             $result=\Quint\Automation\NewsRunner::manual($this->db);
@@ -172,6 +169,9 @@ final class Panel
                 elseif($section==='roles'){} 
                 elseif($section==='pages'){$data['common']=[];$data['localized']=['slug'=>['Localized URL slug','text'],'title'=>['Page title','text'],'body'=>['Page content (plain text)','textarea'],'seo_title'=>['SEO title','text'],'seo_description'=>['SEO description','textarea']];}
                 else{$data['common']=$defs[$section][2];$data['localized']=$defs[$section][3];}
+            }
+            if($section==='news'){
+                $data['translation_drafts']=array_fill_keys((new \Quint\Automation\NewsDrafts($this->db))->pending(),true);
             }
             if($section==='offices'&&$target===''){$data['offices_seeded']=\Quint\Content\OfficeSeed::imported($this->db);}
             if($section==='rss'){

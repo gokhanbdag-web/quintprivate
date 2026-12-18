@@ -8,10 +8,15 @@ use Quint\Core\Locale;
 
 final class SourceCatalog
 {
-    // Official feed directory links checked 2026-12-16. Candidates only, never permission grants.
+    // Publisher directories and feed leads checked 2026-12-18. Candidates only, never permission grants. Host reachability not implied.
     public static function entries():array
     {
         return [
+            'afm-sector'=>['name'=>'AFM – Netherlands market supervision','url'=>'https://www.afm.nl/nl-nl/rss-feed/nieuws-professionals','scope'=>'https://www.afm.nl/nl-nl/','directory'=>'https://www.afm.nl/nl-nl/contact/woordvoering-pers-en-media/rss-feeds','policy'=>'https://www.afm.nl/nl-nl/over-de-afm/over-deze-website','review'=>'Dutch securities regulator; sector news. Official directory; host test and permission required.','language'=>'nl','percent'=>0],
+            'dnb-financial-markets'=>['name'=>'DNB – Financial markets','url'=>'https://www.dnb.nl/en/rss/16451/6882/60','scope'=>'https://www.dnb.nl/en/','directory'=>'https://www.dnb.nl/en/rss/','policy'=>'https://www.dnb.nl/en/accountability/disclaimer/','review'=>'Dutch central bank financial-market news. Official directory; verify feed and text-use permission.','percent'=>0],
+            'ahold-delhaize'=>['name'=>'Ahold Delhaize – Belgium / Netherlands','url'=>'https://newsroom.aholddelhaize.com/feed/en-us','scope'=>'https://newsroom.aholddelhaize.com/','directory'=>'https://newsroom.aholddelhaize.com/?h=1','policy'=>'https://aholddelhaize.com/terms-of-use-disclaimer/','review'=>'Listed issuer results, buybacks and corporate actions. Explicit written reuse/translation permission required.','percent'=>0],
+            'van-lanschot-kempen'=>['name'=>'Van Lanschot Kempen – Netherlands / Belgium','url'=>'https://newsroom.vanlanschotkempen.com/feed/en','scope'=>'https://newsroom.vanlanschotkempen.com/','directory'=>'https://newsroom.vanlanschotkempen.com/en?h=1','policy'=>'https://www.vanlanschotkempen.com/en-nl/disclaimer','review'=>'Listed financial issuer results, bonds, investment funds and Benelux market announcements. Confirm rights.','percent'=>0],
+            'la-libre-economie'=>['name'=>'La Libre Belgique – Economy / markets','url'=>'https://www.lalibre.be/arc/outboundfeeds/rss/section/economie/?outputType=xml','scope'=>'https://www.lalibre.be/economie/','directory'=>'https://feeder.co/discover/6c28a6d45d/lalibre-be-economie','policy'=>'https://www.lalibre.be/','review'=>'Belgian financial reporting; third-party feed directory reported active, not independently verified. Obtain written permission directly from publisher; no paywall access.','language'=>'fr','percent'=>0],
             'federal-reserve'=>['name'=>'Federal Reserve','url'=>'https://www.federalreserve.gov/feeds/press_all.xml','scope'=>'https://www.federalreserve.gov/newsevents/pressreleases/','directory'=>'https://www.federalreserve.gov/feeds/feeds.htm','policy'=>'https://www.federalreserve.gov/disclaimer.htm','review'=>'Review Board-authored text and third-party exclusions.','percent'=>0],
             'ecb'=>['name'=>'European Central Bank','url'=>'https://www.ecb.europa.eu/rss/press.html','scope'=>'https://www.ecb.europa.eu/press/','directory'=>'https://www.ecb.europa.eu/home/html/rss.en.html','policy'=>'https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html','review'=>'Review attribution, reproduction and translation conditions and exceptions.','percent'=>0],
             'bls'=>['name'=>'Bureau of Labor Statistics','url'=>'https://www.bls.gov/feed/bls_latest.rss','scope'=>'https://www.bls.gov/news.release/','directory'=>'https://www.bls.gov/help/hlp_rss.htm','policy'=>'https://www.bls.gov/opub/copyright-information.htm','review'=>'Review public-domain text, attribution and third-party exclusions.','percent'=>0],
@@ -20,12 +25,17 @@ final class SourceCatalog
         ];
     }
     // Policy research, not an operator attestation or an individual publisher grant.
-    public const REVIEW_DATE='2026-12-16';
+    public const REVIEW_DATE='2026-12-18';
     public static function preset(string $key):array
     {
         $entry=self::entries()[$key]??null;
         if(!$entry){throw new \InvalidArgumentException('Unknown catalog source.');}
         $notes=[
+            'afm-sector'=>'The website reserves copyright. Confirm explicit permission for storing, translating and republishing sector news.',
+            'dnb-financial-markets'=>'The statistical data license is not a blanket license for editorial news. Confirm actual text-use and translation rights.',
+            'ahold-delhaize'=>'Publisher terms restrict reproduction, storage, modification and republication unless otherwise indicated or written permission is obtained. Obtain written permission before enabling.',
+            'van-lanschot-kempen'=>'Review newsroom-specific terms and obtain permission for excerpt storage, translation and public display. Exclude third-party items.',
+            'la-libre-economie'=>'Feed lead only; publisher reuse policy could not be verified. Obtain explicit written permission and replace this policy reference with the actual grant. Do not bypass paywalls.',
             'federal-reserve'=>'Board-authored public-domain text only unless otherwise marked. Credit the Board; exclude third-party material, seals and logos. No framing or implied affiliation.',
             'ecb'=>'Use only eligible ECB institutional text; attribute accurately, disclose excerpts and translations, and exclude signed works without express authorization and third-party material. Sold documents require free-source disclosure before payment and at access. No framing.',
             'bls'=>'BLS publications are public domain apart from previously copyrighted images. Credit BLS; exclude third-party material and preserve statistical meaning and corrections.',
@@ -109,7 +119,7 @@ final class SourceCatalog
             }
             $preset=self::preset($key);$titles=[];foreach(Locale::ALL as $locale){$titles[$locale]=['title'=>$entry['name'],'license_notice'=>$preset['notices'][$locale]];}
             $id=$records->save('rss',0,['record_key'=>$key,'enabled'=>'0','data'=>[
-                'url'=>$entry['url'],'language'=>'en','category'=>$records->byKey('categories','markets')?'markets':'',
+                'url'=>$entry['url'],'language'=>$entry['language']??'en','category'=>$records->byKey('categories','markets')?'markets':'',
                 'rights'=>'0','article_rights'=>'0','article_scope'=>$entry['scope'],'license_url'=>$entry['policy'],
                 'license_notes'=>$preset['notes'],'excerpt_chars'=>(string)$preset['chars'],'excerpt_words'=>(string)$preset['words'],'excerpt_percent'=>(string)$preset['percent']
             ],'t'=>$titles],true);

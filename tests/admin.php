@@ -53,7 +53,7 @@ verify((new Strings($db))->get('nl','nav.contact')==='Contact label','Core local
 $records->delete('strings',$strings);
 verify((new Strings($db))->get('nl','nav.contact')===null,'Deleted string synchronization');
 $settings=new Settings($db);
-verify($settings->get('news-settings')['daily_limit']===5,'Default five stories');
+verify(!array_key_exists('daily_limit',$settings->get('news-settings')),'No daily article limit');
 rejected(fn()=>$settings->save('translation',['enabled'=>'1','region'=>'westeurope','api_key'=>'test-key','monthly_limit'=>'2000001']),'Paid translation quota allowed');
 $settings->save('translation',['enabled'=>'1','region'=>'westeurope','api_key'=>'test-secret-abc','monthly_limit'=>'2000000']);
 verify($settings->get('translation')['api_key']==='configured','Secret masked');
