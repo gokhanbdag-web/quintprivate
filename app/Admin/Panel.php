@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace Quint\Admin;
 use PDO;
+use Quint\Automation\NewsDrafts;
 use Quint\Core\Http;
 use Quint\Security\Auth;
 use Quint\Security\Session;
@@ -58,6 +59,15 @@ final class Panel
             Audit::log($this->db,'test','rss',(string)$id);
             $_SESSION['rss_probe']=['id'=>$id,'result'=>$result];
             return $path.'/'.$id;
+        }
+        if($section==='automation'&&$action==='install-news-drafts'){
+            try{NewsDrafts::installMissing($this->db);}
+            catch(\Throwable $e){throw new \InvalidArgumentException('Draft storage could not be prepared. Ask the server administrator to run php bin/migrate-admin.php.');}
+            Audit::log($this->db,'install','automation','rss_translation_drafts');
+            return $path.'?saved=1';
+        }
+        if($section==='automation'&&$action==='run-news'&&!NewsDrafts::available($this->db)){
+            throw new \InvalidArgumentException('Prepare translation draft storage before importing news.');
         }
         if($section==='automation'&&$action==='reset-news-quota'){
             throw new \InvalidArgumentException('The daily article limit has been removed; translation quotas are not resettable.');
@@ -128,6 +138,9 @@ final class Panel
         $p=filter_var($_GET['p']??1,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100000]]);
         $page=$p===false?1:$p;$offset=($page-1)*50;
         $data=['title'=>$labels[$section],'section'=>$section,'nav'=>$nav,'error'=>$error,'notice'=>($_GET['saved']??'')==='1'&&$error===''?'Saved successfully.':$notice,'page'=>$page,'target'=>$target,'id'=>$id];
+        if(in_array($section,['rss','automation','news-settings','news'],true)){
+            $data['draft_storage_missing']=!NewsDrafts::available($this->db);
+        }
         if($section==='dashboard'){$data['screen']='dashboard';$data['cards']=Dashboard::data($this->db,$this->auth);}
         elseif(isset(Registry::settings()[$section])){$data['screen']='settings';$data['fields']=$defs[$section][2];$data['values']=(new Settings($this->db))->get($section);if($section==='privacy-preferences'){$data['receipts']=\Quint\PublicSite\CookieConsent::recent($this->db);}}
         elseif($section==='site-maintenance'){
@@ -147,7 +160,7 @@ final class Panel
             $q=$this->db->prepare('SELECT reserved_chars FROM translation_usage WHERE month_key=?');$q->execute([gmdate('Y-m')]);$data['usage']=(int)$q->fetchColumn();
             $translation=(new Settings($this->db))->get('translation');$data['quota']=$translation['monthly_limit'];$data['translation_provider']=$translation['provider'];
             if($translation['provider']==='mymemory'){$data['usage']=\Quint\Automation\MyMemoryTranslator::usage($this->db);$data['quota']=\Quint\Automation\MyMemoryTranslator::dailyLimit($translation);}
-            $data['news_quota']=\Quint\Automation\NewsDailyQuota::stats($this->db);$data['imports']=$data['news_quota']['used'];
+            $data['news_quota']=\Quint\Automation\NewsDailyQuota::stats($this->db,!$data['draft_storage_missing']);$data['imports']=$data['news_quota']['used'];
             $data['notifications']=$this->db->query('SELECT status,COUNT(*) AS total FROM inquiry_notifications GROUP BY status')->fetchAll();
         }
         elseif($section==='audit'){
@@ -171,17 +184,17 @@ final class Panel
                 else{$data['common']=$defs[$section][2];$data['localized']=$defs[$section][3];}
             }
             if($section==='news'){
-                $data['translation_drafts']=array_fill_keys((new \Quint\Automation\NewsDrafts($this->db))->pending(),true);
+                $data['translation_drafts']=$data['draft_storage_missing']?[]:array_fill_keys((new \Quint\Automation\NewsDrafts($this->db))->pending(),true);
             }
             if($section==='offices'&&$target===''){$data['offices_seeded']=\Quint\Content\OfficeSeed::imported($this->db);}
             if($section==='rss'){
                 if($target===''){
                     $data['catalog']=\Quint\Automation\SourceCatalog::entries();
                     $data['source_health']=[];
-                    foreach($data['rows'] as $row){$source=$repo->get('rss',(int)$row['id']);if($source){$data['source_health'][(int)$row['id']]=\Quint\Automation\SourceHealth::status($this->db,(int)$row['id'],$source['payload']);}}
+                    foreach($data['rows'] as $row){$source=$repo->get('rss',(int)$row['id']);if($source){$data['source_health'][(int)$row['id']]=\Quint\Automation\SourceHealth::status($this->db,(int)$row['id'],$source['payload'],!$data['draft_storage_missing']);}}
                 }elseif($id){
                     $data['preset_key']=\Quint\Automation\SourceCatalog::matchingKey($data['record']);
-                    $data['source_health']=\Quint\Automation\SourceHealth::status($this->db,$id,$data['record']['payload']);
+                    $data['source_health']=\Quint\Automation\SourceHealth::status($this->db,$id,$data['record']['payload'],!$data['draft_storage_missing']);
                     $probe=$_SESSION['rss_probe']??[];unset($_SESSION['rss_probe']);
                     if(($probe['id']??0)===$id&&($probe['result']['fingerprint']??'')===\Quint\Automation\SourceHealth::fingerprint($data['record']['payload'])){$data['probe']=$probe['result'];}
                 }
@@ -208,3 +221,4 @@ final class Panel
         PanelView::render($data);
     }
 }
+

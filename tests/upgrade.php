@@ -14,6 +14,11 @@ $state=static function()use($db):array{
     }
     return $out;
 };
+if($mode==='pre-drafts'){
+    if((int)$db->query('SELECT COUNT(*) FROM rss_translation_drafts')->fetchColumn()!==0){throw new RuntimeException('Expected empty draft table');}
+    $db->exec('DROP TABLE rss_translation_drafts');
+    exit;
+}
 if($mode==='prepare'){
     foreach($tables as $table){if((int)$db->query('SELECT COUNT(*) FROM '.$table)->fetchColumn()!==0){throw new RuntimeException('Upgrade fixture tables not empty');}}
     file_put_contents($path,json_encode($state(),JSON_THROW_ON_ERROR),LOCK_EX);
@@ -25,3 +30,4 @@ if($mode==='prepare'){
     unlink($path);
     echo "Additive schema upgrade and existing data preservation passed\n";
 }else{exit(1);}
+
