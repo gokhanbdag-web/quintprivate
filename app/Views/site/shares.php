@@ -54,6 +54,5 @@ foreach($rows as $symbol=>$row){$quoteRows[$symbol]=$row[1];}
 <?php if($site->europeanMarkets['enabled']): ?><p><?= $e($hint) ?></p><?php endif; ?>
 <?php endif; ?>
 <?php $widgetKind='overview';require __DIR__.'/equity-widget.php'; ?>
-<?php if($site->europeanMarkets['enabled']): ?><p><?= $e($marketLabels['disclosure']) ?></p><?php endif; ?>
 <?php if($chosen!==null): ?><a href="https://www.tradingview.com/symbols/<?= $e(rawurlencode(str_replace(':','-',$chosen))) ?>/" rel="noopener noreferrer"><?= $e($quote.' · '.$chosen) ?> ↗</a><?php endif; ?>
 </div></div></section>

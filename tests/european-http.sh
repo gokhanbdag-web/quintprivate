@@ -23,6 +23,11 @@ for lang in en fr de nl; do
   grep -q ' src="https://www.tradingview-widget.com' "$body"
   grep -q 'EURONEXT%3AASML' "$body"
   grep -q 'XETR%3ASAP' "$body"
+  if grep -Fq 'market-data-disclosure' "$body" || grep -Fq 'The provider states its widgets set no cookies' "$body"; then
+    echo "Unexpected ticker disclosure on $lang homepage" >&2
+    exit 1
+  fi
+  echo "Ticker without disclosure passed ($lang)"
   grep -q 'id="privacy-panel"' "$body"
   grep -q 'data-privacy-choice="reject"' "$body"
   grep -q 'data-privacy-choice="accept"' "$body"
@@ -45,6 +50,11 @@ for path in /market-overview /fr/apercu-marches /de/marktuebersicht /nl/marktove
   expect "$(status "$base$path")" 200
   grep -q 'EURONEXT%3AASML' "$body"
   grep -q 'EURONEXT%3AABI' "$body"
+  if grep -Fq 'Availability and delays depend on the exchange' "$body" || grep -Fq 'market-data-disclosure' "$body"; then
+    echo "Unexpected share directory disclosure ($path)" >&2
+    exit 1
+  fi
+  echo "Market overview without disclosure passed ($path)"
   grep -q 'https://www.tradingview-widget.com/embed-widget/market-overview/' "$body"
   grep -q ' src="https://www.tradingview-widget.com' "$body"
   if grep -Eq 'class="equity-note"|https://www.tradingview.com/markets/indices/quotes-europe/' "$body"; then
