@@ -114,7 +114,7 @@ final class Records
             if($section==='news'&&$existing&&!empty($existing['payload']['enriched_url'])){
                 $payload['enriched_url']=$existing['payload']['enriched_url'];
             }
-            if($section==='news'&&$id){
+            if($section==='news'&&$id&&\Quint\Automation\NewsDrafts::available($this->db)){
                 $q=$this->db->prepare('DELETE FROM rss_translation_drafts WHERE record_id=?');$q->execute([$id]);
             }
             $json=json_encode($payload,JSON_THROW_ON_ERROR);
@@ -163,3 +163,4 @@ final class Records
         } catch (\Throwable $e) {$this->db->rollBack();throw $e;}
     }
 }
+

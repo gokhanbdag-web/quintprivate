@@ -8,6 +8,28 @@ use Quint\Core\Locale;
 final class NewsDrafts
 {
     public function __construct(private PDO $db){}
+    public static function available(PDO $db):bool
+    {
+        try{
+            $db->query('SELECT record_id FROM rss_translation_drafts LIMIT 0')->closeCursor();
+            return true;
+        }catch(\PDOException $e){
+            if(($e->errorInfo[1]??0)!==1146){throw $e;}
+            return false;
+        }
+    }
+    public static function installMissing(PDO $db):void
+    {
+        if(self::available($db)){return;}
+        $schema=(string)file_get_contents(dirname(__DIR__,2).'/database/schema.sql');
+        foreach(explode(';',$schema) as $sql){
+            if(str_starts_with(trim($sql),'CREATE TABLE IF NOT EXISTS rss_translation_drafts (')){
+                $db->exec($sql);
+                if(self::available($db)){return;}
+            }
+        }
+        throw new \RuntimeException('Draft schema unavailable.');
+    }
     public function begin(int $sourceId,array $item,array $source):?array
     {
         $original=[$source['language']=>['title'=>$item['title'],'body'=>$item['summary']]];

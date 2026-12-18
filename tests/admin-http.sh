@@ -36,6 +36,24 @@ expect "$(status -X POST --data 'csrf=wrong&action=catalog-add&catalog_key=ecb' 
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-add&catalog_key=invalid' "$base/admin/rss")" 400
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-add&catalog_key=ecb' "$base/admin/rss")" 303
 rss_location="$(sed -n 's/^[Ll]ocation: //p' "$headers" | tr -d '\r')"
+php tests/upgrade.php pre-drafts
+for route in /admin/rss "$rss_location" /admin/news-settings /admin/automation /admin/news; do
+  expect "$(status "$base$route")" 200
+  grep -q 'Translation draft storage is missing' "$body"
+done
+expect "$(status -X POST --data 'csrf=wrong&action=install-news-drafts' "$base/admin/automation")" 403
+expect "$(status "$base/admin/automation")" 200
+grep -q 'Translation draft storage is missing' "$body"
+token="$(csrf)"
+expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=run-news' "$base/admin/automation")" 400
+for attempt in 1 2; do
+  expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=install-news-drafts' "$base/admin/automation")" 303
+done
+for route in /admin/rss "$rss_location" /admin/news-settings /admin/automation /admin/news; do
+  expect "$(status "$base$route")" 200
+  if grep -q 'Translation draft storage is missing' "$body"; then exit 1; fi
+done
+echo 'Legacy RSS and news admin HTTP recovery passed'
 expect "$(status "$base$rss_location")" 200
 grep -q 'Test feed and preview' "$body"
 grep -q 'Last successful import for saved configuration' "$body"
@@ -139,3 +157,4 @@ expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=reset-new
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-add&catalog_key=ecb' "$base/admin/rss")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" "$base/admin/logout")" 303
 echo "Admin HTTP and access-control assertions passed"
+

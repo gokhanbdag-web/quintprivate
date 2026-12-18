@@ -33,12 +33,14 @@ final class SourceHealth
     {
         self::put($db,$id,'import',['fingerprint'=>self::fingerprint($source),'at'=>gmdate('Y-m-d H:i:s')]);
     }
-    public static function status(PDO $db,int $id,array $source):array
+    public static function status(PDO $db,int $id,array $source,bool $drafts=true):array
     {
         $health=self::get($db,$id,'health');$last=self::get($db,$id,'import');$hash=self::fingerprint($source);
         if(($health['fingerprint']??'')!==$hash){$health=[];}
         if(($last['fingerprint']??'')!==$hash){$last=[];}
-        $q=$db->prepare('SELECT COUNT(*) FROM rss_imports i LEFT JOIN rss_translation_drafts d ON d.record_id=i.record_id WHERE i.source_id=? AND i.imported_day=? AND d.record_id IS NULL');$q->execute([$id,gmdate('Y-m-d')]);
+        $sql=$drafts?'SELECT COUNT(*) FROM rss_imports i LEFT JOIN rss_translation_drafts d ON d.record_id=i.record_id WHERE i.source_id=? AND i.imported_day=? AND d.record_id IS NULL'
+            :'SELECT COUNT(*) FROM rss_imports WHERE source_id=? AND imported_day=?';
+        $q=$db->prepare($sql);$q->execute([$id,gmdate('Y-m-d')]);
         return ['status'=>($health['status']??'untested')==='ok'&&($health['items']??0)===0?'no_recent_items':($health['status']??'untested'),'checked_at'=>$health['checked_at']??'','items'=>$health['items']??0,'origin'=>$health['origin']??'','last_import'=>$last['at']??'','today'=>(int)$q->fetchColumn(),'diagnostic'=>$health['diagnostic']??[],'elapsed_ms'=>$health['elapsed_ms']??0];
     }
     public static function probe(PDO $db,int $id,?Transport $http=null):array
@@ -71,3 +73,4 @@ final class SourceHealth
         $q=$db->prepare('DELETE FROM settings WHERE setting_key IN (?,?)');$q->execute([self::key($id,'health'),self::key($id,'import')]);
     }
 }
+

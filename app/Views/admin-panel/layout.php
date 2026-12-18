@@ -20,5 +20,12 @@
 <div class="panel-heading"><div><p class="panel-kicker">ADMINISTRATION</p><h1><?= $e($data['title']) ?></h1></div><?php if($data['target']!==''): ?><a class="btn btn-outline-secondary" href="<?= $e($base) ?>">Back to list</a><?php endif; ?></div>
 <?php if($data['error']!==''): ?><p role="alert" class="alert alert-danger"><?= $e($data['error']) ?></p><?php endif; ?>
 <?php if($data['notice']!==''): ?><p role="status" class="alert alert-success"><?= $e($data['notice']) ?></p><?php endif; ?>
+<?php if(!empty($data['draft_storage_missing'])): ?>
+<section role="alert" class="alert alert-warning">Translation draft storage is missing. News imports require a database upgrade.
+<?php if(isset($data['nav']['automation'])): ?>
+<form action="/admin/automation" method="post" class="mt-2"><input type="hidden" name="csrf" value="<?= $e($csrf) ?>"><button class="btn btn-primary" name="action" value="install-news-drafts">Prepare translation draft storage</button></form>
+<?php endif; ?></section>
+<?php endif; ?>
 <?php require $views.'/'.$data['screen'].'.php'; ?>
 </main></div></div></body></html>
+
