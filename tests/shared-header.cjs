@@ -33,7 +33,7 @@ async function headerSnapshot(page,width){
    const cs=getComputedStyle(node);
    return [cs.backgroundColor,cs.color,cs.fontFamily,cs.fontSize,cs.borderColor,cs.borderRadius,cs.padding];
   };
-  const nodes=['.nav-shell','.brand','.brand-wordmark','.btn.site-dark','.mobile-nav > summary'].map(selector=>el.querySelector(selector));
+  const nodes=['.nav-shell','.brand','.quint-logo','.btn.site-dark','.mobile-nav > summary'].map(selector=>el.querySelector(selector));
   return {header:bounds(el),utility:bounds(document.querySelector('.utility')),
    elements:nodes.map(n=>n?{bounds:bounds(n),style:style(n)}:null),
    links:[...el.querySelectorAll('a')].map(a=>[a.textContent.trim(),a.href]),
@@ -64,7 +64,12 @@ async function verifySharedHeaders(browser,origin,out){
     assert.equal((await page.goto(origin+root)).status(),200);
     if(await page.locator('#privacy-panel').isVisible()){await page.locator('[data-privacy-choice="reject"]').click();await page.locator('#privacy-panel').waitFor({state:'hidden'});}
     const home=await headerSnapshot(page,width);
-    assert.deepEqual(home.logos,['/assets/home/monogram.svg']);
+    assert.deepEqual(home.logos,['/assets/brand/quint.webp']);
+    const footer=async()=>page.locator('.site-footer').evaluate(el=>[el.innerHTML,getComputedStyle(el).backgroundColor,getComputedStyle(el.querySelector('.footer-grid')).gridTemplateColumns]);
+    const homeFooter=await footer();
+    assert.equal(await page.locator('.site-footer nav').count(),2);
+    const about=await page.locator('.home-secondary').getAttribute('href');
+    const markets=await page.locator('.site-footer nav').first().locator('a').first().getAttribute('href');
     assert.ok(home.links.some(([,url])=>url===origin+root+'#calendar'));
     assert.ok(home.links.some(([,url])=>url===origin+root+'#information'));
     const routes=await page.locator('.hero .site-gold,.home-secondary,.callout .btn,.home-news .section-link,.home-info a').evaluateAll(links=>[...new Set(links.map(a=>a.href).filter(href=>href.startsWith(location.origin+'/')&&!new URL(href).hash))]);
@@ -77,6 +82,13 @@ async function verifySharedHeaders(browser,origin,out){
      assert.equal((await page.goto(url)).status(),200,url);
      const inner=await headerSnapshot(page,width);
      assert.deepEqual(inner,home,lang+' '+label+' '+url);
+     assert.deepEqual(await footer(),homeFooter,'Shared footer '+url);
+     if(url===origin+about||url===origin+markets){
+      const directory=url===origin+markets;
+      assert.equal(await page.locator(directory?'.qp-stock':'.qp-topics article').count(),directory?10:3);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),url);
+      if(lang==='en')await page.screenshot({path:path.join(out,'public-'+label+'-'+(directory?'markets':'about')+'.png'),fullPage:true,animations:'disabled'});
+     }
     }
     if(['desktop','tablet','mobile'].includes(label)){
      await page.goto(origin+contact);

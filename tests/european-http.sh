@@ -40,7 +40,11 @@ for lang in en fr de nl; do
   ! grep -q 'src="https://s3.tradingview.com' "$body"
 done
 for path in /market-overview /fr/apercu-marches /de/marktuebersicht /nl/marktoverzicht; do
+  expect "$(status "$base$path?venue=Brussels&q=KBC")" 200
+  grep -q 'EURONEXT%3AKBC' "$body"
   expect "$(status "$base$path")" 200
+  grep -q 'EURONEXT%3AASML' "$body"
+  grep -q 'EURONEXT%3AABI' "$body"
   grep -q 'https://www.tradingview-widget.com/embed-widget/market-overview/' "$body"
   grep -q ' src="https://www.tradingview-widget.com' "$body"
   if grep -Eq 'class="equity-note"|https://www.tradingview.com/markets/indices/quotes-europe/' "$body"; then

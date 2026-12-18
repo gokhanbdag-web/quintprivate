@@ -1,4 +1,4 @@
-<?php $marketLabels=\Quint\Content\EuropeanMarkets::labels($locale);$stocks=$widgetKind==='ticker'?\Quint\Content\EuropeanMarkets::tickerStocks($site):null; ?>
+<?php $marketLabels=\Quint\Content\EuropeanMarkets::labels($locale);$stocks=$widgetKind==='ticker'?\Quint\Content\EuropeanMarkets::tickerStocks($site):($widgetKind==='overview'&&$page['page_key']==='markets'?($quoteRows??null):null); ?>
 <div class="equity-widget equity-widget-<?= $e($widgetKind) ?>">
 <?php if($site->europeanMarkets['enabled']&&($stocks===null||$stocks)): ?>
 <?php if($widgetKind==='ticker'): ?><div class="equity-ticker-scroll" tabindex="0" role="region" aria-label="<?= $e($marketLabels['equities']) ?>"><?php endif; ?>

@@ -22,10 +22,14 @@ const {verifySharedHeaders}=require('./shared-header.cjs');
     assert.equal(await background('.site-header'),white);
     assert.notEqual(await background('.utility'),white);
     assert.notEqual(await background('.hero'),white);
-    assert.equal(await page.locator('.site-header .brand-wordmark').innerText(),'Quint Private Equity');
-    assert.equal(await page.locator('.site-header .brand-mark').count(),0);
-    assert.equal(await page.locator('.site-footer .brand-wordmark').innerText(),'Quint Private Equity');
-    assert.equal(await page.locator('.site-footer .brand-mark').count(),0);
+    for(const area of ['.site-header','.site-footer']){
+      const logo=page.locator(area+' .quint-logo');
+      assert.equal(await logo.count(),1);
+      assert.equal(await logo.getAttribute('alt'),'Quint Private Equity');
+      assert.equal(await logo.getAttribute('src'),'/assets/brand/quint.webp');
+      assert.equal(await page.locator(area+' .brand-wordmark,'+area+' .brand-mark').count(),0);
+      assert.ok(await logo.evaluate(async img=>{await img.decode();return img.naturalWidth===739&&img.naturalHeight===221&&img.clientWidth>0&&Math.abs(img.clientWidth/img.clientHeight-739/221)<0.1;}));
+    }
     assert.equal(await page.locator('.news-card').count(),0);
     assert.equal(await page.locator('.news-empty').count(),1);
     assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex, nofollow');

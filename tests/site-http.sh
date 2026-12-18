@@ -1,4 +1,21 @@
 #!/usr/bin/env bash
+test "$(sha256sum assets/brand/quint.webp | cut -d ' ' -f1)" = b956102d1842e9fff79e5258a995a6feee8a76dccc430ba4c92165eac19b6c68
+expect "$(status "$base/assets/brand/quint.webp")" 200
+cmp assets/brand/quint.webp "$body"
+expect "$(status "$base/about-site")" 200
+grep -q 'qp-topics' "$body"
+for path in /market-overview /fr/apercu-marches /de/marktuebersicht /nl/marktoverzicht; do
+  expect "$(status "$base$path?venue=Brussels&q=KBC")" 200
+  grep -q 'KBC Group' "$body"
+  if grep -q 'ASML Holding' "$body"; then exit 1; fi
+  expect "$(status "$base$path?venue=Amsterdam&q=ASML")" 200
+  grep -q 'ASML Holding' "$body"
+  expect "$(status "$base$path?list=2")" 200
+  grep -q 'rel="prev"' "$body"
+  expect "$(status "$base$path?q=no-such-stock-zzzz")" 200
+  if grep -q 'class="qp-stock"' "$body"; then exit 1; fi
+done
+echo 'Original WebP logo, About and European share directory HTTP acceptance passed'
 for lang in en fr de nl; do
   prefix="/$lang"; [[ "$lang" != en ]] || prefix=""
   expect "$(status "$base$prefix/")" 200
