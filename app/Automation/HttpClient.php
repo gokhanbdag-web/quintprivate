@@ -53,6 +53,9 @@ final class HttpClient implements ParallelTransport
     {
         if($buffer->limit){throw new \RuntimeException('response_limit');}
         $status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
+        if(!$ok&&curl_errno($ch)===28&&$this->deadline!==null&&microtime(true)+0.05>=$this->deadline){
+            throw new \RuntimeException('web_time_budget');
+        }
         if(!$ok||$status<200||$status>=300){throw new HttpFailure($status,curl_errno($ch));}
         return $buffer->response;
     }

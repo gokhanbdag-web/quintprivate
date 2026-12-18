@@ -42,8 +42,15 @@ final class Scheduler
                 $this->db->commit();
             }catch(\Throwable $e){$this->db->rollBack();throw $e;}
             $status='success';
-            try{($this->handlers[$key])();}catch(\Throwable $e){$status='failed';}
-            $delay=$status==='success'?max(60,(int)$job['interval_seconds']):300;
+            try{
+                $result=($this->handlers[$key])();
+                if($key==='rss.import'&&in_array($result,['continuing','time_limit','partial','quota'],true)){$status=$result;}
+            }catch(\Throwable $e){$status='failed';}
+            $delay=match($status){
+                'success','quota'=>max(60,(int)$job['interval_seconds']),
+                'continuing'=>60,
+                default=>300,
+            };
             $this->db->beginTransaction();
             try{
                 $q=$this->db->prepare('UPDATE job_runs SET finished_at=UTC_TIMESTAMP(),status=? WHERE id=?');$q->execute([$status,$id]);

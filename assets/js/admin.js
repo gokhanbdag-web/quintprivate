@@ -60,3 +60,20 @@ document.querySelectorAll('form').forEach(form=>{
   provider.addEventListener('change',sync);
   sync();
 });
+
+// Continue only after the server committed translation progress in the previous request.
+(() => {
+  const stop=document.querySelector('[data-stop-news]');
+  const run=document.querySelector('[data-run-news]');
+  if(!stop||!run||!run.form||!run.form.requestSubmit)return;
+  stop.hidden=false;
+  const timer=setTimeout(()=>run.form.requestSubmit(run),2500);
+  const cancel=()=>{clearTimeout(timer);stop.hidden=true;};
+  stop.addEventListener('click',()=>{
+    cancel();
+    const status=stop.previousElementSibling;
+    if(status)status.textContent='Automatic continuation stopped. Saved progress is retained.';
+  });
+  run.form.addEventListener('submit',cancel);
+  window.addEventListener('pagehide',cancel,{once:true});
+})();

@@ -99,6 +99,8 @@ final class NewsDrafts
             $this->db->commit();return true;
         }catch(\Throwable $e){if($this->db->inTransaction()){$this->db->rollBack();}throw $e;}
     }
+    private bool $advanced=false;
+    public function madeProgress():bool{return $this->advanced;}
     public function resume(array $draft,AzureTranslator|MyMemoryTranslator $translator):bool
     {
         if(!$this->valid($draft)){return false;}
@@ -111,9 +113,12 @@ final class NewsDrafts
                     if(!$this->get((int)$draft['record_id'])||!$this->valid($draft)){return false;}
                     $progress[$to][$field][$i]=$translator->translatePart($from,$to,$part);
                     if(!$this->checkpoint($draft,$progress)){return false;}
+                    $this->advanced=true;
                 }
             }
         }
-        return $this->checkpoint($draft,$progress,true);
+        $saved=$this->checkpoint($draft,$progress,true);
+        if($saved){$this->advanced=true;}
+        return $saved;
     }
 }
