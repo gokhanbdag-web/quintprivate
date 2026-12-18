@@ -23,6 +23,11 @@ for lang in en fr de nl; do
   grep -q ' src="https://www.tradingview-widget.com' "$body"
   grep -q 'EURONEXT%3AASML' "$body"
   grep -q 'XETR%3ASAP' "$body"
+  if grep -Fq 'market-data-disclosure' "$body" || grep -Fq 'The provider states its widgets set no cookies' "$body"; then
+    echo "Unexpected ticker disclosure on $lang homepage" >&2
+    exit 1
+  fi
+  echo "Ticker without disclosure passed ($lang)"
   grep -q 'id="privacy-panel"' "$body"
   grep -q 'data-privacy-choice="reject"' "$body"
   grep -q 'data-privacy-choice="accept"' "$body"
