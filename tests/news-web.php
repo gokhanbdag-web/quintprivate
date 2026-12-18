@@ -17,7 +17,7 @@ if($mode==='prepare'){
     file_put_contents($state,json_encode(['sources'=>$sources,'count'=>$count,'others'=>$others],JSON_THROW_ON_ERROR));
     $db->exec("UPDATE admin_records SET enabled=0 WHERE section='rss'");
     $settings->save('translation',['enabled'=>'1','provider'=>'mymemory']);
-    $settings->save('news-settings',['enabled'=>'1','visitor_scheduler'=>'1','daily_limit'=>'5']);
+    $settings->save('news-settings',['enabled'=>'1','visitor_scheduler'=>'1']);
     Setup::sync($db);
     $db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='rss.import'");
     exit;

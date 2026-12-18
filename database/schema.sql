@@ -158,6 +158,13 @@ CREATE TABLE IF NOT EXISTS rss_imports (
  INDEX(imported_day),
  FOREIGN KEY(record_id) REFERENCES admin_records(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS rss_translation_drafts (
+ record_id BIGINT UNSIGNED PRIMARY KEY,
+ item MEDIUMTEXT NOT NULL,
+ source_snapshot MEDIUMTEXT NOT NULL,
+ progress MEDIUMTEXT NOT NULL,
+ FOREIGN KEY(record_id) REFERENCES admin_records(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS translation_usage (
  month_key CHAR(7) PRIMARY KEY,
  reserved_chars BIGINT UNSIGNED NOT NULL DEFAULT 0

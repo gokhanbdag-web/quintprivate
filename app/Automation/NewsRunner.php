@@ -23,7 +23,6 @@ final class NewsRunner
     {
         $s=new Settings($db);$news=$s->get('news-settings');
         if(!$news['enabled']||!$news['visitor_scheduler']||!$s->get('translation')['enabled']){return false;}
-        if((new NewsImporter($db))->countToday()>=min(5,(int)$news['daily_limit'])){return false;}
         return (bool)$db->query("SELECT 1 FROM scheduled_jobs WHERE job_key='rss.import' AND enabled=1 AND next_run<=UTC_TIMESTAMP()")->fetchColumn();
     }
     public static function visitor(PDO $db,?Transport $transport=null):string

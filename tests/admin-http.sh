@@ -30,7 +30,7 @@ expect "$(status -X POST --data 'csrf=wrong&action=delete' "$base${office_locati
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=delete' "$base${office_location%%\?*}")" 303
 expect "$(status "$base${office_location%%\?*}")" 404
 expect "$(status "$base/admin/rss")" 200
-grep -q 'Official finance RSS source catalog' "$body"
+grep -q 'Finance RSS source catalog' "$body"
 token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=catalog-add&catalog_key=ecb' "$base/admin/rss")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-add&catalog_key=invalid' "$base/admin/rss")" 400
@@ -55,7 +55,8 @@ expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=catalog-a
 test "$(sed -n 's/^[Ll]ocation: //p' "$headers" | tr -d '\r')" = "$rss_location"
 expect "$(status "$base/admin/automation")" 200
 grep -q 'Run News Import Now' "$body"
-grep -q 'Reset daily news quota' "$body"
+grep -q 'Pending translation drafts' "$body"
+! grep -q 'Reset daily news quota' "$body"
 token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=reset-news-quota&confirm_reset=1' "$base/admin/automation")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=reset-news-quota' "$base/admin/automation")" 400
