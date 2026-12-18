@@ -43,6 +43,28 @@ const {verifySharedHeaders}=require('./shared-header.cjs');
     assert.equal(await page.locator('.information-grid article').count(),4);
     assert.equal(await page.locator('.calendar-list a[href^="https://"][rel~="noopener"]').count(),4);
     assert.equal(await page.locator('.language-menu a[lang="nl-BE"] img').getAttribute('src'),'/assets/flags/nl.svg');
+    if(lang==='nl'){
+     const menu=page.locator('.language-menu');
+     await menu.locator('summary').click();
+     for(const selector of ['summary img','a[lang="nl-BE"] img']){
+      const flag=menu.locator(selector);
+      await flag.evaluate(img=>img.decode());
+      const screenshot=await flag.screenshot({animations:'disabled'});
+      const stripes=await page.evaluate(async encoded=>{
+       const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+       const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
+       const canvas=document.createElement('canvas');
+       canvas.width=bitmap.width;canvas.height=bitmap.height;
+       const ctx=canvas.getContext('2d');
+       ctx.drawImage(bitmap,0,0);
+       return [1,3,5].map(i=>Array.from(ctx.getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height*i/6),1,1).data));
+      },screenshot.toString('base64'));
+      assert.deepEqual(stripes,[[174,28,40,255],[255,255,255,255],[33,70,139,255]],label+' '+selector);
+     }
+     await page.screenshot({path:path.join(out,label+'-nl-flag.png'),animations:'disabled'});
+     await menu.locator('summary').click();
+     console.log('Dutch flag RGB checks passed: '+label);
+    }
     assert.equal(await page.locator('main a[href="#"],main [data-topic],.preview-note').count(),0);
     assert.ok(await page.locator('.hero-art img,.home-insights img').evaluateAll(async images=>{
      await Promise.all(images.map(img=>img.decode()));
