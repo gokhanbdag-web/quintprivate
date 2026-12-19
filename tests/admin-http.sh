@@ -86,6 +86,16 @@ expect "$(status -X POST --data 'csrf=wrong&action=run-news' "$base/admin/automa
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=run-news' "$base/admin/automation")" 303
 expect "$(status "$base/admin/automation")" 200
 grep -q 'Enable automatic news in News automation settings first' "$body"
+expect "$(status -X POST --data 'csrf=wrong&action=run-news&mode=background' "$base/admin/automation")" 403
+(
+  php -S 127.0.0.1:8107 tests/router.php >"$QUINT_STORAGE_DIR/news-server.log" 2>&1 &
+  news_pid=$!
+  trap 'kill "$news_pid" 2>/dev/null || true' EXIT
+  curl --retry 5 --retry-connrefused --retry-delay 1 -fsS -o /dev/null http://127.0.0.1:8107/robots.txt
+  printf '%s' "$token" | php tests/news-concurrency.php
+)
+expect "$(status "$base/admin/automation")" 200
+grep -q 'data-run-news' "$body"
 expect "$(status "$base/admin/site-maintenance")" 200
 token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=origin&origin=https%3A%2F%2Fexample.test' "$base/admin/site-maintenance")" 403

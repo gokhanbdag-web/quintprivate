@@ -1,8 +1,8 @@
 <div class="dashboard-cards mb-3">
 <?php $newsQuota=$data['news_quota']; ?>
-<div class="panel-card metric"><span>Stored RSS articles today (UTC)</span><strong><?= (int)$newsQuota['used'] ?></strong><small>Deleted: <?= (int)$newsQuota['deleted'] ?> · No article limit</small></div>
-<div class="panel-card metric"><span>Pending translation drafts</span><strong><?= $newsQuota['pending']===null?'Unavailable':(int)$newsQuota['pending'] ?></strong><small>Resume on the next run when translation capacity is available.</small></div>
-<div class="panel-card metric"><span>Reserved translation bytes <?= $data['translation_provider']==='mymemory'?'today (UTC)':'this month (UTC)' ?></span><strong><?= number_format($data['usage']) ?></strong><small>Configured cap: <?= number_format((int)$data['quota']) ?></small></div>
+<div class="panel-card metric"><span>Stored RSS articles today (UTC)</span><strong data-news-used><?= (int)$newsQuota['used'] ?></strong><small>Deleted: <?= (int)$newsQuota['deleted'] ?> · No article limit</small></div>
+<div class="panel-card metric"><span>Pending translation drafts</span><strong data-news-pending><?= $newsQuota['pending']===null?'Unavailable':(int)$newsQuota['pending'] ?></strong><small>Resume on the next run when translation capacity is available.</small></div>
+<div class="panel-card metric"><span>Reserved translation bytes <?= $data['translation_provider']==='mymemory'?'today (UTC)':'this month (UTC)' ?></span><strong data-news-usage><?= number_format($data['usage']) ?></strong><small>Configured cap: <?= number_format((int)$data['quota']) ?></small></div>
 <?php foreach($data['notifications'] as $row): ?><div class="panel-card metric"><span>SMTP queue: <?= $e($row['status']) ?></span><strong><?= (int)$row['total'] ?></strong></div><?php endforeach; ?>
 </div>
 <section class="panel-card mb-3"><h2>News import</h2>
@@ -10,31 +10,10 @@
 <p>Last successful run (UTC): <?= $e((string)($data['last_news_success']?:'Not run')) ?>.</p>
 <?php if($data['news_run_notice']):
 $notice=$data['news_run_notice'];$result=$notice['status'];
-$errors=[
-    'no_sources'=>'No enabled RSS source has confirmed publication rights.',
-    'feed_failed'=>'No RSS feed could be read. Check RSS sources.',
-    'translation_disabled'=>'Translation is disabled. Check translation settings.',
-    'mymemory_response_failed'=>'MyMemory did not return a usable translation.',
-    'rate_limit'=>'The translation service is limiting requests. Try again later.',
-    'provider_timeout'=>'The translation service timed out.',
-    'transport'=>'The translation service request failed.',
-    'translation_incomplete'=>'The translation service returned incomplete text.',
-    'f0_not_verified'=>'Azure F0 verification failed.',
-    'f0_verification_unconfigured'=>'Azure F0 verification is not configured.'
-];
-$messages=[
-    'success'=>'News import finished. Check News articles and pending translation drafts.',
-    'continuing'=>'Progress saved. Keep this page open to continue automatically.',
-    'time_limit'=>'Time limit reached without translation progress. Check RSS sources and retry manually.',
-    'partial'=>'Scan finished with RSS errors. Check RSS sources for details.',
-    'quota'=>'Translation capacity reached. Pending drafts will resume on a run after capacity returns.',
-    'failed'=>$errors[$notice['reason']??'']??'News import stopped. Check the latest automation events.',
-    'disabled'=>'Enable automatic news in News automation settings first.',
-    'busy'=>'Another news import is already running.'
-]; ?>
-<p role="status" class="alert <?= $result==='success'?'alert-success':($result==='continuing'?'alert-info':'alert-warning') ?>"><?= $e($messages[$result]??'News import did not run.') ?> New imports this request: <?= (int)$notice['count'] ?>.</p>
-<?php if($result==='continuing'): ?><button type="button" hidden class="btn btn-outline-secondary mb-2" data-stop-news>Stop automatic continuation</button><?php endif; ?>
-<?php endif; ?>
+ ?>
+<p data-news-output role="status" class="alert <?= $result==='success'?'alert-success':($result==='continuing'?'alert-info':'alert-warning') ?>"><?= $e(\Quint\Admin\NewsNotice::message($notice)) ?> New imports this request: <?= (int)$notice['count'] ?>.</p>
+<?php else: ?><p data-news-output hidden role="status" class="alert alert-info"></p><?php endif; ?>
+<button type="button" hidden class="btn btn-outline-secondary mb-2" data-stop-news>Stop automatic continuation</button>
 <form method="post" action="/admin/automation"><input type="hidden" name="csrf" value="<?= $e($csrf) ?>"><button class="btn btn-primary" name="action" value="run-news" data-run-news>Run News Import Now</button> <a class="btn btn-outline-secondary" href="/admin/news-settings">News automation settings</a></form>
 <?php if($data['news_review_count']!==null): ?><p role="status">Moved <?= (int)$data['news_review_count'] ?> incomplete imported articles to draft for review. No records deleted.</p><?php endif; ?>
 <form method="post" action="/admin/automation" class="mt-2"><input type="hidden" name="csrf" value="<?= $e($csrf) ?>"><button class="btn btn-outline-secondary" name="action" value="review-news">Review incomplete imported news</button> <a href="/admin/news">News articles</a></form>

@@ -11,7 +11,7 @@ final class NewsRunner
     // The web path never executes SMTP, maintenance or market jobs.
     private static function scheduler(PDO $db,?Transport $transport=null,?string &$reason=null):Scheduler
     {
-        $http=$transport??new HttpClient(microtime(true)+40);
+        $http=$transport??new HttpClient(microtime(true)+12);
         return new Scheduler($db,['rss.import'=>static function()use($db,$http,&$reason):string{
             $drafts=new NewsDrafts($db);
             try{return NewsJob::run($db,$http,$drafts);}
@@ -55,8 +55,14 @@ final class NewsRunner
             // Prefer releasing the response before network calls when the SAPI supports it.
             if(function_exists('fastcgi_finish_request')){fastcgi_finish_request();}
             elseif(function_exists('litespeed_finish_request')){litespeed_finish_request();}
+            else{
+                // Bound the fallback on hosts without a response-finishing API.
+                if(ob_get_level()>0&&(ob_get_status()['flags']&PHP_OUTPUT_HANDLER_FLUSHABLE)){ob_flush();}
+                flush();
+                $fallback=new HttpClient(microtime(true)+4);
+            }
             $old=ignore_user_abort(true);
-            try{self::visitor($db);}finally{ignore_user_abort((bool)$old);}
+            try{self::visitor($db,$fallback??null);}finally{ignore_user_abort((bool)$old);}
         }catch(\Throwable $e){error_log('Quint visitor news scheduler failed: '.get_class($e));}
     }
 }

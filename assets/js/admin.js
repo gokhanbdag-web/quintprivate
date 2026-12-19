@@ -61,19 +61,65 @@ document.querySelectorAll('form').forEach(form=>{
   sync();
 });
 
-// Continue only after the server committed translation progress in the previous request.
+// A single in-page request chain. Only committed progress can start the next slice.
 (() => {
-  const stop=document.querySelector('[data-stop-news]');
   const run=document.querySelector('[data-run-news]');
-  if(!stop||!run||!run.form||!run.form.requestSubmit)return;
-  stop.hidden=false;
-  const timer=setTimeout(()=>run.form.requestSubmit(run),2500);
-  const cancel=()=>{clearTimeout(timer);stop.hidden=true;};
+  const stop=document.querySelector('[data-stop-news]');
+  const output=document.querySelector('[data-news-output]');
+  if(!run||!run.form||!stop||!output||!window.fetch)return;
+  let active=false, pending=false, timer, total=0;
+  const show=(message,type='info')=>{
+    output.hidden=false;
+    output.className='alert alert-'+type;
+    output.textContent=message;
+  };
+  const cancel=()=>{
+    active=false;
+    clearTimeout(timer);
+    stop.hidden=true;
+    run.disabled=pending;
+  };
+  const next=async()=>{
+    if(!active||pending)return;
+    pending=true;
+    try{
+      const data=new FormData(run.form);
+      data.set('action','run-news');
+      data.set('mode','background');
+      const response=await fetch(run.form.action,{method:'POST',body:data,credentials:'same-origin',redirect:'error'});
+      if(!response.ok)throw new Error();
+      const result=await response.json();
+      total+=result.count;
+      for(const key of ['used','pending','usage']){
+        const metric=document.querySelector('[data-news-'+key+']');
+        if(metric)metric.textContent=result[key];
+      }
+      const more=active&&result.status==='continuing';
+      const message=active?result.message:'Automatic continuation stopped. Saved progress is retained.';
+      show(message+' New imports this run: '+total+'.',more?'info':result.status==='success'?'success':'warning');
+      if(more)timer=setTimeout(next,2500);
+      else cancel();
+    }catch(error){
+      cancel();
+      show('Could not confirm the last request. Refresh Automation status before retrying.','warning');
+    }finally{
+      pending=false;
+      run.disabled=active;
+    }
+  };
+  run.form.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(active||pending)return;
+    active=true;
+    total=0;
+    run.disabled=true;
+    stop.hidden=false;
+    show('Importing news. You can browse the website in another tab.');
+    next();
+  });
   stop.addEventListener('click',()=>{
     cancel();
-    const status=stop.previousElementSibling;
-    if(status)status.textContent='Automatic continuation stopped. Saved progress is retained.';
+    show(pending?'Finishing the current request. No further requests will start.':'Automatic continuation stopped. Saved progress is retained.');
   });
-  run.form.addEventListener('submit',cancel);
-  window.addEventListener('pagehide',cancel,{once:true});
+  window.addEventListener('pagehide',cancel);
 })();
