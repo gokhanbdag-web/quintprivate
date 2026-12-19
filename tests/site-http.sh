@@ -60,14 +60,51 @@ grep -q 'class="contact-offices"' "$body"
 grep -q '85 Gresham Street, London, EC2V 7NQ' "$body"
 grep -q 'href="tel:+44203540611"' "$body"
 grep -q 'id="callback"' "$body"
+read_captcha() {
+  local form left op right rest
+  form="$(sed -n "/<section class=\"contact-card\" id=\"$1\"/,/<\/form>/p" "$body")"
+  challenge="$(sed -n 's/.*name="captcha_id" value="\([a-f0-9]*\)".*/\1/p' <<< "$form")"
+  test "${#challenge}" = 32
+  read -r left op right rest <<< "$(sed -n 's/.*<strong>\([0-9]* [^ ]* [0-9]*\) = ?<\/strong>.*/\1/p' <<< "$form")"
+  case "$op" in
+    '+') solution=$((left + right)) ;;
+    '−') solution=$((left - right)) ;;
+    *) exit 1 ;;
+  esac
+}
 token="$(csrf)"
+read_captcha contact
 expect "$(status -X POST --data 'csrf=wrong' "$base/form-submit/contact")" 403
-expect "$(status -X POST --data-urlencode "csrf=$token" --data 'name=Test+user&email=test%40example.test&message=CI+HTTP+test&consent=1' "$base/form-submit/contact")" 303
+expect "$(status -X POST --data-urlencode "csrf=$token" "$base/form-submit/contact")" 422
+grep -q 'id="captcha-error"' "$body"
+expect "$(status -X POST --data "csrf=$token&captcha_id=$challenge&captcha_answer=99" "$base/form-submit/contact")" 422
+expect "$(status -X POST --data "csrf=$token&captcha_id=$challenge&captcha_answer=$solution" "$base/form-submit/contact")" 422
+read_captcha callback
+expect "$(status -X POST --data "csrf=$token&captcha_id=$challenge&captcha_answer=$solution" "$base/form-submit/contact")" 422
+read_captcha contact
+expect "$(status -X POST --data "csrf=$token&captcha_id=$challenge&captcha_answer=$solution" "$base/fr/form-submit/contact")" 422
+expect "$(status "$base/contact")" 200
+read_captcha contact
+expect "$(status -X POST --data-urlencode "csrf=$token" --data "captcha_id=$challenge&captcha_answer=$solution" --data 'name=Test+user&email=test%40example.test&message=CI+HTTP+test&consent=1' "$base/form-submit/contact")" 303
 expect "$(status "$base/contact")" 200
 grep -q 'Your enquiry has been recorded' "$body"
+expect "$(status -X POST --data "csrf=$token&captcha_id=$challenge&captcha_answer=$solution" "$base/form-submit/contact")" 422
 expect "$(status "$base/fr/contact")" 200
 token="$(csrf)"
-expect "$(status -X POST --data-urlencode "csrf=$token" --data 'name=Test+user&phone=%2B123456789&consent=1' "$base/fr/form-submit/callback")" 303
+read_captcha callback
+expect "$(status -X POST --data-urlencode "csrf=$token" --data "captcha_id=$challenge&captcha_answer=$solution" --data 'name=Test+user&phone=%2B123456789&consent=1' "$base/fr/form-submit/callback")" 303
 expect "$(status "$base/fr/contact")" 200
 grep -q 'Votre demande a été enregistrée' "$body"
+php -r '
+require "bootstrap.php";
+use Quint\Security\FormCaptcha;
+[$id] = FormCaptcha::issue("contact", "en");
+$item = $_SESSION["form_captchas"][$id];
+$_SESSION = [];
+if (FormCaptcha::verify("contact", "en", $id, $item["answer"])) exit(1);
+$item["expires"] = time()-1;
+$_SESSION["form_captchas"][$id] = $item;
+if (FormCaptcha::verify("contact", "en", $id, $item["answer"])) exit(1);
+'
+echo "Form CAPTCHA HTTP acceptance passed"
 echo "Site HTTP acceptance passed"
