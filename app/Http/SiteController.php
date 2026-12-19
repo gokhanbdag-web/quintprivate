@@ -8,6 +8,7 @@ use Quint\Content\Seo;
 use Quint\Core\Http;
 use Quint\Core\Locale;
 use Quint\Security\Session;
+use Quint\Security\FormCaptcha;
 use Quint\PublicSite\InquiryService;
 
 final class SiteController
@@ -42,11 +43,17 @@ final class SiteController
             $target=$site->pageUrl('contact');
             if($target===''||empty($site->forms[$kind.'_enabled'])||!$site->formsAvailable()){Http::fail(404);return;}
             if(!Session::valid(Http::post('csrf'))){Http::fail(403);return;}
-            try{(new InquiryService($this->db))->submit($kind,$locale,$_POST,(string)($_SERVER['REMOTE_ADDR']??'unknown'));$_SESSION['form_notice']='success';}
-            catch(\InvalidArgumentException $e){$_SESSION['form_notice']='invalid';}
-            catch(\OverflowException $e){Http::fail(429);return;}
-            catch(\Throwable $e){$_SESSION['form_notice']='error';}
-            Http::redirect($target.'#'.$kind);return;
+            if (FormCaptcha::verify($kind, $locale, Http::post('captcha_id'), Http::post('captcha_answer'))) {
+                try{(new InquiryService($this->db))->submit($kind,$locale,$_POST,(string)($_SERVER['REMOTE_ADDR']??'unknown'));$_SESSION['form_notice']='success';}
+                catch(\InvalidArgumentException $e){$_SESSION['form_notice']='invalid';}
+                catch(\OverflowException $e){Http::fail(429);return;}
+                catch(\Throwable $e){$_SESSION['form_notice']='error';}
+                Http::redirect($target.'#'.$kind);return;
+            }
+            // Re-render this request only. No contact details are saved in the session.
+            http_response_code(422);
+            $captchaError = $kind;
+            $path = $target;
         }
         [$locale,$slug]=Locale::resolve($path);
         if($slug===null){Http::fail(404);return;}

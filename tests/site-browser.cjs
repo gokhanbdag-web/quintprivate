@@ -151,6 +151,11 @@ const {verifySharedHeaders}=require('./shared-header.cjs');
     const contact=lang==='de'?'/de/kontakt':(lang==='en'?'/contact':'/'+lang+'/contact');
     const contactResponse=await page.goto(origin+contact);assert.equal(await topButton.count(),1);assert.equal(contactResponse.status(),200);
     assert.equal(await page.locator('.contact-card').count(),2);
+    for(const kind of ['contact','callback']){
+     const box=page.locator('#'+kind+' .form-captcha');
+     assert.ok(await box.locator('input[required][inputmode=numeric]').isVisible());
+     assert.ok((await box.locator('label').innerText()).includes({en:'Security check',fr:'Vérification de sécurité',nl:'Veiligheidscontrole',de:'Sicherheitsfrage'}[lang]));
+    }
     const offices=page.locator('.contact-offices');
     assert.equal(await offices.locator('.office-entry').count(),5);
     const countryNames={en:['United Kingdom','Netherlands','Luxembourg','Germany','Belgium'],fr:['Royaume-Uni','Pays-Bas','Luxembourg','Allemagne','Belgique'],de:['Vereinigtes Königreich','Niederlande','Luxemburg','Deutschland','Belgien'],nl:['Verenigd Koninkrijk','Nederland','Luxemburg','Duitsland','België']};
@@ -173,6 +178,15 @@ const {verifySharedHeaders}=require('./shared-header.cjs');
    await page.locator('#contact-email').fill('visitor@example.test');
    await page.locator('#contact-message').fill('Isolated CI form test');
    await page.locator('#contact input[name=consent]').check();
+   const answer=page.locator('#contact-answer');
+   await answer.fill('99');
+   await Promise.all([page.waitForURL(origin+'/form-submit/contact'),page.locator('#contact button[type=submit]').click()]);
+   assert.ok(await page.locator('#contact #captcha-error').isVisible());
+   assert.equal(await page.locator('#contact-message').inputValue(),'Isolated CI form test');
+   assert.equal(await answer.inputValue(),'');
+   const [left,op,right]=(await page.locator('#contact .form-captcha strong').innerText()).split(' ');
+   await answer.fill(String(op==='+'?Number(left)+Number(right):Number(left)-Number(right)));
+   console.log('Form CAPTCHA retry passed '+label);
    await Promise.all([page.waitForURL(origin+'/contact#contact'),page.locator('#contact button[type=submit]').click()]);
    assert.equal(await page.locator('.form-notice').innerText(),'Your enquiry has been recorded.');
    if(label==='mobile'){await page.locator('.mobile-nav summary').click();assert.ok(await page.locator('.mobile-nav').evaluate(e=>e.open));}
