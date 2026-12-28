@@ -46,12 +46,13 @@ if(class_exists(DOMDocument::class)){
         public string $requested='';
         public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
             $this->requested=$url;
-            return '<html><body><a href="/investors/reports/annual-report-2025.pdf">Annual Report 2025</a><a href="quarterly-results-2026.html">Quarterly Results 2026</a><a href="https://evil.example/annual-report.pdf">Annual Report external</a><a href="javascript:alert(1)">Annual Report unsafe</a></body></html>';
+            return '<html><body><a href="/investors/reports/annual-report-2025.pdf">Annual Report 2025</a><a href="quarterly-results-2026-03-20.html">Quarterly Results 2026</a><a href="https://evil.example/annual-report.pdf">Annual Report external</a><a href="javascript:alert(1)">Annual Report unsafe</a></body></html>';
         }
     };
     $documents=ResearchEvidence::findDocuments('EURONEXT:ASML',$evidenceTransport);
     verify($evidenceTransport->requested==='https://www.investor.asml.com/','Evidence finder uses only curated official portal');
     verify(count($documents)===2&&strpos($documents[0]['url'],'https://www.investor.asml.com/')===0&&strpos($documents[1]['url'],'https://www.investor.asml.com/')===0,'Evidence finder keeps only same-origin HTTPS report links');
+    verify($documents[1]['date']==='2026-03-20','Evidence finder extracts only explicit ISO publication dates');
     verify(!in_array('https://evil.example/annual-report.pdf',array_column($documents,'url'),true),'Evidence finder rejects external document hosts');
 }
 $root=$records->save('menus',0,['record_key'=>'main','enabled'=>'1','sort_order'=>'10','data'=>['location'=>'header','parent'=>''],'t'=>localized(['url'=>'/'])]);
