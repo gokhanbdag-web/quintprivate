@@ -46,7 +46,7 @@ final class Settings
         }
         if($section==='forms'&&($values['callback_enabled']||$values['contact_enabled'])&&!$values['privacy_confirmed']){throw new \InvalidArgumentException('Confirm identity and privacy notice before enabling public forms.');}
         if($section==='translation'&&$values['enabled']&&$values['provider']==='azure'&&($values['api_key']===''||!preg_match('/^[a-z0-9-]{1,64}$/D',$values['region']))){throw new \InvalidArgumentException('Enabled Azure F0 needs a region and API key.');}
-        if($section==='market-settings'&&$values['enabled']&&$values['provider']!=='ecb'){throw new \\InvalidArgumentException('Only the free ECB source is currently supported.');}
+        if($section==='market-settings'&&$values['enabled']&&$values['provider']!=='ecb'){throw new \InvalidArgumentException('Only the free ECB source is currently supported.');}
         if($section==='smtp'&&$values['enabled']&&(!preg_match('/^[a-zA-Z0-9.-]{1,253}$/D',$values['host'])||$values['from_email']===''||!in_array((int)$values['port'],[25,465,587,2525],true)||($values['username']!==''&&$values['password']===''))){throw new \InvalidArgumentException('Valid SMTP host, sender and credentials required.');}
         if($withinTransaction&&!$this->db->inTransaction()){throw new \LogicException('Missing outer transaction');}
         if(!$withinTransaction){$this->db->beginTransaction();}
