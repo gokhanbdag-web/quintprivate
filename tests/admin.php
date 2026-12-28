@@ -42,7 +42,7 @@ $generic=ResearchEvidence::suggestion('XETR:ALV');
 verify($generic!==null&&$generic['portal']===null&&$generic['curated']===false&&strpos($generic['search_url'],'google.com/search?')!==false,'Uncurated issuer gets discovery search, not a fabricated portal');
 rejected(fn()=>ResearchEvidence::suggestion('UNKNOWN:FAKE'),'Unknown issuer accepted by evidence helper');
 if(class_exists(DOMDocument::class)){
-    $evidenceTransport=new class implements \\Quint\\Automation\\Transport {
+    $evidenceTransport=new class implements \Quint\Automation\Transport {
         public string $requested='';
         public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
             $this->requested=$url;
