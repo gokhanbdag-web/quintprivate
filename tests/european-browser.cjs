@@ -24,9 +24,9 @@ const fs=require('node:fs');
   return async()=>{await Promise.allSettled(pending);return events;};
  }
  async function assertProviderCookieIsolation(context,cookies,viewport,locale,kind){
-  const domains=[...new Set(cookies.map(c=>c.domain.replace(/^\\./,'')))];
+  const domains=[...new Set(cookies.map(c=>c.domain.replace(/^\./,'')))];
   for(const domain of domains){
-   const names=cookies.filter(c=>c.domain.replace(/^\\./,'')===domain).map(c=>c.name);
+   const names=cookies.filter(c=>c.domain.replace(/^\./,'')===domain).map(c=>c.name);
    const probe=await context.newPage(),sent=[];
    try{
     await probe.route('https://'+domain+'/**',async route=>{
