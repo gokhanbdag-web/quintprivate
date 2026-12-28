@@ -15,7 +15,13 @@ try{
     $db->exec("DELETE FROM settings WHERE setting_key IN ('news-settings.daily_limit','automation.rss_quota_reset')");
     $settings=new \Quint\Admin\Settings($db);
     $market=$settings->get('market-settings');
-    if($market['enabled']&&($market['provider']!=='twelve-data'||$market['api_key']!=='configured'||!$market['license_confirmed'])){$settings->save('market-settings',['enabled'=>'0']);}
+    // Remove legacy Twelve Data secrets and licence flags. Preserve an already-enabled ECB setup.
+    $db->exec("DELETE FROM settings WHERE setting_key IN ('market-settings.api_key','market-settings.license_confirmed')");
+    if($market['provider']==='twelve-data'){
+        $settings->save('market-settings',['enabled'=>'0','provider'=>'ecb']);
+    }elseif($market['provider']!=='ecb'){
+        $settings->save('market-settings',['enabled'=>'0','provider'=>'ecb']);
+    }
     \Quint\Automation\Setup::sync($db);
     echo "Schema and scheduled tasks ready.\n";
 }catch(Throwable $e){fwrite(STDERR,"Migration failed.\n");exit(1);}
