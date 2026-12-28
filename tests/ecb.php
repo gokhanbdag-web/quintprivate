@@ -50,6 +50,7 @@ $auto=new \Quint\Jobs\Scheduler($db,['markets.refresh'=>fn()=>MarketJob::run($db
 ecbCheck($auto->run()===0&&$http->calls===1&&$db->query("SELECT last_status FROM scheduled_jobs WHERE job_key='markets.refresh'")->fetchColumn()==='success','Automatic refresh through scheduler');
 ecbCheck((new SiteData($db,'en'))->markets('detail')[0]['quote']===null,'Unsupported custom instrument falsely quoted');
 $db->exec('DELETE FROM automation_cache');$http->fail=true;ecbReject(fn()=>MarketJob::refreshEcb($db,$http));
+ecbCheck((int)$db->query("SELECT COUNT(*) FROM automation_events WHERE component='markets' AND event_code='fetch_failed'")->fetchColumn()>0,'ECB provider failure is persisted');
 ecbCheck((new SiteData($db,'en'))->markets('hero')[0]['quote']!==null,'Last good ECB rate lost');
 $db->exec("UPDATE market_snapshots SET observed_at=UTC_TIMESTAMP()-INTERVAL 8 DAY WHERE source_name='ECB statistics'");
 ecbCheck((new SiteData($db,'en'))->markets('hero')[0]['quote']===null,'Expired ECB rate visible');
