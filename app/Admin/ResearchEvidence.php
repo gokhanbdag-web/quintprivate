@@ -7,9 +7,9 @@ use Quint\Content\EuropeanMarkets;
 final class ResearchEvidence
 {
     private const OFFICIAL_PORTALS = [
-        'EURONEXT:ASML' => 'https://www.asml.com/en/investors',
-        'XETR:SAP' => 'https://www.sap.com/integrated-reports/en.html',
-        'XETR:SIE' => 'https://www.siemens.com/global/en/company/investor-relations.html',
+        'EURONEXT:ASML' => 'https://www.investor.asml.com/',
+        'XETR:SAP' => 'https://www.sap.com/investors/en/reports.html',
+        'XETR:SIE' => 'https://www.siemens.com/en-us/company/investor-relations/',
     ];
 
     public static function suggestion(string $symbol): ?array
