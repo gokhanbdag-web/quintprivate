@@ -21,7 +21,8 @@ check(Locale::url('fr','a-propos') === '/fr/a-propos', 'French URL');
 check(Http::escape('<script>') === '&lt;script&gt;', 'Escape');
 $db = Database::connect(Storage::config());
 check((int)$db->query('SELECT COUNT(*) FROM administrators')->fetchColumn() === 1, 'One admin');
-check((int)$db->query('SELECT COUNT(*) FROM page_translations')->fetchColumn() === 4, 'Four languages seeded');
+check((int)$db->query('SELECT COUNT(*) FROM page_translations')->fetchColumn() === 28, 'Four languages seeded for home and six investor pages');
+foreach (['research','screener','portfolio','events','reports','stock-analysis'] as $feature) { $q=$db->prepare('SELECT id FROM pages WHERE page_key=? AND published=1'); $q->execute([$feature]); $featureId=$q->fetchColumn(); check($featureId!==false, 'Investor page '.$feature); $q=$db->prepare('SELECT COUNT(*) FROM page_translations WHERE page_id=? AND title<>\'\''); $q->execute([(int)$featureId]); check((int)$q->fetchColumn()===4, 'Four investor translations '.$feature); }
 check((new Pages($db))->published('en','') === null, 'Unpublished content hidden');
 $id = (int)$db->query("SELECT id FROM pages WHERE page_key='home'")->fetchColumn();
 $db->exec("UPDATE pages SET published=1 WHERE id=" . $id);
