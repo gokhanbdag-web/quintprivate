@@ -37,6 +37,7 @@ const {verifySharedHeaders}=require('./shared-header.cjs');
     }
     if(await page.locator('#privacy-panel').isVisible()){await page.locator('[data-privacy-choice="reject"]').click();await page.locator('#privacy-panel').waitFor({state:'hidden'});}
     assert.equal(await page.locator('html').getAttribute('lang'),lang==='nl'?'nl-BE':lang);
+    assert.equal(await page.locator('.mobile-nav .subnav a').count(),5,'Investor tools submenu is present in every locale');
     const background=selector=>page.locator(selector).evaluate(el=>getComputedStyle(el).backgroundColor);
     const white='rgb(255, 255, 255)';
     assert.equal(await background('.site-header'),white);
@@ -110,11 +111,11 @@ const {verifySharedHeaders}=require('./shared-header.cjs');
     }
     if(lang==='en')assert.equal(await page.locator('.home-secondary').getAttribute('href'),'/about-site');
     if(label==='mobile'){
-     await page.locator('.mobile-nav summary').click();
+     await page.locator('.mobile-nav > summary').click();
      assert.ok(await page.locator('.mobile-nav a[href="#calendar"]').isVisible());
      assert.equal(await background('.mobile-nav .main-nav'),await background('.hero'));
      assert.equal(await page.locator('.mobile-nav a[href="#calendar"]').evaluate(el=>getComputedStyle(el).color),white);
-     await page.locator('.mobile-nav summary').click();
+     await page.locator('.mobile-nav > summary').click();
     }
     assert.equal(await page.locator('.market-overview .market-chart').count(),3);
     assert.equal(await page.locator('.price-line').count(),0);
@@ -192,7 +193,7 @@ const {verifySharedHeaders}=require('./shared-header.cjs');
    console.log('Form CAPTCHA retry passed '+label);
    await Promise.all([page.waitForURL(origin+'/contact#contact'),page.locator('#contact button[type=submit]').click()]);
    assert.equal(await page.locator('.form-notice').innerText(),'Your enquiry has been recorded.');
-   if(label==='mobile'){await page.locator('.mobile-nav summary').click();assert.ok(await page.locator('.mobile-nav').evaluate(e=>e.open));}
+   if(label==='mobile'){await page.locator('.mobile-nav > summary').click();assert.ok(await page.locator('.mobile-nav').evaluate(e=>e.open));}
    assert.deepEqual(errors,[]);await context.close();
   }
   await verifySharedHeaders(browser,origin,out);
