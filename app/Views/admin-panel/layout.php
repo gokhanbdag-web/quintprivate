@@ -7,7 +7,7 @@
 <div class="panel-grid">
 <aside class="panel-sidebar"><a class="panel-brand" href="/admin">Administration<span>CONTENT MANAGEMENT</span></a>
 <nav aria-label="Administration"><details open data-workspace-menu><summary>Workspace menu</summary>
-<?php $groups=['Overview'=>['dashboard','automation'],'Content'=>['pages','blocks','menus','header','footer','strings','legal','form-labels'],'News & markets'=>['news','categories','rss','news-settings','markets','market-settings','european-markets','translation'],'Communications'=>['callback','contact','forms','smtp','templates'],'Configuration'=>['identity','appearance','seo','site-maintenance'],'Access & security'=>['users','roles','audit']]; ?>
+<?php $groups=['Overview'=>['dashboard','automation'],'Content'=>['pages','blocks','menus','header','footer','strings','legal','offices','office-phones','form-labels','exchange-logos'],'News & markets'=>['news','categories','rss','news-settings','markets','market-settings','european-markets','stock-ticker','translation'],'Communications'=>['callback','contact','forms','smtp','templates'],'Configuration'=>['identity','appearance','seo','privacy-preferences','site-maintenance'],'Access & security'=>['users','roles','audit']]; ?>
 <?php foreach($groups as $group=>$keys): $available=array_intersect_key($data['nav'],array_flip($keys)); if(!$available){continue;} ?>
 <div class="panel-nav-group"><p><?= $e($group) ?></p>
 <?php foreach($keys as $key): if(!isset($available[$key])){continue;} ?>
@@ -20,5 +20,12 @@
 <div class="panel-heading"><div><p class="panel-kicker">ADMINISTRATION</p><h1><?= $e($data['title']) ?></h1></div><?php if($data['target']!==''): ?><a class="btn btn-outline-secondary" href="<?= $e($base) ?>">Back to list</a><?php endif; ?></div>
 <?php if($data['error']!==''): ?><p role="alert" class="alert alert-danger"><?= $e($data['error']) ?></p><?php endif; ?>
 <?php if($data['notice']!==''): ?><p role="status" class="alert alert-success"><?= $e($data['notice']) ?></p><?php endif; ?>
+<?php if(!empty($data['draft_storage_missing'])): ?>
+<section role="alert" class="alert alert-warning">Translation draft storage is missing. News imports require a database upgrade.
+<?php if(isset($data['nav']['automation'])): ?>
+<form action="/admin/automation" method="post" class="mt-2"><input type="hidden" name="csrf" value="<?= $e($csrf) ?>"><button class="btn btn-primary" name="action" value="install-news-drafts">Prepare translation draft storage</button></form>
+<?php endif; ?></section>
+<?php endif; ?>
 <?php require $views.'/'.$data['screen'].'.php'; ?>
 </main></div></div></body></html>
+

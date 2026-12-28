@@ -13,6 +13,10 @@ verifyInstall((int)$db->query('SELECT COUNT(*) FROM page_translations')->fetchCo
 foreach(['en','fr','de','nl'] as $l){$site=new SiteData($db,$l);verifyInstall($site->page('home')!==null&&count($site->group('blocks','region','services'))===6,'Localized starter content '.$l);}
 verifyInstall($s->get('seo')['canonical']==='https://quint.kodvadisi.com.tr'&&$s->get('identity')['website']==='https://quint.kodvadisi.com.tr','Temporary domain saved');
 foreach(['translation','market-settings','news-settings','smtp'] as $section){verifyInstall(!$s->get($section)['enabled'],'External provider enabled');}
+foreach(['en','fr','de','nl'] as $l){verifyInstall(count((new SiteData($db,$l))->records('offices'))===4,'Initial offices '.$l);}
+verifyInstall(\Quint\Content\OfficeSeed::imported($db),'Office import marker');
+verifyInstall(\Quint\Content\OfficeSeed::phonesImported($db),'Telephone import marker');
+foreach(['en','fr','de','nl'] as $l){verifyInstall(count((new SiteData($db,$l))->contactOffices())===5,'Initial contact country groups '.$l);}
 verifyInstall(!$s->get('forms')['contact_enabled']&&!$s->get('seo')['indexable'],'Public defaults unsafe');
 $before=$db->query('SELECT COUNT(*) FROM admin_records')->fetchColumn();
 $db->exec("UPDATE page_translations SET body='Preserve edited content' WHERE locale='en' AND page_id=(SELECT id FROM pages WHERE page_key='home')");
@@ -39,6 +43,26 @@ try{
 }finally{if(!Storage::installed()){rename(Storage::path('config.backup'),Storage::path('config.json'));}else{unlink(Storage::path('config.backup'));}}
 echo "Interrupted installation recovery passed\n";
 echo "Keyless browser installation, four languages and domain migration acceptance passed\n";
+// Exercise a previous installation with a localized override, a disabled block and a deletion.
+$repo = new \Quint\Admin\Records($db);
+$original = json_decode(file_get_contents(dirname(__DIR__).'/database/site-content.json'),true,512,JSON_THROW_ON_ERROR);
+foreach ($original['records'] as $source) {
+    if ($source['section'] === 'blocks' && $source['key'] === 'hero') { $starter = $source['t']; }
+}
+$hero = $repo->byKey('blocks','hero');
+$starter['nl']['title'] = 'Eigen titel';
+$repo->save('blocks',(int)$hero['id'],['record_key'=>'hero','enabled'=>'0','data'=>$hero['payload'],'sort_order'=>'23','t'=>$starter]);
+$repo->delete('blocks',(int)$repo->byKey('blocks','topic-2')['id']);
+$db->exec("DELETE FROM settings WHERE setting_key='content.homepage_v2'");
+\Quint\Content\HomepageUpgrade::ensure($db);
+$updated = $repo->byKey('blocks','hero');
+verifyInstall($updated['translations']['nl']['title']==='Eigen titel' && $updated['translations']['en']['title']==='A clearer view of global markets.', 'Localized upgrade');
+verifyInstall((int)$updated['enabled']===0 && (int)$updated['sort_order']===23, 'Homepage status or order changed');
+verifyInstall($repo->byKey('blocks','topic-2')===null, 'Deleted starter topic returned');
+$repo->delete('blocks',(int)$repo->byKey('blocks','calendar-fed')['id']);
+\Quint\Content\HomepageUpgrade::ensure($db);
+verifyInstall($repo->byKey('blocks','calendar-fed')===null,'Deleted calendar source returned');
+echo "Editorial homepage upgrade passed: localized edits, disabled blocks, order and deletions preserved.\n";
 // Restore the old isolated Core/admin fixtures after proving the complete browser installation.
 // Never run this script on a production database.
 $db->exec("DELETE FROM admin_records");
@@ -46,5 +70,5 @@ $db->exec("DELETE FROM localized_strings");
 $db->exec("DELETE FROM pages WHERE page_key<>'home'");
 $db->exec("UPDATE pages SET published=0 WHERE page_key='home'");
 $db->exec("UPDATE page_translations SET title='',body='',seo_title='',seo_description=''");
-$db->exec("DELETE FROM settings WHERE setting_key LIKE 'identity.%' OR setting_key LIKE 'seo.%'");
+$db->exec("DELETE FROM settings WHERE setting_key LIKE 'identity.%' OR setting_key LIKE 'seo.%' OR setting_key IN ('content.offices_seeded','content.office_phones_v1','content.privacy_markets_v1','content.privacy_banner_v2','content.homepage_v2','privacy-preferences.version')");
 $db->exec("DELETE FROM scheduled_jobs WHERE job_key<>'maintenance.cleanup'");

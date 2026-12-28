@@ -158,6 +158,13 @@ CREATE TABLE IF NOT EXISTS rss_imports (
  INDEX(imported_day),
  FOREIGN KEY(record_id) REFERENCES admin_records(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS rss_translation_drafts (
+ record_id BIGINT UNSIGNED PRIMARY KEY,
+ item MEDIUMTEXT NOT NULL,
+ source_snapshot MEDIUMTEXT NOT NULL,
+ progress MEDIUMTEXT NOT NULL,
+ FOREIGN KEY(record_id) REFERENCES admin_records(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS translation_usage (
  month_key CHAR(7) PRIMARY KEY,
  reserved_chars BIGINT UNSIGNED NOT NULL DEFAULT 0
@@ -168,3 +175,5 @@ CREATE TABLE IF NOT EXISTS automation_cache (
  expires_at DATETIME NOT NULL,
  INDEX(expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS cookie_consent_receipts (receipt_id CHAR(64) PRIMARY KEY, previous_receipt_id CHAR(64) NULL, policy_version INT UNSIGNED NOT NULL, notice_sha256 CHAR(64) NOT NULL, locale CHAR(2) NOT NULL, external_allowed TINYINT(1) NOT NULL, choice_scope VARCHAR(24) NOT NULL DEFAULT 'external_market', created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, expires_at DATETIME NOT NULL, INDEX(expires_at), INDEX(created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

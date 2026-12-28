@@ -11,10 +11,9 @@ try{
     if(!$id){throw new RuntimeException('Core install required.');}
     $q=$db->prepare('INSERT IGNORE INTO role_permissions(role_id,permission) VALUES (?,?)');
     foreach(['inquiries.manage','audit.view'] as $permission){$q->execute([$id,$permission]);}
-    // Clamp legacy settings without changing edited content; unsupported provider remains disabled.
+    // Article count is no longer a quota; preserve import history and translation counters.
+    $db->exec("DELETE FROM settings WHERE setting_key IN ('news-settings.daily_limit','automation.rss_quota_reset')");
     $settings=new \Quint\Admin\Settings($db);
-    $news=$settings->get('news-settings');
-    if((int)$news['daily_limit']>5){$settings->save('news-settings',['daily_limit'=>'5']);}
     $market=$settings->get('market-settings');
     if($market['enabled']&&($market['provider']!=='twelve-data'||$market['api_key']!=='configured'||!$market['license_confirmed'])){$settings->save('market-settings',['enabled'=>'0']);}
     \Quint\Automation\Setup::sync($db);

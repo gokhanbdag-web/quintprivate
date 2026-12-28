@@ -12,7 +12,7 @@ final class Registry
         $link=['Link','link'];
         return [
             'blocks'=>['Homepage blocks','content.manage',
-                ['region'=>['Section','select',['hero'=>'Hero','markets'=>'Market strip','services'=>'Services','overview'=>'Market overview','news'=>'News','callback'=>'Callback','custom'=>'Custom']]],
+                ['region'=>['Section','select',['hero'=>'Hero','markets'=>'Market strip','services'=>'Insights and principles','home-headings'=>'Homepage headings','calendar'=>'Economic calendar sources','information'=>'Corporate and legal information','overview'=>'Market overview','news'=>'News','callback'=>'Callback','custom'=>'Custom']]],
                 ['title'=>$text,'subtitle'=>['Subtitle','text'],'body'=>$body,'button'=>['Button label','text'],'url'=>$link]],
             'menus'=>['Navigation menus','content.manage',
                 ['location'=>['Location','select',['header'=>'Header','utility'=>'Utility','footer'=>'Footer']],'parent'=>['Parent record key (blank for top level)','text']],
@@ -24,11 +24,17 @@ final class Registry
                 ['category'=>['Category key','text'],'source'=>['Source name','text'],'source_url'=>['Original source URL','url'],'published_at'=>['Publication date (UTC YYYY-MM-DD HH:MM:SS)','text']],
                 ['title'=>$text,'slug'=>['Localized slug','text'],'body'=>['Permitted summary','textarea'],'seo_title'=>['SEO title','text'],'seo_description'=>['SEO description','textarea']]],
             'rss'=>['RSS sources','settings.manage',
-                ['url'=>['HTTPS feed URL','url'],'language'=>['Source language','select',['en'=>'English','fr'=>'French','de'=>'German','nl'=>'Flemish']],'category'=>['Category key','text'],'rights'=>['Permitted reuse confirmed','bool']],['title'=>$text]],
+                ['url'=>['HTTPS feed URL','url'],'language'=>['Source language','select',['en'=>'English','fr'=>'French','de'=>'German','nl'=>'Flemish']],'category'=>['Category key','text'],'rights'=>['Permitted reuse confirmed','bool'],'article_rights'=>['Allow public article excerpt fetching (reuse and translation confirmed)','bool'],'article_scope'=>['Explicit approved HTTPS article origin or directory (e.g. https://publisher.example/news/)','url'],'license_url'=>['License or permission reference URL','url'],'license_notes'=>['Private permission evidence, restrictions and review date','textarea'],'excerpt_chars'=>['Maximum source excerpt characters (hard ceiling 600)','number',1,600,600],'excerpt_words'=>['Maximum source excerpt words (0 = no extra limit)','number',0,600,0],'excerpt_percent'=>['Maximum percentage of observed source characters (0 = no percentage limit)','number',0,100,0]],['title'=>$text,'license_notice'=>['Optional publisher-specific public notice','textarea']]],
             'markets'=>['Market instruments','settings.manage',
                 ['symbol'=>['Provider symbol','text'],'kind'=>['Asset class','select',['index'=>'Index','equity'=>'Equity','currency'=>'Currency','commodity'=>'Commodity','crypto'=>'Crypto']],'region'=>['Placement','select',['hero'=>'Hero','ticker'=>'Ticker','overview'=>'Overview','detail'=>'Detail']]],['title'=>$text,'body'=>$body]],
             'templates'=>['Email templates','settings.manage',[],['title'=>['Subject','text'],'body'=>['Message body','textarea']]],
+            'stock-ticker'=>['Stock ticker','settings.manage',['symbol'=>['Exchange-qualified stock','select',\Quint\Content\EuropeanMarkets::stockCatalog()]],['title'=>$text]],
+            'exchange-logos'=>['Exchange logos','content.manage',['image'=>['Approved local asset /assets/exchanges/filename.svg or image','link'],'rights'=>['Logo display permission confirmed','bool']],['title'=>$text]],
             'legal'=>['Legal & company content','content.manage',[],['title'=>$text,'body'=>$body,'url'=>$link]],
+            'offices'=>['Contact offices','content.manage',
+                ['address'=>['Street address (plain text)','textarea'],'phone'=>['International telephone (e.g. +44 20 1234 5678)','text']],['title'=>['Country / office name','text']]],
+            'office-phones'=>['Additional contact telephones','content.manage',
+                ['phones'=>['International telephone numbers (one per line)','textarea'],'standalone'=>['Show as a telephone-only country when no office exists','bool']],['title'=>['Country / contact name','text']]],
             'form-labels'=>['Form labels & messages','content.manage',[],['title'=>$text,'body'=>$body]],
             'strings'=>['Site interface strings','content.manage',[],['title'=>['Value','text'],'body'=>['Long value','textarea']]],
         ];
@@ -45,11 +51,11 @@ final class Registry
             'forms'=>['Form configuration','settings.manage',[
                 'privacy_confirmed'=>['Identity, privacy notice and data controller details verified','bool',0],'callback_enabled'=>['Callback enabled','bool',0],'contact_enabled'=>['Contact enabled','bool',0],'notify_email'=>['Notification recipient','email'],'retention_days'=>['Retention days','number',1,3650,90],'callback_consent'=>['Require consent','bool',1],'contact_consent'=>['Require consent','bool',1],'callback_email'=>['Show callback email field','bool',1],'callback_country'=>['Show callback country field','bool',1],'contact_phone'=>['Show contact phone field','bool',1],
             ]],
-            'translation'=>['Azure Translator F0','settings.manage',[
-                'enabled'=>['Automatic translation enabled','bool',0],'resource_id'=>['Azure F0 resource ID','text'],'region'=>['Azure region','text'],'api_key'=>['API key','secret'],'monthly_limit'=>['Monthly character limit','number',1,2000000,2000000],
+            'translation'=>['Translation settings','settings.manage',[
+                'enabled'=>['Automatic translation enabled','bool',0],'provider'=>['Translation provider','select',['azure'=>'Azure Translator F0','mymemory'=>'MyMemory (free)']],'mymemory_email'=>['MyMemory contact email (optional; raises free quota)','email'],'resource_id'=>['Azure F0 resource ID','text'],'region'=>['Azure region','text'],'api_key'=>['API key','secret'],'monthly_limit'=>['Azure monthly character limit','number',1,2000000,2000000],
             ]],
             'news-settings'=>['News automation settings','settings.manage',[
-                'enabled'=>['Automatic news enabled','bool',0],'daily_limit'=>['Daily article limit (maximum 5)','number',1,5,5],'interval'=>['Fetch interval in minutes','number',15,1440,60],'auto_publish'=>['Publish completed translations automatically','bool',0],
+                'enabled'=>['Automatic news enabled','bool',0],'visitor_scheduler'=>['Automatic news import on site visits (no cron required)','bool',0],'interval'=>['Fetch interval in minutes','number',15,1440,60],'auto_publish'=>['Publish completed translations automatically','bool',0],
             ]],
             'market-settings'=>['Financial data settings','settings.manage',[
                 'enabled'=>['Market data enabled','bool',0],'provider'=>['Provider identifier (ecb or twelve-data)','text'],'api_key'=>['API key (Twelve Data only)','secret'],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,15],'license_confirmed'=>['Twelve Data display license confirmed','bool',0],
@@ -61,6 +67,7 @@ final class Registry
                 'symbol_three'=>['Third equity index','select',array_merge(['CBOEEU:BFR40P'=>'Cboe France 40'],\Quint\Content\EuropeanMarkets::catalog())],
                 'symbol_four'=>['Fourth equity index','select',array_merge(['CBOEEU:BUK100P'=>'Cboe UK 100'],\Quint\Content\EuropeanMarkets::catalog())],
             ]],
+            'privacy-preferences'=>['Privacy preferences','settings.manage',['version'=>['Policy version (increment after a material change)','number',1,100000,1]]],
             'smtp'=>['SMTP settings','settings.manage',[
                 'enabled'=>['Notifications enabled','bool',0],'host'=>['SMTP host','text'],'port'=>['SMTP port','number',1,65535,587],'security'=>['TLS mode','select',['starttls'=>'STARTTLS','tls'=>'Implicit TLS']],'username'=>['SMTP username','text'],'password'=>['SMTP password','secret'],'from_email'=>['From email','email'],'from_name'=>['From name','text'],
             ]],

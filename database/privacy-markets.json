@@ -1,0 +1,1686 @@
+[
+  {
+    "section": "form-labels",
+    "key": "privacy-title",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Your privacy matters"
+      },
+      "fr": {
+        "title": "Votre vie privée compte"
+      },
+      "de": {
+        "title": "Ihre Privatsphäre zählt"
+      },
+      "nl": {
+        "title": "Uw privacy is belangrijk"
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-intro",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Essential technologies keep this website secure. Optional external market data is loaded only with your permission. You can change your choice at any time."
+      },
+      "fr": {
+        "title": "Les technologies essentielles sécurisent ce site. Les données de marché externes facultatives ne sont chargées qu’avec votre accord, que vous pouvez modifier à tout moment."
+      },
+      "de": {
+        "title": "Notwendige Technologien sichern diese Website. Optionale externe Marktdaten werden nur mit Ihrer Zustimmung geladen, die Sie jederzeit ändern können."
+      },
+      "nl": {
+        "title": "Essentiële technologieën beveiligen deze website. Optionele externe marktgegevens worden alleen met uw toestemming geladen. U kunt uw keuze altijd wijzigen."
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-reject",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Reject optional"
+      },
+      "fr": {
+        "title": "Refuser les services facultatifs"
+      },
+      "de": {
+        "title": "Optionale Dienste ablehnen"
+      },
+      "nl": {
+        "title": "Optionele diensten weigeren"
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-accept",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Accept all"
+      },
+      "fr": {
+        "title": "Tout accepter"
+      },
+      "de": {
+        "title": "Alle akzeptieren"
+      },
+      "nl": {
+        "title": "Alles accepteren"
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-preferences",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Privacy preferences"
+      },
+      "fr": {
+        "title": "Préférences de confidentialité"
+      },
+      "de": {
+        "title": "Datenschutzeinstellungen"
+      },
+      "nl": {
+        "title": "Privacyvoorkeuren"
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-necessary",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Strictly necessary — always active"
+      },
+      "fr": {
+        "title": "Strictement nécessaire — toujours actif"
+      },
+      "de": {
+        "title": "Unbedingt erforderlich — immer aktiv"
+      },
+      "nl": {
+        "title": "Strikt noodzakelijk — altijd actief"
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-external",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "External market data (TradingView)"
+      },
+      "fr": {
+        "title": "Données de marché externes (TradingView)"
+      },
+      "de": {
+        "title": "Externe Marktdaten (TradingView)"
+      },
+      "nl": {
+        "title": "Externe marktgegevens (TradingView)"
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-external-info",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Enabling this service connects your browser to TradingView and may allow its cookies or similar technologies. Market data may be delayed."
+      },
+      "fr": {
+        "title": "Ce service connecte votre navigateur à TradingView et peut autoriser ses cookies ou technologies similaires. Les cours peuvent être différés."
+      },
+      "de": {
+        "title": "Dieser Dienst verbindet Ihren Browser mit TradingView und kann dessen Cookies oder ähnliche Technologien zulassen. Kurse können verzögert sein."
+      },
+      "nl": {
+        "title": "Deze dienst verbindt uw browser met TradingView en kan cookies of vergelijkbare technologieën toestaan. Koersen kunnen vertraagd zijn."
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-save",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Save preferences"
+      },
+      "fr": {
+        "title": "Enregistrer les préférences"
+      },
+      "de": {
+        "title": "Einstellungen speichern"
+      },
+      "nl": {
+        "title": "Voorkeuren opslaan"
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-close",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Close"
+      },
+      "fr": {
+        "title": "Fermer"
+      },
+      "de": {
+        "title": "Schließen"
+      },
+      "nl": {
+        "title": "Sluiten"
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-notice",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Privacy information: please read how your enquiry data is handled before sending. Any consent requested below relates only to your enquiry."
+      },
+      "fr": {
+        "title": "Confidentialité : veuillez lire les informations sur le traitement de votre demande avant l’envoi. Le consentement ci-dessous concerne uniquement votre demande."
+      },
+      "de": {
+        "title": "Datenschutz: Bitte lesen Sie vor dem Absenden, wie Ihre Anfragedaten verarbeitet werden. Eine nachfolgende Einwilligung betrifft nur Ihre Anfrage."
+      },
+      "nl": {
+        "title": "Privacy: lees vóór verzending hoe uw aanvraaggegevens worden verwerkt. Een eventuele toestemming hieronder betreft alleen uw aanvraag."
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-market-delay",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Market data by TradingView; quotes may be delayed or unavailable depending on the exchange."
+      },
+      "fr": {
+        "title": "Données de TradingView ; les cours peuvent être différés ou indisponibles selon la place boursière."
+      },
+      "de": {
+        "title": "Marktdaten von TradingView; Kurse können je nach Börse verzögert oder nicht verfügbar sein."
+      },
+      "nl": {
+        "title": "Marktgegevens van TradingView; koersen kunnen afhankelijk van de beurs vertraagd of niet beschikbaar zijn."
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-logos",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Stock exchanges"
+      },
+      "fr": {
+        "title": "Places boursières"
+      },
+      "de": {
+        "title": "Börsenplätze"
+      },
+      "nl": {
+        "title": "Effectenbeurzen"
+      }
+    }
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-logo-disclaimer",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Exchange identifiers only; no partnership or endorsement is implied."
+      },
+      "fr": {
+        "title": "Identifiants des places boursières uniquement ; aucun partenariat ni soutien n’est impliqué."
+      },
+      "de": {
+        "title": "Nur Börsenkennzeichen; keine Partnerschaft oder Empfehlung wird behauptet."
+      },
+      "nl": {
+        "title": "Uitsluitend beursidentificatie; geen partnerschap of goedkeuring wordt geïmpliceerd."
+      }
+    }
+  },
+  {
+    "section": "legal",
+    "key": "privacy-scope",
+    "order": 10,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Scope and controller",
+        "body": "This notice explains how this website handles visitor information. The operator must confirm its legal identity, registered address, applicable law and privacy contact before relying on this notice as a statutory disclosure. Use the published contact details to request clarification."
+      },
+      "fr": {
+        "title": "Champ d’application et responsable",
+        "body": "Cette notice explique le traitement des informations des visiteurs. L’exploitant doit confirmer son identité légale, son adresse enregistrée, le droit applicable et le contact dédié avant d’utiliser ce texte comme information légale. Utilisez les coordonnées publiées pour demander des précisions."
+      },
+      "de": {
+        "title": "Geltungsbereich und Verantwortlicher",
+        "body": "Dieser Hinweis erläutert die Verarbeitung von Besucherinformationen. Der Betreiber muss vor Verwendung als gesetzliche Information seine rechtliche Identität, Anschrift, das anwendbare Recht und den Datenschutzkontakt bestätigen. Nutzen Sie die veröffentlichten Kontaktdaten für Rückfragen."
+      },
+      "nl": {
+        "title": "Reikwijdte en verantwoordelijke",
+        "body": "Deze verklaring licht de verwerking van bezoekersgegevens toe. De exploitant moet zijn wettelijke identiteit, geregistreerd adres, toepasselijk recht en privacycontact bevestigen voordat deze tekst als wettelijke informatie wordt gebruikt. Gebruik de gepubliceerde contactgegevens voor vragen."
+      }
+    }
+  },
+  {
+    "section": "legal",
+    "key": "privacy-data",
+    "order": 20,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Information and purposes",
+        "body": "If forms are enabled, contact requests may include name, email, telephone, country and message. Callback requests use the supplied contact details. These details are used to handle and respond to the request. Security controls process technical information to protect the service. Do not include passwords, account details or identity documents."
+      },
+      "fr": {
+        "title": "Données et finalités",
+        "body": "Lorsque les formulaires sont actifs, une demande peut comprendre le nom, l’adresse électronique, le téléphone, le pays et le message. Les demandes de rappel utilisent les coordonnées fournies. Ces données servent à traiter la demande et à y répondre. Des informations techniques protègent le service. N’envoyez pas de mots de passe, données bancaires ou pièces d’identité."
+      },
+      "de": {
+        "title": "Daten und Zwecke",
+        "body": "Bei aktiven Formularen können Anfragen Name, E-Mail, Telefon, Land und Nachricht enthalten. Rückrufbitten verwenden die angegebenen Kontaktdaten. Die Daten dienen der Bearbeitung und Beantwortung. Technische Informationen schützen den Dienst. Senden Sie keine Passwörter, Kontodaten oder Ausweise."
+      },
+      "nl": {
+        "title": "Gegevens en doeleinden",
+        "body": "Bij actieve formulieren kunnen aanvragen naam, e-mail, telefoon, land en bericht bevatten. Terugbelverzoeken gebruiken de opgegeven contactgegevens. Deze gegevens dienen om de aanvraag te behandelen en te beantwoorden. Technische informatie beveiligt de dienst. Verstuur geen wachtwoorden, rekeninggegevens of identiteitsdocumenten."
+      }
+    }
+  },
+  {
+    "section": "legal",
+    "key": "privacy-basis",
+    "order": 30,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Legal basis and choices",
+        "body": "The operator must identify and document the legal basis for each purpose under applicable law, including GDPR or KVKK where applicable. Optional TradingView services require an affirmative choice here. Reading this notice is not blanket consent, and declining optional services does not prevent use of the website."
+      },
+      "fr": {
+        "title": "Base légale et choix",
+        "body": "L’exploitant doit identifier et documenter la base légale de chaque finalité selon le droit applicable, notamment le RGPD ou la KVKK le cas échéant. Les services TradingView facultatifs nécessitent un choix positif. Lire cette notice ne vaut pas consentement général ; refuser ces services n’empêche pas d’utiliser le site."
+      },
+      "de": {
+        "title": "Rechtsgrundlage und Wahlmöglichkeiten",
+        "body": "Der Betreiber muss die Rechtsgrundlage je Zweck nach anwendbarem Recht, gegebenenfalls DSGVO oder KVKK, bestimmen und dokumentieren. Optionale TradingView-Dienste erfordern eine aktive Wahl. Das Lesen dieses Hinweises ist keine pauschale Einwilligung; eine Ablehnung verhindert die Websitenutzung nicht."
+      },
+      "nl": {
+        "title": "Rechtsgrond en keuzes",
+        "body": "De exploitant moet per doel de rechtsgrond vaststellen en documenteren onder toepasselijk recht, waaronder AVG of KVKK waar van toepassing. Optionele TradingView-diensten vereisen een actieve keuze. Het lezen van deze verklaring is geen algemene toestemming; weigering verhindert het gebruik van de website niet."
+      }
+    }
+  },
+  {
+    "section": "legal",
+    "key": "privacy-retention",
+    "order": 40,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Retention and security",
+        "body": "Enquiry records are subject to the retention period configured by the operator. Access is restricted to authorized administrators. Session and anti-abuse controls protect forms. The operator must confirm actual retention, deletion procedures and security arrangements."
+      },
+      "fr": {
+        "title": "Conservation et sécurité",
+        "body": "Les demandes sont soumises à la durée de conservation configurée par l’exploitant. L’accès est réservé aux administrateurs autorisés. Les sessions et contrôles anti-abus protègent les formulaires. L’exploitant doit confirmer les durées et procédures de suppression et de sécurité."
+      },
+      "de": {
+        "title": "Aufbewahrung und Sicherheit",
+        "body": "Für Anfragen gilt die vom Betreiber konfigurierte Aufbewahrungsfrist. Zugriff ist auf berechtigte Administratoren beschränkt. Sitzungs- und Missbrauchsschutz sichern Formulare. Der Betreiber muss tatsächliche Fristen, Löschverfahren und Sicherheitsmaßnahmen bestätigen."
+      },
+      "nl": {
+        "title": "Bewaring en beveiliging",
+        "body": "Voor aanvragen geldt de door de exploitant ingestelde bewaartermijn. Alleen bevoegde beheerders hebben toegang. Sessies en misbruikbeveiliging beschermen formulieren. De exploitant moet bewaartermijnen, verwijderingsprocedures en beveiliging bevestigen."
+      }
+    }
+  },
+  {
+    "section": "legal",
+    "key": "privacy-recipients",
+    "order": 50,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Recipients and international transfers",
+        "body": "Hosting and configured email delivery may involve service providers. The website loads its Bootstrap stylesheet from jsDelivr. When you enable external market data, your browser connects directly to TradingView. The operator must verify the actual recipients, countries, safeguards and contractual arrangements before publishing definitive transfer statements."
+      },
+      "fr": {
+        "title": "Destinataires et transferts internationaux",
+        "body": "L’hébergement et l’envoi de courriels configuré peuvent faire intervenir des prestataires. La feuille Bootstrap provient de jsDelivr. Si vous activez les données externes, votre navigateur contacte directement TradingView. L’exploitant doit vérifier les destinataires, pays, garanties et contrats avant toute déclaration définitive."
+      },
+      "de": {
+        "title": "Empfänger und internationale Übermittlungen",
+        "body": "Hosting und konfigurierte E-Mail-Zustellung können Dienstleister einbeziehen. Das Bootstrap-Stylesheet wird von jsDelivr geladen. Bei Aktivierung externer Marktdaten verbindet sich Ihr Browser direkt mit TradingView. Empfänger, Länder, Garantien und Verträge müssen vor verbindlichen Angaben geprüft werden."
+      },
+      "nl": {
+        "title": "Ontvangers en internationale doorgifte",
+        "body": "Hosting en ingestelde e-mailbezorging kunnen dienstverleners inschakelen. Het Bootstrap-stijlblad komt van jsDelivr. Bij activering van externe marktgegevens maakt uw browser rechtstreeks verbinding met TradingView. De exploitant moet ontvangers, landen, waarborgen en overeenkomsten controleren."
+      }
+    }
+  },
+  {
+    "section": "legal",
+    "key": "privacy-cookies",
+    "order": 60,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Cookies and privacy preferences",
+        "body": "The website uses a session cookie for security and form protection and stores your privacy preference in browser storage for up to 180 days. Optional TradingView embeds stay blocked until enabled; withdrawing permission removes them from the page and prevents further loads. Third-party cookies already stored can be removed through your browser. Review the provider’s own policy for its technologies and retention. Each decision is also recorded centrally with an anonymous random receipt, policy version, language, timestamp and choice for up to 180 days; no name, email or IP is stored in the receipt."
+      },
+      "fr": {
+        "title": "Cookies et préférences de confidentialité",
+        "body": "Le site utilise un cookie de session pour la sécurité et les formulaires et conserve votre préférence dans le navigateur jusqu’à 180 jours. Les intégrations TradingView restent bloquées jusqu’à activation ; le retrait de l’accord les retire et empêche de nouveaux chargements. Supprimez les cookies tiers déjà stockés via le navigateur. Consultez la politique du fournisseur pour ses technologies et durées. Chaque décision est aussi enregistrée pendant 180 jours au maximum avec un reçu aléatoire anonyme, la version, la langue, la date et le choix, sans nom, courriel ni adresse IP dans le reçu."
+      },
+      "de": {
+        "title": "Cookies und Datenschutzeinstellungen",
+        "body": "Die Website nutzt ein Sitzungscookie zur Sicherheit und zum Formularschutz und speichert Ihre Datenschutzauswahl bis zu 180 Tage im Browser. Optionale TradingView-Einbettungen bleiben bis zur Aktivierung gesperrt; ein Widerruf entfernt sie und verhindert weitere Ladevorgänge. Bereits gespeicherte Drittanbieter-Cookies können Sie im Browser löschen. Beachten Sie die Richtlinie des Anbieters. Jede Auswahl wird zusätzlich bis zu 180 Tage mit einem zufälligen pseudonymen Beleg, Version, Sprache, Zeitpunkt und Entscheidung gespeichert; Name, E-Mail und IP-Adresse stehen nicht im Beleg."
+      },
+      "nl": {
+        "title": "Cookies en privacyvoorkeuren",
+        "body": "De website gebruikt een sessiecookie voor beveiliging en formulierbescherming en bewaart uw privacykeuze maximaal 180 dagen in de browser. TradingView blijft geblokkeerd tot activering; intrekking verwijdert de inhoud en voorkomt nieuwe verbindingen. Reeds opgeslagen cookies van derden kunt u via uw browser verwijderen. Raadpleeg het beleid van de aanbieder. Elke keuze wordt ook maximaal 180 dagen centraal vastgelegd met een willekeurig pseudoniem bewijs, versie, taal, tijdstip en keuze; naam, e-mail en IP-adres worden niet in het bewijs opgeslagen."
+      }
+    }
+  },
+  {
+    "section": "legal",
+    "key": "privacy-rights",
+    "order": 70,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Your rights and requests",
+        "body": "Depending on applicable law, you may have rights of access, correction, erasure, restriction, objection, portability, withdrawal of consent and complaint to a competent authority. Contact the operator using its verified privacy contact. The precise rights, procedure and competent authority depend on the applicable jurisdiction."
+      },
+      "fr": {
+        "title": "Vos droits et demandes",
+        "body": "Selon le droit applicable, vous pouvez disposer de droits d’accès, de rectification, d’effacement, de limitation, d’opposition, de portabilité, de retrait du consentement et de réclamation auprès d’une autorité compétente. Contactez l’exploitant via son contact vérifié. Les droits, procédures et autorités dépendent de la juridiction."
+      },
+      "de": {
+        "title": "Ihre Rechte und Anfragen",
+        "body": "Je nach anwendbarem Recht können Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch, Datenübertragbarkeit, Widerruf und Beschwerde bei einer zuständigen Behörde möglich sein. Nutzen Sie den bestätigten Datenschutzkontakt des Betreibers. Rechte, Verfahren und Behörden hängen von der Rechtsordnung ab."
+      },
+      "nl": {
+        "title": "Uw rechten en verzoeken",
+        "body": "Afhankelijk van het toepasselijke recht kunt u recht hebben op inzage, rectificatie, verwijdering, beperking, bezwaar, overdraagbaarheid, intrekking en klacht bij een bevoegde autoriteit. Gebruik het geverifieerde privacycontact. De rechten, procedures en autoriteiten hangen af van de toepasselijke wetgeving."
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-asml",
+    "order": 0,
+    "data": {
+      "symbol": "EURONEXT:ASML"
+    },
+    "t": {
+      "en": {
+        "title": "ASML"
+      },
+      "fr": {
+        "title": "ASML"
+      },
+      "de": {
+        "title": "ASML"
+      },
+      "nl": {
+        "title": "ASML"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-inga",
+    "order": 10,
+    "data": {
+      "symbol": "EURONEXT:INGA"
+    },
+    "t": {
+      "en": {
+        "title": "ING"
+      },
+      "fr": {
+        "title": "ING"
+      },
+      "de": {
+        "title": "ING"
+      },
+      "nl": {
+        "title": "ING"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-phia",
+    "order": 20,
+    "data": {
+      "symbol": "EURONEXT:PHIA"
+    },
+    "t": {
+      "en": {
+        "title": "Philips"
+      },
+      "fr": {
+        "title": "Philips"
+      },
+      "de": {
+        "title": "Philips"
+      },
+      "nl": {
+        "title": "Philips"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-heia",
+    "order": 30,
+    "data": {
+      "symbol": "EURONEXT:HEIA"
+    },
+    "t": {
+      "en": {
+        "title": "Heineken"
+      },
+      "fr": {
+        "title": "Heineken"
+      },
+      "de": {
+        "title": "Heineken"
+      },
+      "nl": {
+        "title": "Heineken"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-adyen",
+    "order": 40,
+    "data": {
+      "symbol": "EURONEXT:ADYEN"
+    },
+    "t": {
+      "en": {
+        "title": "Adyen"
+      },
+      "fr": {
+        "title": "Adyen"
+      },
+      "de": {
+        "title": "Adyen"
+      },
+      "nl": {
+        "title": "Adyen"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-ad",
+    "order": 50,
+    "data": {
+      "symbol": "EURONEXT:AD"
+    },
+    "t": {
+      "en": {
+        "title": "Ahold Delhaize"
+      },
+      "fr": {
+        "title": "Ahold Delhaize"
+      },
+      "de": {
+        "title": "Ahold Delhaize"
+      },
+      "nl": {
+        "title": "Ahold Delhaize"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-asm",
+    "order": 60,
+    "data": {
+      "symbol": "EURONEXT:ASM"
+    },
+    "t": {
+      "en": {
+        "title": "ASM International"
+      },
+      "fr": {
+        "title": "ASM International"
+      },
+      "de": {
+        "title": "ASM International"
+      },
+      "nl": {
+        "title": "ASM International"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-wkl",
+    "order": 70,
+    "data": {
+      "symbol": "EURONEXT:WKL"
+    },
+    "t": {
+      "en": {
+        "title": "Wolters Kluwer"
+      },
+      "fr": {
+        "title": "Wolters Kluwer"
+      },
+      "de": {
+        "title": "Wolters Kluwer"
+      },
+      "nl": {
+        "title": "Wolters Kluwer"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "xetr-sap",
+    "order": 80,
+    "data": {
+      "symbol": "XETR:SAP"
+    },
+    "t": {
+      "en": {
+        "title": "SAP"
+      },
+      "fr": {
+        "title": "SAP"
+      },
+      "de": {
+        "title": "SAP"
+      },
+      "nl": {
+        "title": "SAP"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "xetr-sie",
+    "order": 90,
+    "data": {
+      "symbol": "XETR:SIE"
+    },
+    "t": {
+      "en": {
+        "title": "Siemens"
+      },
+      "fr": {
+        "title": "Siemens"
+      },
+      "de": {
+        "title": "Siemens"
+      },
+      "nl": {
+        "title": "Siemens"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "xetr-alv",
+    "order": 100,
+    "data": {
+      "symbol": "XETR:ALV"
+    },
+    "t": {
+      "en": {
+        "title": "Allianz"
+      },
+      "fr": {
+        "title": "Allianz"
+      },
+      "de": {
+        "title": "Allianz"
+      },
+      "nl": {
+        "title": "Allianz"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "xetr-bmw",
+    "order": 110,
+    "data": {
+      "symbol": "XETR:BMW"
+    },
+    "t": {
+      "en": {
+        "title": "BMW"
+      },
+      "fr": {
+        "title": "BMW"
+      },
+      "de": {
+        "title": "BMW"
+      },
+      "nl": {
+        "title": "BMW"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "xetr-mbg",
+    "order": 120,
+    "data": {
+      "symbol": "XETR:MBG"
+    },
+    "t": {
+      "en": {
+        "title": "Mercedes-Benz"
+      },
+      "fr": {
+        "title": "Mercedes-Benz"
+      },
+      "de": {
+        "title": "Mercedes-Benz"
+      },
+      "nl": {
+        "title": "Mercedes-Benz"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "xetr-bas",
+    "order": 130,
+    "data": {
+      "symbol": "XETR:BAS"
+    },
+    "t": {
+      "en": {
+        "title": "BASF"
+      },
+      "fr": {
+        "title": "BASF"
+      },
+      "de": {
+        "title": "BASF"
+      },
+      "nl": {
+        "title": "BASF"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "xetr-dbk",
+    "order": 140,
+    "data": {
+      "symbol": "XETR:DBK"
+    },
+    "t": {
+      "en": {
+        "title": "Deutsche Bank"
+      },
+      "fr": {
+        "title": "Deutsche Bank"
+      },
+      "de": {
+        "title": "Deutsche Bank"
+      },
+      "nl": {
+        "title": "Deutsche Bank"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "xetr-ads",
+    "order": 150,
+    "data": {
+      "symbol": "XETR:ADS"
+    },
+    "t": {
+      "en": {
+        "title": "Adidas"
+      },
+      "fr": {
+        "title": "Adidas"
+      },
+      "de": {
+        "title": "Adidas"
+      },
+      "nl": {
+        "title": "Adidas"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "xetr-dte",
+    "order": 160,
+    "data": {
+      "symbol": "XETR:DTE"
+    },
+    "t": {
+      "en": {
+        "title": "Deutsche Telekom"
+      },
+      "fr": {
+        "title": "Deutsche Telekom"
+      },
+      "de": {
+        "title": "Deutsche Telekom"
+      },
+      "nl": {
+        "title": "Deutsche Telekom"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "xetr-rhm",
+    "order": 170,
+    "data": {
+      "symbol": "XETR:RHM"
+    },
+    "t": {
+      "en": {
+        "title": "Rheinmetall"
+      },
+      "fr": {
+        "title": "Rheinmetall"
+      },
+      "de": {
+        "title": "Rheinmetall"
+      },
+      "nl": {
+        "title": "Rheinmetall"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-mc",
+    "order": 180,
+    "data": {
+      "symbol": "EURONEXT:MC"
+    },
+    "t": {
+      "en": {
+        "title": "LVMH"
+      },
+      "fr": {
+        "title": "LVMH"
+      },
+      "de": {
+        "title": "LVMH"
+      },
+      "nl": {
+        "title": "LVMH"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-or",
+    "order": 190,
+    "data": {
+      "symbol": "EURONEXT:OR"
+    },
+    "t": {
+      "en": {
+        "title": "L’Oréal"
+      },
+      "fr": {
+        "title": "L’Oréal"
+      },
+      "de": {
+        "title": "L’Oréal"
+      },
+      "nl": {
+        "title": "L’Oréal"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-tte",
+    "order": 200,
+    "data": {
+      "symbol": "EURONEXT:TTE"
+    },
+    "t": {
+      "en": {
+        "title": "TotalEnergies"
+      },
+      "fr": {
+        "title": "TotalEnergies"
+      },
+      "de": {
+        "title": "TotalEnergies"
+      },
+      "nl": {
+        "title": "TotalEnergies"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-air",
+    "order": 210,
+    "data": {
+      "symbol": "EURONEXT:AIR"
+    },
+    "t": {
+      "en": {
+        "title": "Airbus"
+      },
+      "fr": {
+        "title": "Airbus"
+      },
+      "de": {
+        "title": "Airbus"
+      },
+      "nl": {
+        "title": "Airbus"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-bnp",
+    "order": 220,
+    "data": {
+      "symbol": "EURONEXT:BNP"
+    },
+    "t": {
+      "en": {
+        "title": "BNP Paribas"
+      },
+      "fr": {
+        "title": "BNP Paribas"
+      },
+      "de": {
+        "title": "BNP Paribas"
+      },
+      "nl": {
+        "title": "BNP Paribas"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-san",
+    "order": 230,
+    "data": {
+      "symbol": "EURONEXT:SAN"
+    },
+    "t": {
+      "en": {
+        "title": "Sanofi"
+      },
+      "fr": {
+        "title": "Sanofi"
+      },
+      "de": {
+        "title": "Sanofi"
+      },
+      "nl": {
+        "title": "Sanofi"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-rms",
+    "order": 240,
+    "data": {
+      "symbol": "EURONEXT:RMS"
+    },
+    "t": {
+      "en": {
+        "title": "Hermès"
+      },
+      "fr": {
+        "title": "Hermès"
+      },
+      "de": {
+        "title": "Hermès"
+      },
+      "nl": {
+        "title": "Hermès"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-cs",
+    "order": 250,
+    "data": {
+      "symbol": "EURONEXT:CS"
+    },
+    "t": {
+      "en": {
+        "title": "AXA"
+      },
+      "fr": {
+        "title": "AXA"
+      },
+      "de": {
+        "title": "AXA"
+      },
+      "nl": {
+        "title": "AXA"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-su",
+    "order": 260,
+    "data": {
+      "symbol": "EURONEXT:SU"
+    },
+    "t": {
+      "en": {
+        "title": "Schneider Electric"
+      },
+      "fr": {
+        "title": "Schneider Electric"
+      },
+      "de": {
+        "title": "Schneider Electric"
+      },
+      "nl": {
+        "title": "Schneider Electric"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-bn",
+    "order": 270,
+    "data": {
+      "symbol": "EURONEXT:BN"
+    },
+    "t": {
+      "en": {
+        "title": "Danone"
+      },
+      "fr": {
+        "title": "Danone"
+      },
+      "de": {
+        "title": "Danone"
+      },
+      "nl": {
+        "title": "Danone"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-abi",
+    "order": 280,
+    "data": {
+      "symbol": "EURONEXT:ABI"
+    },
+    "t": {
+      "en": {
+        "title": "AB InBev"
+      },
+      "fr": {
+        "title": "AB InBev"
+      },
+      "de": {
+        "title": "AB InBev"
+      },
+      "nl": {
+        "title": "AB InBev"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-kbc",
+    "order": 290,
+    "data": {
+      "symbol": "EURONEXT:KBC"
+    },
+    "t": {
+      "en": {
+        "title": "KBC"
+      },
+      "fr": {
+        "title": "KBC"
+      },
+      "de": {
+        "title": "KBC"
+      },
+      "nl": {
+        "title": "KBC"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-ucb",
+    "order": 300,
+    "data": {
+      "symbol": "EURONEXT:UCB"
+    },
+    "t": {
+      "en": {
+        "title": "UCB"
+      },
+      "fr": {
+        "title": "UCB"
+      },
+      "de": {
+        "title": "UCB"
+      },
+      "nl": {
+        "title": "UCB"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-solb",
+    "order": 310,
+    "data": {
+      "symbol": "EURONEXT:SOLB"
+    },
+    "t": {
+      "en": {
+        "title": "Solvay"
+      },
+      "fr": {
+        "title": "Solvay"
+      },
+      "de": {
+        "title": "Solvay"
+      },
+      "nl": {
+        "title": "Solvay"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-umi",
+    "order": 320,
+    "data": {
+      "symbol": "EURONEXT:UMI"
+    },
+    "t": {
+      "en": {
+        "title": "Umicore"
+      },
+      "fr": {
+        "title": "Umicore"
+      },
+      "de": {
+        "title": "Umicore"
+      },
+      "nl": {
+        "title": "Umicore"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "euronext-ags",
+    "order": 330,
+    "data": {
+      "symbol": "EURONEXT:AGS"
+    },
+    "t": {
+      "en": {
+        "title": "Ageas"
+      },
+      "fr": {
+        "title": "Ageas"
+      },
+      "de": {
+        "title": "Ageas"
+      },
+      "nl": {
+        "title": "Ageas"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "vie-ebs",
+    "order": 340,
+    "data": {
+      "symbol": "VIE:EBS"
+    },
+    "t": {
+      "en": {
+        "title": "Erste Group"
+      },
+      "fr": {
+        "title": "Erste Group"
+      },
+      "de": {
+        "title": "Erste Group"
+      },
+      "nl": {
+        "title": "Erste Group"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "vie-omv",
+    "order": 350,
+    "data": {
+      "symbol": "VIE:OMV"
+    },
+    "t": {
+      "en": {
+        "title": "OMV"
+      },
+      "fr": {
+        "title": "OMV"
+      },
+      "de": {
+        "title": "OMV"
+      },
+      "nl": {
+        "title": "OMV"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "vie-ver",
+    "order": 360,
+    "data": {
+      "symbol": "VIE:VER"
+    },
+    "t": {
+      "en": {
+        "title": "Verbund"
+      },
+      "fr": {
+        "title": "Verbund"
+      },
+      "de": {
+        "title": "Verbund"
+      },
+      "nl": {
+        "title": "Verbund"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "vie-voe",
+    "order": 370,
+    "data": {
+      "symbol": "VIE:VOE"
+    },
+    "t": {
+      "en": {
+        "title": "Voestalpine"
+      },
+      "fr": {
+        "title": "Voestalpine"
+      },
+      "de": {
+        "title": "Voestalpine"
+      },
+      "nl": {
+        "title": "Voestalpine"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "vie-rbi",
+    "order": 380,
+    "data": {
+      "symbol": "VIE:RBI"
+    },
+    "t": {
+      "en": {
+        "title": "Raiffeisen Bank International"
+      },
+      "fr": {
+        "title": "Raiffeisen Bank International"
+      },
+      "de": {
+        "title": "Raiffeisen Bank International"
+      },
+      "nl": {
+        "title": "Raiffeisen Bank International"
+      }
+    }
+  },
+  {
+    "section": "stock-ticker",
+    "key": "vie-andr",
+    "order": 390,
+    "data": {
+      "symbol": "VIE:ANDR"
+    },
+    "t": {
+      "en": {
+        "title": "Andritz"
+      },
+      "fr": {
+        "title": "Andritz"
+      },
+      "de": {
+        "title": "Andritz"
+      },
+      "nl": {
+        "title": "Andritz"
+      }
+    }
+  },
+  {
+    "section": "exchange-logos",
+    "key": "euronext-amsterdam",
+    "order": 0,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Euronext Amsterdam"
+      },
+      "fr": {
+        "title": "Euronext Amsterdam"
+      },
+      "de": {
+        "title": "Euronext Amsterdam"
+      },
+      "nl": {
+        "title": "Euronext Amsterdam"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "euronext-brussels",
+    "order": 10,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Euronext Brussels"
+      },
+      "fr": {
+        "title": "Euronext Brussels"
+      },
+      "de": {
+        "title": "Euronext Brussels"
+      },
+      "nl": {
+        "title": "Euronext Brussels"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "euronext-paris",
+    "order": 20,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Euronext Paris"
+      },
+      "fr": {
+        "title": "Euronext Paris"
+      },
+      "de": {
+        "title": "Euronext Paris"
+      },
+      "nl": {
+        "title": "Euronext Paris"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "deutsche-boerse",
+    "order": 30,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Deutsche Börse"
+      },
+      "fr": {
+        "title": "Deutsche Börse"
+      },
+      "de": {
+        "title": "Deutsche Börse"
+      },
+      "nl": {
+        "title": "Deutsche Börse"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "frankfurt",
+    "order": 40,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Börse Frankfurt"
+      },
+      "fr": {
+        "title": "Börse Frankfurt"
+      },
+      "de": {
+        "title": "Börse Frankfurt"
+      },
+      "nl": {
+        "title": "Börse Frankfurt"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "xetra",
+    "order": 50,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Xetra"
+      },
+      "fr": {
+        "title": "Xetra"
+      },
+      "de": {
+        "title": "Xetra"
+      },
+      "nl": {
+        "title": "Xetra"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "stuttgart",
+    "order": 60,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Börse Stuttgart"
+      },
+      "fr": {
+        "title": "Börse Stuttgart"
+      },
+      "de": {
+        "title": "Börse Stuttgart"
+      },
+      "nl": {
+        "title": "Börse Stuttgart"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "tradegate",
+    "order": 70,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Tradegate Exchange"
+      },
+      "fr": {
+        "title": "Tradegate Exchange"
+      },
+      "de": {
+        "title": "Tradegate Exchange"
+      },
+      "nl": {
+        "title": "Tradegate Exchange"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "vienna",
+    "order": 80,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Wiener Börse"
+      },
+      "fr": {
+        "title": "Wiener Börse"
+      },
+      "de": {
+        "title": "Wiener Börse"
+      },
+      "nl": {
+        "title": "Wiener Börse"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "luxse",
+    "order": 90,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Luxembourg Stock Exchange"
+      },
+      "fr": {
+        "title": "Luxembourg Stock Exchange"
+      },
+      "de": {
+        "title": "Luxembourg Stock Exchange"
+      },
+      "nl": {
+        "title": "Luxembourg Stock Exchange"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "cboe",
+    "order": 100,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Cboe Europe"
+      },
+      "fr": {
+        "title": "Cboe Europe"
+      },
+      "de": {
+        "title": "Cboe Europe"
+      },
+      "nl": {
+        "title": "Cboe Europe"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "six",
+    "order": 110,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "SIX Swiss Exchange"
+      },
+      "fr": {
+        "title": "SIX Swiss Exchange"
+      },
+      "de": {
+        "title": "SIX Swiss Exchange"
+      },
+      "nl": {
+        "title": "SIX Swiss Exchange"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "lse",
+    "order": 120,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "London Stock Exchange"
+      },
+      "fr": {
+        "title": "London Stock Exchange"
+      },
+      "de": {
+        "title": "London Stock Exchange"
+      },
+      "nl": {
+        "title": "London Stock Exchange"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "exchange-logos",
+    "key": "borsa-italiana",
+    "order": 130,
+    "data": {
+      "image": "",
+      "rights": 0
+    },
+    "t": {
+      "en": {
+        "title": "Borsa Italiana"
+      },
+      "fr": {
+        "title": "Borsa Italiana"
+      },
+      "de": {
+        "title": "Borsa Italiana"
+      },
+      "nl": {
+        "title": "Borsa Italiana"
+      }
+    },
+    "enabled": 0
+  },
+  {
+    "section": "form-labels",
+    "key": "privacy-save-error",
+    "order": 0,
+    "data": {},
+    "t": {
+      "en": {
+        "title": "Your preference could not be saved. Optional services remain blocked. Please try again."
+      },
+      "fr": {
+        "title": "Votre préférence n’a pas pu être enregistrée. Les services facultatifs restent bloqués. Réessayez."
+      },
+      "de": {
+        "title": "Ihre Auswahl konnte nicht gespeichert werden. Optionale Dienste bleiben gesperrt. Bitte erneut versuchen."
+      },
+      "nl": {
+        "title": "Uw voorkeur kon niet worden opgeslagen. Optionele diensten blijven geblokkeerd. Probeer het opnieuw."
+      }
+    }
+  }
+]

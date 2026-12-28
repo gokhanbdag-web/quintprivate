@@ -8,7 +8,7 @@ const path = require('node:path');
   const origin = process.env.QUINT_TEST_ORIGIN || 'http://127.0.0.1:8099';
   const out = path.resolve(process.env.QUINT_SCREENSHOTS || 'test-artifacts/admin');
   fs.mkdirSync(out,{recursive:true});
-  const sections = ['','pages','pages/new','blocks','blocks/new','menus','menus/new','header','header/new','footer','footer/new','categories','categories/new','news','news/new','rss','rss/new','markets','markets/new','templates','templates/new','legal','legal/new','form-labels','form-labels/new','strings','strings/new','identity','appearance','forms','translation','news-settings','market-settings','smtp','seo','users','users/new','roles','roles/new','callback','contact','audit','automation','site-maintenance','european-markets'];
+  const sections = ['','pages','pages/new','blocks','blocks/new','menus','menus/new','header','header/new','footer','footer/new','categories','categories/new','news','news/new','rss','rss/new','markets','markets/new','templates','templates/new','legal','legal/new','offices','offices/new','office-phones','office-phones/new','form-labels','form-labels/new','strings','strings/new','identity','appearance','forms','translation','news-settings','market-settings','smtp','seo','users','users/new','roles','roles/new','callback','contact','audit','automation','site-maintenance','european-markets','privacy-preferences','stock-ticker','stock-ticker/new','exchange-logos','exchange-logos/new'];
   try {
     for (const [label,width,height] of [['desktop',1440,960],['mobile',390,844]]) {
       const context=await browser.newContext({viewport:{width,height}, deviceScaleFactor:1});
@@ -49,10 +49,46 @@ const path = require('node:path');
             }
           }
         }
-        if(['','pages/new','translation','identity','users','roles/new','callback','news/new','automation','site-maintenance'].includes(section)){
+        if(['','pages/new','translation','identity','users','roles/new','callback','news/new','automation','site-maintenance','offices','offices/new','office-phones','office-phones/new'].includes(section)){
           await page.screenshot({path:path.join(out,label+'-'+(section.replaceAll('/','-')||'dashboard')+'.png'),fullPage:true,animations:'disabled'});
         }
       }
+      await page.goto(origin+'/admin/translation');
+      const provider=page.locator('select[name="data[provider]"]');
+      const azure=page.locator('[data-translation-provider="azure"]');
+      const memory=page.locator('[data-translation-provider="mymemory"]');
+      const email=page.locator('input[name="data[mymemory_email]"]');
+      const region=page.locator('input[name="data[region]"]');
+      const apiKey=page.locator('input[name="data[api_key]"]');
+      const form=provider.locator('xpath=ancestor::form');
+      const formKeys=()=>form.evaluate(el=>Array.from(new FormData(el).keys()));
+      assert.equal(await provider.inputValue(),'azure');
+      assert.ok(await azure.isVisible()&&!(await memory.isVisible()),'initial Azure only');
+      assert.ok(await email.isDisabled(),'inactive MyMemory input disabled');
+      const savedRegion=await region.inputValue();
+      assert.ok((await apiKey.getAttribute('placeholder')).includes('Configured'),'saved Azure key masked');
+      await provider.selectOption('mymemory');
+      assert.ok(await memory.isVisible()&&!(await azure.isVisible()),'MyMemory only after switch');
+      assert.ok(await region.isDisabled()&&await apiKey.isDisabled(),'inactive Azure inputs disabled');
+      assert.ok(!(await formKeys()).some(k=>['data[region]','data[resource_id]','data[api_key]','data[monthly_limit]','clear[api_key]'].includes(k)),'inactive Azure values not posted');
+      await email.fill('operator@example.test');
+      await Promise.all([page.waitForURL(/\/admin\/translation\?saved=1$/),form.getByRole('button',{name:'Save settings'}).click()]);
+      assert.equal(await provider.inputValue(),'mymemory');
+      assert.ok(await memory.isVisible()&&!(await azure.isVisible()),'MyMemory only after reload');
+      assert.equal(await email.inputValue(),'operator@example.test');
+      await page.screenshot({path:path.join(out,label+'-translation-mymemory.png'),fullPage:true,animations:'disabled'});
+      await provider.selectOption('azure');
+      assert.ok(await azure.isVisible()&&!(await memory.isVisible()),'Azure only after switch back');
+      assert.equal(await region.inputValue(),savedRegion,'Azure region preserved');
+      assert.ok((await apiKey.getAttribute('placeholder')).includes('Configured'),'Azure secret preserved');
+      assert.ok(!(await formKeys()).includes('data[mymemory_email]'),'inactive MyMemory value not posted');
+      await Promise.all([page.waitForNavigation(),form.getByRole('button',{name:'Save settings'}).click()]);
+      assert.equal(await provider.inputValue(),'azure');
+      assert.ok(await azure.isVisible()&&!(await memory.isVisible()),'Azure only after reload');
+      await provider.selectOption('mymemory');
+      assert.equal(await email.inputValue(),'operator@example.test','MyMemory email preserved');
+      await provider.selectOption('azure');
+
       await page.goto(origin+'/admin/pages/new');
       const key='browser-'+label;
       await page.locator('input[name=record_key]').fill(key);
@@ -69,6 +105,41 @@ const path = require('node:path');
       assert.equal(await page.locator('input[name="t[fr][title]"]').inputValue(),'Browser '+label+' fr');
       await page.goto(origin+'/fr/'+key+'-fr');
       assert.ok((await page.locator('h1').innerText()).includes('Browser '+label+' fr'));
+      // Real wide PNG upload, preserving the existing brand setting.
+      await page.goto(origin+'/admin/identity');
+      const brand=await page.locator('input[name="data[brand]"]').inputValue();
+      assert.ok(brand.trim().length>0,'Keep the stored site name when uploading');
+      const png=await page.evaluate(()=>{
+        const canvas=document.createElement('canvas');canvas.width=800;canvas.height=200;
+        const ctx=canvas.getContext('2d');ctx.fillStyle='#101d30';ctx.fillRect(0,0,800,200);
+        ctx.fillStyle='#ffffff';ctx.font='bold 72px sans-serif';ctx.fillText('QUINT',36,135);
+        return canvas.toDataURL('image/png').split(',')[1];
+      });
+      await page.locator('#upload-logo').setInputFiles({name:'wide-logo.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+      await Promise.all([page.waitForURL(/\/admin\/identity\?saved=1$/),page.getByRole('button',{name:'Upload Logo',exact:true}).click()]);
+      assert.equal(await page.locator('input[name="data[brand]"]').inputValue(),brand);
+      for(const lang of ['en','fr','de','nl']){
+        const prefix=lang==='en'?'':'/'+lang;
+        const result=await page.goto(origin+prefix+'/'+key+'-'+lang);
+        assert.equal(result.status(),200);
+        for(const area of ['.site-header','.site-footer']){
+          const logo=page.locator(area+' .brand-mark');
+          assert.equal(await logo.count(),1);
+          assert.equal(await page.locator(area+' .brand-wordmark').count(),0,'No duplicate visible site name');
+          assert.equal(await logo.getAttribute('alt'),brand);
+          assert.equal(await logo.getAttribute('src'),'/media/logo/png');
+          const metrics=await logo.evaluate(async el=>{
+            await el.decode();const r=el.getBoundingClientRect(),parent=el.closest('.brand').getBoundingClientRect();
+            return {w:r.width,h:r.height,natural:el.naturalWidth,right:r.right,left:r.left,parentRight:parent.right,vw:document.documentElement.clientWidth,sw:document.documentElement.scrollWidth,fit:getComputedStyle(el).objectFit};
+          });
+          assert.equal(metrics.natural,800,'Actual wide uploaded image decoded');
+          assert.ok(metrics.w>=(label==='desktop'?250:150)&&metrics.h>=(label==='desktop'?60:50),'Logo too small '+JSON.stringify(metrics));
+          assert.ok(metrics.left>=0&&metrics.right<=metrics.vw+2&&metrics.right<=metrics.parentRight+2&&metrics.sw<=metrics.vw+2,'Logo clipped or page overflow '+JSON.stringify(metrics));
+          assert.equal(metrics.fit,'contain');
+        }
+        if(lang==='en')await page.screenshot({path:path.join(out,label+'-uploaded-logo.png'),fullPage:true,animations:'disabled'});
+      }
+      console.log('Uploaded logo acceptance passed: '+label+', four languages, header/footer logo only, brand retained, no clipping.');
       assert.deepEqual(errors,[]);
       await context.close();
     }
