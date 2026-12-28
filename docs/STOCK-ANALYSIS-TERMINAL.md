@@ -14,7 +14,9 @@ No quote, performance, news item, bid, ask, or order is generated from a placeho
 
 The current public quote pipeline stores validated snapshots for configured market records. It is not yet an on-demand quote service for every entry in the 796-share research universe. Consequently, the chart and performance panels appear only for a symbol with a fresh stored quote. Related news appears only when an already-published, rights-cleared article actually names the issuer or exact ticker.
 
-Twelve Data lists Euronext Amsterdam and Paris as covered exchanges and documents quote, time-series, company profile, statistics, and other fundamentals endpoints. Instrument access and update cadence depend on the account plan and market-data rights. The integration must map each MIC to the exact provider exchange name and cache per MIC + ticker; it must never resolve ambiguous tickers by symbol alone.
+The former Twelve Data integration has been removed completely. The existing ECB provider is retained only for its supported daily EUR reference-rate pairs; ECB is not an equity quote source and must not be presented as one. No API key, external account, or paid data provider is configured for equity prices.
+
+The next equity-data layer must use public, unauthenticated exchange/regulatory transparency downloads and issuer-published public documents only. Each source adapter must document its endpoint, venue coverage, timestamp/delay, file format, permitted display/redistribution terms, and failure behavior. It must join records by ISIN + MIC, never by ticker alone. Sources that require an account, API key, paid plan, or a separate licence are out of scope.
 
 ## Order book policy
 
