@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Sourced by integration.sh after Core assertions, using the same clean DB/server.
+# Preserve strict assertions while reporting the exact failing HTTP assertion.
+trap 'rc=$?; printf "Admin HTTP failure at %s:%s (exit %s): %s\\n" "${BASH_SOURCE[0]}" "${LINENO}" "$rc" "$BASH_COMMAND" >&2; printf "Last response: "; head -1 "$headers" 2>/dev/null || true; tail -20 "$QUINT_STORAGE_DIR/server.log" >&2' ERR
 expect "$(status "$base/admin/login")" 200
 login_csrf="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$login_csrf" --data 'email=admin@example.test&password=test-password-12345' "$base/admin/login")" 303
