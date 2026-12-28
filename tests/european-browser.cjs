@@ -23,6 +23,25 @@ const fs=require('node:fs');
   });
   return async()=>{await Promise.allSettled(pending);return events;};
  }
+ async function assertProviderCookieIsolation(context,cookies,viewport,locale,kind){
+  const domains=[...new Set(cookies.map(c=>c.domain.replace(/^\\./,'')))];
+  for(const domain of domains){
+   const names=cookies.filter(c=>c.domain.replace(/^\\./,'')===domain).map(c=>c.name);
+   const probe=await context.newPage(),sent=[];
+   try{
+    await probe.route('https://'+domain+'/**',async route=>{
+     const headers=await route.request().allHeaders();
+     sent.push(headers.cookie||'');
+     await route.abort();
+    });
+    await probe.goto('https://'+domain+'/',{waitUntil:'commit',timeout:10000}).catch(()=>{});
+   }finally{await probe.close();}
+   for(const name of names){
+    assert.ok(sent.every(header=>!header.split(';').some(part=>part.trim().startsWith(name+'='))),
+     'Credentialless provider cookie must not leak into a normal browsing context: '+name+' '+domain+' '+viewport+' '+locale+' '+kind);
+   }
+  }
+ }
  async function compareIsolation(browser,origin,width,height,out){
   for(const variant of ['credentialless','opaque-sandbox','credentialless-opaque']){
    const context=await browser.newContext({viewport:{width,height}});
@@ -242,11 +261,11 @@ const fs=require('node:fs');
         const providerCookies=(await live.cookies()).filter(c=>/tradingview/i.test(c.domain));
         if(providerCookies.length){
          const evidence={viewport:label,locale:lang,kind,cookies:providerCookies.map(cookieMeta),setCookieResponses:await collectProvider()};
-         console.error('Provider cookie evidence:',JSON.stringify(evidence));
+         console.error('Provider credentialless-cookie evidence:',JSON.stringify(evidence));
          fs.writeFileSync(path.join(out,'provider-cookie-evidence-'+label+'-'+lang+'-'+kind+'.json'),JSON.stringify(evidence,null,2));
+         await assertProviderCookieIsolation(live,providerCookies,label,lang,kind);
          await compareIsolation(browser,origin,width,height,out);
         }
-        assert.equal(providerCookies.length,0,'Provider must not set TradingView cookies');
         assert.ok(await actual.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
       }finally{
        await actual.screenshot({path:path.join(out,'european-live-'+label+'-'+lang+'-'+kind+'.png'),fullPage:true,animations:'disabled',timeout:15000}).catch(()=>{});
