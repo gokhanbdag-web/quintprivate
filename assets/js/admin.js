@@ -89,14 +89,14 @@ if(evidenceHelper){
   let portals={};
   try{portals=JSON.parse(evidenceHelper.dataset.officialPortals||'{}');}catch(_error){portals={};}
   const selectedName=()=>symbol&&symbol.selectedOptions.length?symbol.selectedOptions[0].textContent.trim():'';
-  if(publisher&&publisher.value===selectedName()+' — Investor Relations')publisher.dataset.autofilled='1';
+  if(publisher&&publisher.value===selectedName())publisher.dataset.autofilled='1';
   const refreshEvidence=()=>{
     if(!symbol)return;
     const name=selectedName();
     const key=symbol.value;
     if(issuer)issuer.textContent=name||'Choose a listed company to find its official investor-relations sources.';
     if(publisher&&name&&(publisher.value===''||publisher.dataset.autofilled==='1')){
-      publisher.value=name+' — Investor Relations';
+      publisher.value=name;
       publisher.dataset.autofilled='1';
     }
     if(portal){
