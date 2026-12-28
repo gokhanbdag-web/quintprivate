@@ -24,7 +24,7 @@ final class ResearchEvidence
         return [
             'symbol' => $symbol,
             'issuer' => $issuer,
-            'publisher' => $issuer.' — Investor Relations',
+            'publisher' => $issuer,
             'portal' => self::OFFICIAL_PORTALS[$symbol] ?? null,
             'search_url' => 'https://www.google.com/search?'.http_build_query(['q'=>$query]),
             'query' => $query,
