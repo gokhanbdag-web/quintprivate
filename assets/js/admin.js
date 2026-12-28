@@ -126,7 +126,7 @@ document.querySelectorAll('[data-use-evidence-url]').forEach(button=>{
     if(url){url.value=button.dataset.useEvidenceUrl||'';url.dispatchEvent(new Event('input',{bubbles:true}));}
     if(publisher){publisher.value=button.dataset.evidencePublisher||publisher.value;publisher.dataset.autofilled='1';}
     if(title){title.value=button.dataset.evidenceTitle||'';}
-    if(date&&button.dataset.evidenceDate){date.value=button.dataset.evidenceDate;}
+    if(date){date.value=button.dataset.evidenceDate||'';}
     if(url){url.focus();url.scrollIntoView({behavior:'smooth',block:'center'});}
   });
 });
