@@ -113,3 +113,14 @@ if(evidenceHelper){
   if(symbol)symbol.addEventListener('change',refreshEvidence);
   refreshEvidence();
 }
+
+
+document.querySelectorAll('[data-use-evidence-url]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const url=document.querySelector('[name="data[source_url]"]');
+    const publisher=document.querySelector('[name="data[source_name]"]');
+    if(url){url.value=button.dataset.useEvidenceUrl||'';url.dispatchEvent(new Event('input',{bubbles:true}));}
+    if(publisher){publisher.value=button.dataset.evidencePublisher||publisher.value;publisher.dataset.autofilled='1';}
+    if(url){url.focus();url.scrollIntoView({behavior:'smooth',block:'center'});}
+  });
+});
