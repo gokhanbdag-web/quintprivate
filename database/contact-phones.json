@@ -1,0 +1,94 @@
+[
+  {
+    "section": "office-phones",
+    "key": "united-kingdom",
+    "order": 10,
+    "data": {
+      "phones": "+44 20 3540 7772",
+      "standalone": 0
+    },
+    "t": {
+      "en": {
+        "title": "United Kingdom"
+      },
+      "fr": {
+        "title": "Royaume-Uni"
+      },
+      "de": {
+        "title": "Vereinigtes Königreich"
+      },
+      "nl": {
+        "title": "Verenigd Koninkrijk"
+      }
+    }
+  },
+  {
+    "section": "office-phones",
+    "key": "netherlands",
+    "order": 20,
+    "data": {
+      "phones": "+31 30 890 4741",
+      "standalone": 0
+    },
+    "t": {
+      "en": {
+        "title": "Netherlands"
+      },
+      "fr": {
+        "title": "Pays-Bas"
+      },
+      "de": {
+        "title": "Niederlande"
+      },
+      "nl": {
+        "title": "Nederland"
+      }
+    }
+  },
+  {
+    "section": "office-phones",
+    "key": "germany",
+    "order": 40,
+    "data": {
+      "phones": "+49 69 200 940 066\n+49 69 200 940 091\n+49 69 200 940 093",
+      "standalone": 0
+    },
+    "t": {
+      "en": {
+        "title": "Germany"
+      },
+      "fr": {
+        "title": "Allemagne"
+      },
+      "de": {
+        "title": "Deutschland"
+      },
+      "nl": {
+        "title": "Duitsland"
+      }
+    }
+  },
+  {
+    "section": "office-phones",
+    "key": "belgium",
+    "order": 50,
+    "data": {
+      "phones": "+32 3 332 04 32\n+32 3 332 04 33\n+32 3 332 04 35\n+32 3 332 04 37\n+32 3 332 04 39",
+      "standalone": 1
+    },
+    "t": {
+      "en": {
+        "title": "Belgium"
+      },
+      "fr": {
+        "title": "Belgique"
+      },
+      "de": {
+        "title": "Belgien"
+      },
+      "nl": {
+        "title": "België"
+      }
+    }
+  }
+]

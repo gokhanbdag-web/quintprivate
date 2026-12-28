@@ -8,6 +8,7 @@ use Quint\Content\Seo;
 use Quint\Core\Http;
 use Quint\Core\Locale;
 use Quint\Security\Session;
+use Quint\Security\FormCaptcha;
 use Quint\PublicSite\InquiryService;
 
 final class SiteController
@@ -22,6 +23,19 @@ final class SiteController
             if($method!=='GET'){Http::fail(405);return;}
             if($path==='/robots.txt'){$seo->robots();}else{$seo->sitemap();}return;
         }
+        if($path==='/privacy-preference'){
+            if($method!=='POST'){Http::fail(405);return;}
+            if(!Session::valid(Http::post('csrf'))){Http::fail(403);return;}
+            $now=time();$attempt=$_SESSION['privacy_attempt']??[0,0];
+            if($attempt[0]<$now-60){$attempt=[$now,0];}
+            if($attempt[1]>=30){Http::fail(429);return;}
+            $_SESSION['privacy_attempt']=[$attempt[0],$attempt[1]+1];
+            try{
+                $result=\Quint\PublicSite\CookieConsent::record($this->db,Http::post('locale'),Http::post('version'),Http::post('external'),Http::post('previous'));
+                header('Content-Type: application/json; charset=utf-8');echo json_encode($result,JSON_THROW_ON_ERROR);
+            }catch(\InvalidArgumentException $e){Http::fail(400);}catch(\Throwable $e){Http::fail(503);}
+            return;
+        }
         if($method==='POST'){
             if(!preg_match('#^/(?:((?:fr|de|nl))/)?form-submit/(contact|callback)$#D',$path,$m)){Http::fail(405);return;}
             $locale=$m[1]?:'en';$kind=$m[2];
@@ -29,14 +43,21 @@ final class SiteController
             $target=$site->pageUrl('contact');
             if($target===''||empty($site->forms[$kind.'_enabled'])||!$site->formsAvailable()){Http::fail(404);return;}
             if(!Session::valid(Http::post('csrf'))){Http::fail(403);return;}
-            try{(new InquiryService($this->db))->submit($kind,$locale,$_POST,(string)($_SERVER['REMOTE_ADDR']??'unknown'));$_SESSION['form_notice']='success';}
-            catch(\InvalidArgumentException $e){$_SESSION['form_notice']='invalid';}
-            catch(\OverflowException $e){Http::fail(429);return;}
-            catch(\Throwable $e){$_SESSION['form_notice']='error';}
-            Http::redirect($target.'#'.$kind);return;
+            if (FormCaptcha::verify($kind, $locale, Http::post('captcha_id'), Http::post('captcha_answer'))) {
+                try{(new InquiryService($this->db))->submit($kind,$locale,$_POST,(string)($_SERVER['REMOTE_ADDR']??'unknown'));$_SESSION['form_notice']='success';}
+                catch(\InvalidArgumentException $e){$_SESSION['form_notice']='invalid';}
+                catch(\OverflowException $e){Http::fail(429);return;}
+                catch(\Throwable $e){$_SESSION['form_notice']='error';}
+                Http::redirect($target.'#'.$kind);return;
+            }
+            // Re-render this request only. No contact details are saved in the session.
+            http_response_code(422);
+            $captchaError = $kind;
+            $path = $target;
         }
         [$locale,$slug]=Locale::resolve($path);
         if($slug===null){Http::fail(404);return;}
+        if ($slug === '') { \Quint\Content\HomepageUpgrade::ensure($this->db); }
         $pages=new Pages($this->db);
         $site=new SiteData($this->db,$locale);
         $article=null;
@@ -59,5 +80,6 @@ final class SiteController
         if(!$seo->indexable){header('X-Robots-Tag: noindex, nofollow');}
         if($site->europeanMarkets['enabled']&&in_array($page['page_key'],['home','markets'],true)){Http::headers(true);}
         require dirname(__DIR__).'/Views/site/layout.php';
+        if(in_array($page['page_key'],['home','news'],true)){\Quint\Automation\NewsRunner::afterPage($this->db);}
     }
 }

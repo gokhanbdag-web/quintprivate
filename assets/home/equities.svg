@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210">
+<rect width="360" height="210" fill="#17344a"/>
+<path d="M0 210V85L55 50V210M65 210V115L125 78V210M140 210V55L198 24V210M210 210V95L270 65V210M280 210V34L350 4V210" fill="#284b60" stroke="#b99a61" stroke-opacity=".5"/>
+<!-- architectural lines -->
+<g stroke="#97afbf" opacity=".3">
+<path d="M18 78V210M36 65V210M84 105V210M105 92V210M157 46V210M176 36V210M230 85V210M250 75V210M300 25V210M325 15V210"/>
+<path d="M0 145H360M0 169H360M0 193H360"/>
+</g>
+</svg>

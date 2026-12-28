@@ -27,6 +27,19 @@ final class AzureTranslator
         $keys=json_decode($this->http->request($base.'/listKeys?api-version=2024-10-01',$headers,'{}'),true,512,JSON_THROW_ON_ERROR);
         self::verifyResource($account,$keys,$this->settings);
     }
+    public function translatePart(string $from,string $to,string $text):string
+    {
+        if(empty($this->settings['enabled'])||!in_array($from,Locale::ALL,true)||!in_array($to,Locale::ALL,true)||$from===$to||strlen($text)>500){throw new \RuntimeException('translation_disabled');}
+        $this->verify();
+        Quota::reserve($this->db,strlen($text),(int)$this->settings['monthly_limit']);
+        $url='https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&from='.$from.'&to='.$to;
+        $json=$this->http->request($url,['Content-Type: application/json','Ocp-Apim-Subscription-Key: '.$this->settings['api_key'],'Ocp-Apim-Subscription-Region: '.$this->settings['region']],json_encode([['Text'=>$text]],JSON_THROW_ON_ERROR));
+        $data=json_decode($json,true,512,JSON_THROW_ON_ERROR);
+        foreach($data[0]['translations']??[] as $t){
+            if(($t['to']??'')===$to&&is_string($t['text']??null)&&trim($t['text'])!==''){return trim($t['text']);}
+        }
+        throw new \RuntimeException('translation_incomplete');
+    }
     public function translate(string $from,string $title,string $summary):array
     {
         if(empty($this->settings['enabled'])||!in_array($from,Locale::ALL,true)){throw new \RuntimeException('translation_disabled');}

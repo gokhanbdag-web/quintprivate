@@ -1,0 +1,704 @@
+{
+  "hero": {
+    "region": "hero",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "A clearer view of global markets.",
+        "subtitle": "Perspective. Research. Clarity.",
+        "body": "Explore financial markets, economic developments and industry trends through accessible, clearly sourced information.",
+        "button": "Explore market insights"
+      },
+      "fr": {
+        "title": "Un regard éclairé sur les marchés mondiaux.",
+        "subtitle": "Perspective. Recherche. Clarté.",
+        "body": "Explorez les marchés financiers, l’économie et les tendances sectorielles grâce à des informations accessibles aux sources clairement identifiées.",
+        "button": "Explorer les marchés"
+      },
+      "de": {
+        "title": "Ein klarer Blick auf globale Märkte.",
+        "subtitle": "Perspektive. Analyse. Klarheit.",
+        "body": "Entdecken Sie Finanzmärkte, wirtschaftliche Entwicklungen und Branchentrends anhand verständlicher, nachvollziehbarer Informationen.",
+        "button": "Marktanalysen entdecken"
+      },
+      "nl": {
+        "title": "Een heldere blik op de wereldmarkten.",
+        "subtitle": "Perspectief. Onderzoek. Helderheid.",
+        "body": "Verken de financiële markten, economische ontwikkelingen en trends per sector met heldere informatie en duidelijke bronnen.",
+        "button": "Verken de markten"
+      }
+    }
+  },
+  "home.highlight": {
+    "region": "strings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "global markets."
+      },
+      "fr": {
+        "title": "les marchés mondiaux."
+      },
+      "de": {
+        "title": "globale Märkte."
+      },
+      "nl": {
+        "title": "de wereldmarkten."
+      }
+    }
+  },
+  "home.approach": {
+    "region": "strings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Our approach"
+      },
+      "fr": {
+        "title": "Notre approche"
+      },
+      "de": {
+        "title": "Unser Ansatz"
+      },
+      "nl": {
+        "title": "Onze aanpak"
+      }
+    }
+  },
+  "home.global": {
+    "region": "strings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Global perspective"
+      },
+      "fr": {
+        "title": "Perspective mondiale"
+      },
+      "de": {
+        "title": "Globale Perspektive"
+      },
+      "nl": {
+        "title": "Wereldwijd perspectief"
+      }
+    }
+  },
+  "home.art": {
+    "region": "strings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Illustration"
+      },
+      "fr": {
+        "title": "Illustration"
+      },
+      "de": {
+        "title": "Illustration"
+      },
+      "nl": {
+        "title": "Illustratie"
+      }
+    }
+  },
+  "home.calendar": {
+    "region": "strings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Economic calendar"
+      },
+      "fr": {
+        "title": "Calendrier économique"
+      },
+      "de": {
+        "title": "Wirtschaftskalender"
+      },
+      "nl": {
+        "title": "Economische kalender"
+      }
+    }
+  },
+  "home.legal": {
+    "region": "strings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Legal"
+      },
+      "fr": {
+        "title": "Informations légales"
+      },
+      "de": {
+        "title": "Rechtliches"
+      },
+      "nl": {
+        "title": "Juridisch"
+      }
+    }
+  },
+  "home.explore": {
+    "region": "strings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Explore"
+      },
+      "fr": {
+        "title": "Explorer"
+      },
+      "de": {
+        "title": "Entdecken"
+      },
+      "nl": {
+        "title": "Ontdekken"
+      }
+    }
+  },
+  "home.information": {
+    "region": "strings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Information"
+      },
+      "fr": {
+        "title": "Informations"
+      },
+      "de": {
+        "title": "Informationen"
+      },
+      "nl": {
+        "title": "Informatie"
+      }
+    }
+  },
+  "insights-intro": {
+    "region": "home-headings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Market insights.",
+        "subtitle": "Knowledge & perspective",
+        "body": "Explore market developments, the economic forces behind them and trends across industries."
+      },
+      "fr": {
+        "title": "Regards sur les marchés.",
+        "subtitle": "Savoirs et perspectives",
+        "body": "Découvrez l’évolution des marchés, les facteurs économiques en jeu et les tendances sectorielles."
+      },
+      "de": {
+        "title": "Marktanalysen.",
+        "subtitle": "Wissen & Perspektive",
+        "body": "Marktentwicklungen, wirtschaftliche Zusammenhänge und Branchentrends im Überblick."
+      },
+      "nl": {
+        "title": "Marktinzichten.",
+        "subtitle": "Kennis en perspectief",
+        "body": "Ontdek marktontwikkelingen, de economische achtergrond en trends in verschillende sectoren."
+      }
+    }
+  },
+  "topic-1": {
+    "region": "services",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Understanding European equity markets",
+        "subtitle": "Equity markets",
+        "body": "Explore the factors that shape equity markets, from corporate earnings to macroeconomic conditions.",
+        "button": "Explore markets"
+      },
+      "fr": {
+        "title": "Comprendre les marchés actions européens",
+        "subtitle": "Marchés actions",
+        "body": "Des bénéfices des entreprises à la conjoncture, découvrez ce qui influence les cours des actions.",
+        "button": "Voir les marchés"
+      },
+      "de": {
+        "title": "Europäische Aktienmärkte verstehen",
+        "subtitle": "Aktienmärkte",
+        "body": "Wie Unternehmensgewinne und das wirtschaftliche Umfeld die Aktienmärkte beeinflussen.",
+        "button": "Märkte ansehen"
+      },
+      "nl": {
+        "title": "Europese aandelenmarkten begrijpen",
+        "subtitle": "Aandelenmarkten",
+        "body": "Ontdek hoe bedrijfswinsten en economische ontwikkelingen de aandelenmarkten beïnvloeden.",
+        "button": "Bekijk de markten"
+      }
+    }
+  },
+  "topic-2": {
+    "region": "services",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Artificial intelligence and innovation",
+        "subtitle": "Technology",
+        "body": "How new technologies can change industries and the way companies do business.",
+        "button": "Read market news"
+      },
+      "fr": {
+        "title": "Intelligence artificielle et innovation",
+        "subtitle": "Technologie",
+        "body": "Comment les nouvelles technologies transforment les secteurs et les modèles économiques.",
+        "button": "Lire les actualités"
+      },
+      "de": {
+        "title": "Künstliche Intelligenz und Innovation",
+        "subtitle": "Technologie",
+        "body": "Wie neue Technologien Branchen und Geschäftsmodelle verändern können.",
+        "button": "Marktnachrichten lesen"
+      },
+      "nl": {
+        "title": "Kunstmatige intelligentie en innovatie",
+        "subtitle": "Technologie",
+        "body": "Hoe nieuwe technologieën sectoren en bedrijfsmodellen kunnen veranderen.",
+        "button": "Lees marktnieuws"
+      }
+    }
+  },
+  "topic-3": {
+    "region": "services",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Interest rates and inflation",
+        "subtitle": "Macroeconomics",
+        "body": "Understand central bank policy, price stability and their relationship with financial markets.",
+        "button": "Economic calendar"
+      },
+      "fr": {
+        "title": "Taux d’intérêt et inflation",
+        "subtitle": "Macroéconomie",
+        "body": "Comprenez les liens entre la politique monétaire, la stabilité des prix et les marchés financiers.",
+        "button": "Calendrier économique"
+      },
+      "de": {
+        "title": "Zinsen und Inflation",
+        "subtitle": "Makroökonomie",
+        "body": "Geldpolitik, Preisstabilität und ihre Zusammenhänge mit den Finanzmärkten verstehen.",
+        "button": "Wirtschaftskalender"
+      },
+      "nl": {
+        "title": "Rente en inflatie",
+        "subtitle": "Macro-economie",
+        "body": "Lees hoe het beleid van centrale banken, prijsstabiliteit en financiële markten samenhangen.",
+        "button": "Economische kalender"
+      }
+    }
+  },
+  "calendar-intro": {
+    "region": "home-headings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Stay informed. Look ahead.",
+        "subtitle": "Economic intelligence",
+        "body": "Check upcoming central bank decisions and economic releases directly with the institutions that publish them."
+      },
+      "fr": {
+        "title": "Suivez l’actualité. Anticipez.",
+        "subtitle": "Veille économique",
+        "body": "Consultez les prochaines décisions des banques centrales et les publications économiques auprès des institutions responsables."
+      },
+      "de": {
+        "title": "Informiert bleiben. Vorausblicken.",
+        "subtitle": "Wirtschaftsinformationen",
+        "body": "Informieren Sie sich direkt bei den zuständigen Institutionen über anstehende Zinsentscheidungen und Konjunkturdaten."
+      },
+      "nl": {
+        "title": "Blijf op de hoogte. Kijk vooruit.",
+        "subtitle": "Economische informatie",
+        "body": "Raadpleeg de agenda van de betrokken instellingen voor rentebesluiten en economische publicaties."
+      }
+    }
+  },
+  "calendar-ecb": {
+    "region": "calendar",
+    "order": 10,
+    "t": {
+      "en": {
+        "title": "ECB interest rate decision",
+        "subtitle": "EU",
+        "body": "European Central Bank",
+        "button": "Official calendar",
+        "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+      },
+      "fr": {
+        "title": "Décision de la BCE sur les taux",
+        "subtitle": "EU",
+        "body": "Banque centrale européenne",
+        "button": "Calendrier officiel",
+        "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+      },
+      "de": {
+        "title": "EZB-Zinsentscheidung",
+        "subtitle": "EU",
+        "body": "Europäische Zentralbank",
+        "button": "Offizieller Kalender",
+        "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+      },
+      "nl": {
+        "title": "Rentebesluit van de ECB",
+        "subtitle": "EU",
+        "body": "Europese Centrale Bank",
+        "button": "Officiële kalender",
+        "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+      }
+    }
+  },
+  "calendar-fed": {
+    "region": "calendar",
+    "order": 20,
+    "t": {
+      "en": {
+        "title": "Federal Reserve decision",
+        "subtitle": "US",
+        "body": "Federal Reserve",
+        "button": "Official calendar",
+        "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+      },
+      "fr": {
+        "title": "Décision de la Réserve fédérale",
+        "subtitle": "US",
+        "body": "Federal Reserve",
+        "button": "Calendrier officiel",
+        "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+      },
+      "de": {
+        "title": "Fed-Zinsentscheidung",
+        "subtitle": "US",
+        "body": "Federal Reserve",
+        "button": "Offizieller Kalender",
+        "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+      },
+      "nl": {
+        "title": "Rentebesluit van de Fed",
+        "subtitle": "US",
+        "body": "Federal Reserve",
+        "button": "Officiële kalender",
+        "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+      }
+    }
+  },
+  "calendar-prices": {
+    "region": "calendar",
+    "order": 30,
+    "t": {
+      "en": {
+        "title": "German inflation data",
+        "subtitle": "DE",
+        "body": "Destatis",
+        "button": "Official source",
+        "url": "https://www.destatis.de/EN/Themes/Economy/Prices/Consumer-Price-Index/_node.html"
+      },
+      "fr": {
+        "title": "Inflation en Allemagne",
+        "subtitle": "DE",
+        "body": "Destatis",
+        "button": "Source officielle",
+        "url": "https://www.destatis.de/EN/Themes/Economy/Prices/Consumer-Price-Index/_node.html"
+      },
+      "de": {
+        "title": "Deutsche Inflationsdaten",
+        "subtitle": "DE",
+        "body": "Destatis",
+        "button": "Offizielle Quelle",
+        "url": "https://www.destatis.de/EN/Themes/Economy/Prices/Consumer-Price-Index/_node.html"
+      },
+      "nl": {
+        "title": "Duitse inflatiecijfers",
+        "subtitle": "DE",
+        "body": "Destatis",
+        "button": "Officiële bron",
+        "url": "https://www.destatis.de/EN/Themes/Economy/Prices/Consumer-Price-Index/_node.html"
+      }
+    }
+  },
+  "calendar-gdp": {
+    "region": "calendar",
+    "order": 40,
+    "t": {
+      "en": {
+        "title": "Euro area GDP",
+        "subtitle": "EU",
+        "body": "Eurostat",
+        "button": "Official source",
+        "url": "https://ec.europa.eu/eurostat/web/national-accounts"
+      },
+      "fr": {
+        "title": "PIB de la zone euro",
+        "subtitle": "EU",
+        "body": "Eurostat",
+        "button": "Source officielle",
+        "url": "https://ec.europa.eu/eurostat/web/national-accounts"
+      },
+      "de": {
+        "title": "BIP des Euroraums",
+        "subtitle": "EU",
+        "body": "Eurostat",
+        "button": "Offizielle Quelle",
+        "url": "https://ec.europa.eu/eurostat/web/national-accounts"
+      },
+      "nl": {
+        "title": "Bbp van de eurozone",
+        "subtitle": "EU",
+        "body": "Eurostat",
+        "button": "Officiële bron",
+        "url": "https://ec.europa.eu/eurostat/web/national-accounts"
+      }
+    }
+  },
+  "home.dates": {
+    "region": "strings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Check the official source for release times and any changes."
+      },
+      "fr": {
+        "title": "Vérifiez les horaires et les éventuels changements auprès de la source officielle."
+      },
+      "de": {
+        "title": "Verbindliche Termine und Änderungen finden Sie bei der jeweiligen Quelle."
+      },
+      "nl": {
+        "title": "Controleer de officiële bron voor publicatietijden en wijzigingen."
+      }
+    }
+  },
+  "principles-intro": {
+    "region": "home-headings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Information with context.",
+        "subtitle": "Editorial principles",
+        "body": "We distinguish between facts, analysis and individual investment decisions."
+      },
+      "fr": {
+        "title": "L’information dans son contexte.",
+        "subtitle": "Principes éditoriaux",
+        "body": "Nous distinguons les faits, les analyses et les décisions d’investissement individuelles."
+      },
+      "de": {
+        "title": "Information mit Kontext.",
+        "subtitle": "Redaktionelle Grundsätze",
+        "body": "Wir unterscheiden zwischen Fakten, Analysen und persönlichen Anlageentscheidungen."
+      },
+      "nl": {
+        "title": "Informatie in context.",
+        "subtitle": "Redactionele principes",
+        "body": "We maken onderscheid tussen feiten, analyses en persoonlijke beleggingsbeslissingen."
+      }
+    }
+  },
+  "topic-4": {
+    "region": "services",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Transparent sourcing",
+        "body": "Check the source, publication date and assumptions behind each analysis."
+      },
+      "fr": {
+        "title": "Sources transparentes",
+        "body": "Vérifiez la source, la date de publication et les hypothèses de chaque analyse."
+      },
+      "de": {
+        "title": "Transparente Quellen",
+        "body": "Prüfen Sie die Quellen, das Veröffentlichungsdatum und die Annahmen jeder Analyse."
+      },
+      "nl": {
+        "title": "Transparante bronnen",
+        "body": "Controleer de bron, publicatiedatum en aannames van elke analyse."
+      }
+    }
+  },
+  "topic-5": {
+    "region": "services",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Balanced perspective",
+        "body": "Consider opportunities alongside uncertainty, limitations and potential losses."
+      },
+      "fr": {
+        "title": "Point de vue équilibré",
+        "body": "Évaluez les opportunités en tenant compte des incertitudes, des limites et des pertes possibles."
+      },
+      "de": {
+        "title": "Ausgewogene Perspektive",
+        "body": "Chancen im Zusammenhang mit Unsicherheiten, Grenzen und möglichen Verlusten betrachten."
+      },
+      "nl": {
+        "title": "Evenwichtig perspectief",
+        "body": "Weeg kansen af tegen onzekerheden, beperkingen en mogelijke verliezen."
+      }
+    }
+  },
+  "topic-6": {
+    "region": "services",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Clear communication",
+        "body": "We explain financial topics in plain language without promising investment returns."
+      },
+      "fr": {
+        "title": "Communication claire",
+        "body": "Nous expliquons les sujets financiers en termes simples, sans promesse de rendement."
+      },
+      "de": {
+        "title": "Klare Kommunikation",
+        "body": "Wir erklären Finanzthemen verständlich und ohne Renditeversprechen."
+      },
+      "nl": {
+        "title": "Heldere communicatie",
+        "body": "We leggen financiële onderwerpen helder uit zonder rendement te beloven."
+      }
+    }
+  },
+  "information-intro": {
+    "region": "home-headings",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Corporate & legal information.",
+        "subtitle": "Transparency",
+        "body": "Find out how to contact us, what our information covers and how we handle personal data."
+      },
+      "fr": {
+        "title": "Informations institutionnelles et légales.",
+        "subtitle": "Transparence",
+        "body": "Découvrez nos coordonnées, la portée des informations et le traitement de vos données."
+      },
+      "de": {
+        "title": "Unternehmens- und Rechtsinformationen.",
+        "subtitle": "Transparenz",
+        "body": "Hier finden Sie unsere Kontaktdaten, den Umfang der Inhalte und Hinweise zum Datenschutz."
+      },
+      "nl": {
+        "title": "Bedrijfsinformatie en juridische zaken.",
+        "subtitle": "Transparantie",
+        "body": "Lees hoe u ons bereikt, wat onze informatie omvat en hoe we met persoonsgegevens omgaan."
+      }
+    }
+  },
+  "info-contact": {
+    "region": "information",
+    "order": 10,
+    "t": {
+      "en": {
+        "title": "Company contacts",
+        "body": "Find office addresses and telephone numbers by country."
+      },
+      "fr": {
+        "title": "Coordonnées",
+        "body": "Retrouvez les adresses et numéros de téléphone par pays."
+      },
+      "de": {
+        "title": "Kontaktstellen",
+        "body": "Adressen und Telefonnummern nach Land anzeigen."
+      },
+      "nl": {
+        "title": "Contactgegevens",
+        "body": "Bekijk adressen en telefoonnummers per land."
+      }
+    }
+  },
+  "info-scope": {
+    "region": "information",
+    "order": 20,
+    "t": {
+      "en": {
+        "title": "Scope of information",
+        "body": "This website provides general financial information. It does not offer personal investment advice."
+      },
+      "fr": {
+        "title": "Portée des informations",
+        "body": "Ce site fournit des informations financières générales sans conseil en investissement personnalisé."
+      },
+      "de": {
+        "title": "Umfang der Informationen",
+        "body": "Diese Website bietet allgemeine Finanzinformationen und keine persönliche Anlageberatung."
+      },
+      "nl": {
+        "title": "Doel van de informatie",
+        "body": "Deze website geeft algemene financiële informatie en geen persoonlijk beleggingsadvies."
+      }
+    }
+  },
+  "info-risk": {
+    "region": "information",
+    "order": 30,
+    "t": {
+      "en": {
+        "title": "Risk information",
+        "body": "Investments can lose value. Past performance does not guarantee future results."
+      },
+      "fr": {
+        "title": "Informations sur les risques",
+        "body": "Un placement peut perdre de sa valeur. Les performances passées ne garantissent aucun résultat futur."
+      },
+      "de": {
+        "title": "Risikohinweise",
+        "body": "Anlagen können an Wert verlieren. Frühere Wertentwicklungen garantieren keine künftigen Ergebnisse."
+      },
+      "nl": {
+        "title": "Risico’s",
+        "body": "Beleggingen kunnen in waarde dalen. Eerdere resultaten bieden geen garantie voor de toekomst."
+      }
+    }
+  },
+  "info-privacy": {
+    "region": "information",
+    "order": 40,
+    "t": {
+      "en": {
+        "title": "Privacy & cookies",
+        "body": "Read about personal data, your rights and how to change your cookie preferences."
+      },
+      "fr": {
+        "title": "Confidentialité et cookies",
+        "body": "Consultez vos droits, le traitement des données et la gestion des cookies."
+      },
+      "de": {
+        "title": "Datenschutz und Cookies",
+        "body": "Informationen zu persönlichen Daten, Ihren Rechten und den Cookie-Einstellungen."
+      },
+      "nl": {
+        "title": "Privacy en cookies",
+        "body": "Lees over persoonsgegevens, uw rechten en het aanpassen van uw cookievoorkeuren."
+      }
+    }
+  },
+  "information-callout": {
+    "region": "callback",
+    "order": 0,
+    "t": {
+      "en": {
+        "title": "Contact changes everything.",
+        "body": "Find the right office for your enquiry and choose how to get in touch.",
+        "button": "Get in touch"
+      },
+      "fr": {
+        "title": "Tout commence par un échange.",
+        "body": "Trouvez le bureau qui correspond à votre demande et ses coordonnées.",
+        "button": "Nous contacter"
+      },
+      "de": {
+        "title": "Kontakt verändert alles.",
+        "body": "Finden Sie das passende Büro und die Kontaktdaten für Ihr Anliegen.",
+        "button": "Kontakt aufnehmen"
+      },
+      "nl": {
+        "title": "Contact maakt het verschil.",
+        "body": "Vind het juiste kantoor en de contactgegevens voor uw vraag.",
+        "button": "Neem contact op"
+      }
+    }
+  }
+}

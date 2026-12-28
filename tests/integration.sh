@@ -53,6 +53,47 @@ for lang in en fr de nl; do
   expect "$(status "$base$path")" 200
   grep -q 'class="hero"' "$body"
 done
+php tests/office-upgrade.php prepare
+# A normal public request must install the release content, without login or a POST.
+expect "$(status "$base/contact")" 200
+grep -q 'class="contact-offices"' "$body"
+grep -q 'Claude Debussylaan 20, 1082 MD Amsterdam' "$body"
+php tests/office-upgrade.php verify
+for lang in en fr de nl; do
+  case "$lang" in en) contact=/contact; heading='Our offices'; country='Netherlands';; fr) contact=/fr/contact; heading='Nos bureaux'; country='Pays-Bas';; de) contact=/de/kontakt; heading='Unsere Standorte'; country='Niederlande';; nl) contact=/nl/contact; heading='Onze kantoren'; country='Nederland';; esac
+  expect "$(status "$base$contact")" 200
+  grep -q "$heading" "$body"
+  grep -q "$country" "$body"
+  grep -q 'href="tel:+31202266331"' "$body"
+  grep -q 'href="tel:+31308904741"' "$body"
+  grep -q 'href="tel:+3233320432"' "$body"
+  grep -q 'href="tel:+4969200940066"' "$body"
+done
+php tests/office-upgrade.php delete
+expect "$(status "$base/contact")" 200
+! grep -q 'Claude Debussylaan 20, 1082 MD Amsterdam' "$body"
+! grep -q 'href="tel:+31308904741"' "$body"
+php tests/office-upgrade.php verify-deletion
+# Restore the original isolated installation fixture for existing acceptance tests.
+php tests/office-upgrade.php reset
+expect "$(status "$base/contact")" 200
+php tests/office-upgrade.php verify-fresh
+php tests/office-upgrade.php prepare-phones
+expect "$(status "$base/contact")" 200
+php tests/office-upgrade.php verify-phones
+php tests/office-upgrade.php reset
+expect "$(status "$base/contact")" 200
+php tests/office-upgrade.php verify-fresh
+php tests/privacy-markets.php
+expect "$(status "$base/privacy-preference")" 405
+expect "$(status -X POST --data 'csrf=wrong&locale=en&version=1&external=1' "$base/privacy-preference")" 403
+for privacy in /privacy /fr/confidentialite /de/datenschutz /nl/privacy; do
+  expect "$(status "$base$privacy")" 200
+  grep -q 'class="privacy-reading-grid"' "$body"
+  grep -q 'id="privacy-privacy-cookies"' "$body"
+  grep -q 'id="privacy-privacy-rights"' "$body"
+  grep -q 'data-privacy-open' "$body"
+done
 php tests/web-install.php
 expect "$(status "$base/")" 404
 php tests/core.php
@@ -73,7 +114,17 @@ source tests/admin-http.sh
 if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node tests/admin-browser.cjs; fi
 php tests/site.php
 source tests/site-http.sh
+if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node tests/news-browser.cjs; fi
 php tests/automation.php
+php tests/news-web.php prepare
+expect "$(status "$base/robots.txt")" 200
+expect "$(status "$base/not-a-real-page")" 404
+php tests/news-web.php untouched
+expect "$(status "$base/")" 200
+php tests/news-web.php verify
+expect "$(status "$base/")" 200
+php tests/news-web.php verify
+php tests/news-web.php cleanup
 php tests/ecb.php
 php bin/migrate-admin.php
 php bin/migrate-admin.php

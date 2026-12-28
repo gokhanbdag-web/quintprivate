@@ -1,0 +1,1 @@
+Approved exchange artwork only. Add locally licensed PNG, JPEG, WebP or safe static SVG files here. Record rights and source in the release documentation; use the Exchange logos section to configure each filename. No remote logo hotlinks or imitation logos.
