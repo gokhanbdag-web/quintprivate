@@ -8,6 +8,7 @@ for section in pages blocks menus header footer categories news rss markets temp
   grep -q 'panel-sidebar' "$body"
 done
 expect "$(status "$base/admin/offices")" 200
+for section in research fundamentals events reports; do expect "$(status "$base/admin/$section")" 200; done
 grep -q 'united-kingdom' "$body"
 ! grep -q 'Import initial offices' "$body"
 token="$(csrf)"
