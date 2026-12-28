@@ -25,6 +25,11 @@ final class EuropeanMarkets
         return $catalog;
     }
 
+    public static function researchListings():array
+    {
+        return EuropeanSecurityMaster::legacyListings();
+    }
+
     public static function tickerStocks(SiteData $site):array
     {
         $allowed=self::stockCatalog();$out=[];
