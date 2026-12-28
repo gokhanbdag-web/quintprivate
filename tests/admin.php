@@ -41,6 +41,19 @@ verify(!ResearchEvidence::isOfficialPortal('XETR:SAP',$asml['portal']),'Issuer p
 $generic=ResearchEvidence::suggestion('XETR:ALV');
 verify($generic!==null&&$generic['portal']===null&&$generic['curated']===false&&strpos($generic['search_url'],'google.com/search?')!==false,'Uncurated issuer gets discovery search, not a fabricated portal');
 rejected(fn()=>ResearchEvidence::suggestion('UNKNOWN:FAKE'),'Unknown issuer accepted by evidence helper');
+if(class_exists(DOMDocument::class)){
+    $evidenceTransport=new class implements \\Quint\\Automation\\Transport {
+        public string $requested='';
+        public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+            $this->requested=$url;
+            return '<html><body><a href="/investors/reports/annual-report-2025.pdf">Annual Report 2025</a><a href="quarterly-results-2026.html">Quarterly Results 2026</a><a href="https://evil.example/annual-report.pdf">Annual Report external</a><a href="javascript:alert(1)">Annual Report unsafe</a></body></html>';
+        }
+    };
+    $documents=ResearchEvidence::findDocuments('EURONEXT:ASML',$evidenceTransport);
+    verify($evidenceTransport->requested==='https://www.investor.asml.com/','Evidence finder uses only curated official portal');
+    verify(count($documents)===2&&strpos($documents[0]['url'],'https://www.investor.asml.com/')===0&&strpos($documents[1]['url'],'https://www.investor.asml.com/')===0,'Evidence finder keeps only same-origin HTTPS report links');
+    verify(!in_array('https://evil.example/annual-report.pdf',array_column($documents,'url'),true),'Evidence finder rejects external document hosts');
+}
 $root=$records->save('menus',0,['record_key'=>'main','enabled'=>'1','sort_order'=>'10','data'=>['location'=>'header','parent'=>''],'t'=>localized(['url'=>'/'])]);
 $child=$records->save('menus',0,['record_key'=>'sub','enabled'=>'1','sort_order'=>'20','data'=>['location'=>'header','parent'=>'main'],'t'=>localized(['url'=>'/policy-en'])]);
 rejected(fn()=>$records->save('menus',$root,['record_key'=>'main','enabled'=>'1','data'=>['location'=>'header','parent'=>'sub'],'t'=>localized(['url'=>'/'])]),'Menu cycle accepted');
