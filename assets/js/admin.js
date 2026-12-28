@@ -77,3 +77,39 @@ document.querySelectorAll('form').forEach(form=>{
   run.form.addEventListener('submit',cancel);
   window.addEventListener('pagehide',cancel,{once:true});
 })();
+
+
+const evidenceHelper=document.querySelector('[data-research-evidence-helper]');
+if(evidenceHelper){
+  const symbol=document.querySelector('[name="data[symbol]"]');
+  const publisher=document.querySelector('[name="data[source_name]"]');
+  const issuer=evidenceHelper.querySelector('[data-evidence-issuer]');
+  const portal=evidenceHelper.querySelector('[data-evidence-portal]');
+  const search=evidenceHelper.querySelector('[data-evidence-search]');
+  let portals={};
+  try{portals=JSON.parse(evidenceHelper.dataset.officialPortals||'{}');}catch(_error){portals={};}
+  const selectedName=()=>symbol&&symbol.selectedOptions.length?symbol.selectedOptions[0].textContent.trim():'';
+  if(publisher&&publisher.value===selectedName()+' — Investor Relations')publisher.dataset.autofilled='1';
+  const refreshEvidence=()=>{
+    if(!symbol)return;
+    const name=selectedName();
+    const key=symbol.value;
+    if(issuer)issuer.textContent=name||'Choose a listed company to find its official investor-relations sources.';
+    if(publisher&&name&&(publisher.value===''||publisher.dataset.autofilled==='1')){
+      publisher.value=name+' — Investor Relations';
+      publisher.dataset.autofilled='1';
+    }
+    if(portal){
+      const url=portals[key]||'';
+      if(url){portal.href=url;portal.hidden=false;}
+      else{portal.removeAttribute('href');portal.hidden=true;}
+    }
+    if(search){
+      search.href='https://www.google.com/search?q='+encodeURIComponent(name+' investor relations annual report financial results official');
+      search.hidden=!name;
+    }
+  };
+  if(publisher)publisher.addEventListener('input',()=>{publisher.dataset.autofilled='0';});
+  if(symbol)symbol.addEventListener('change',refreshEvidence);
+  refreshEvidence();
+}
