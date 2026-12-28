@@ -91,7 +91,7 @@ token="$(csrf)"
 expect "$(status -X POST --data 'csrf=wrong&action=origin&origin=https%3A%2F%2Fexample.test' "$base/admin/site-maintenance")" 403
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=origin&origin=https%3A%2F%2Fexample.test%2Fpath' "$base/admin/site-maintenance")" 400
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=origin&origin=https%3A%2F%2Fquint.kodvadisi.com.tr' "$base/admin/site-maintenance")" 303
-for section in pages blocks menus header footer categories news rss markets templates legal offices office-phones form-labels strings users roles; do
+for section in pages blocks menus header footer categories news rss markets templates legal offices office-phones form-labels strings research fundamentals events reports users roles; do
   expect "$(status "$base/admin/$section/new")" 200
   grep -q 'name="action" value="save"' "$body"
 done
