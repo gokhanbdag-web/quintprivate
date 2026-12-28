@@ -32,6 +32,11 @@ final class ResearchEvidence
         ];
     }
 
+    public static function officialPortals(): array
+    {
+        return self::OFFICIAL_PORTALS;
+    }
+
     public static function isOfficialPortal(string $symbol, string $url): bool
     {
         return isset(self::OFFICIAL_PORTALS[$symbol]) && hash_equals(self::OFFICIAL_PORTALS[$symbol], $url);
