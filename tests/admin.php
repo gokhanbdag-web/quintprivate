@@ -33,6 +33,12 @@ verify((new Pages($db))->published('fr','policy-fr')['title']==='Policy fr','Dup
 $home=(int)$db->query("SELECT id FROM pages WHERE page_key='home'")->fetchColumn();
 rejected(fn()=>$pages->delete($home),'Home deleted');
 $records=new Records($db);
+$researchInput=['record_key'=>'evidence-date-validation','enabled'=>'1','data'=>['symbol'=>'EURONEXT:ASML','stance'=>'neutral','horizon'=>'3-6m','risk'=>'medium','target_price'=>'','currency'=>'EUR','analysis_date'=>'2026-12-28','source_name'=>'ASML Holding NV','source_title'=>'Quarterly Results 2026-03-20','source_date'=>'2026-03-20','source_url'=>'https://www.investor.asml.com/investors/reports/quarterly-results-2026.pdf'],'t'=>localized(['summary'=>'Evidence-backed summary','thesis'=>'Investment thesis','risks'=>'Key risks','conflicts'=>'No conflicts disclosed','catalysts'=>'Potential catalysts'])];
+$badResearch=$researchInput;$badResearch['record_key']='bad-evidence-date';$badResearch['data']['source_date']='2026-02-30';
+rejected(fn()=>$records->save('research',0,$badResearch),'Invalid evidence publication date accepted');
+$researchId=$records->save('research',0,$researchInput);
+verify($records->get('research',$researchId)['payload']['source_date']==='2026-03-20','Evidence publication date persisted');
+$records->delete('research',$researchId);
 $asml=ResearchEvidence::suggestion('EURONEXT:ASML');
 verify($asml!==null&&$asml['issuer']==='ASML Holding NV'&&$asml['publisher']==='ASML Holding NV','Issuer evidence publisher suggestion');
 verify($asml['portal']==='https://www.investor.asml.com/'&&$asml['curated']===true,'Curated official issuer portal');
