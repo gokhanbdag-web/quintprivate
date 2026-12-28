@@ -18,8 +18,8 @@
 <link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/home.css')) ?>">
 <?php endif; ?>
 <link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/header.css')) ?>">
-<link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/public.css')) ?>">
-<script src="<?= $e(\Quint\Core\AssetVersion::url('/assets/js/site.js')) ?>" defer></script></head>
+<link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/public.css')) ?>"><link rel="stylesheet" href="<?= $e(\Quint\Core\AssetVersion::url('/assets/css/investor.css')) ?>">
+<script src="<?= $e(\Quint\Core\AssetVersion::url('/assets/js/site.js')) ?>" defer></script><script src="<?= $e(\Quint\Core\AssetVersion::url('/assets/js/investor-tools.js')) ?>" defer></script></head>
 <body class="quint-site<?= strtolower($site->appearance['navy']) === '#101d30' ? ' site-default-navy' : '' ?><?= $site->appearance['body_font'] === 'sans' ? ' site-sans' : '' ?>"><a class="skip-site" href="#main"><?= $e($site->label('skip')) ?></a>
 <?php
 $homeLinks = [];

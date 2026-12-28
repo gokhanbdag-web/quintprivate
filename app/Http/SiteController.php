@@ -19,6 +19,7 @@ final class SiteController
     {
         if($path==='/theme.css'){if($method!=='GET'){Http::fail(405);return;}\Quint\Content\Theme::serve($this->db);return;}
         $seo=new Seo($this->db);
+        if($method==='GET'){\Quint\Content\FeaturePages::ensure($this->db);}
         if($path==='/robots.txt'||$path==='/sitemap.xml'){
             if($method!=='GET'){Http::fail(405);return;}
             if($path==='/robots.txt'){$seo->robots();}else{$seo->sitemap();}return;
