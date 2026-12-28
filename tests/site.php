@@ -86,9 +86,10 @@ $settings->save('seo',['canonical'=>'https://quintprivateequity.com','indexable'
 $settings->save('appearance',['navy'=>'#102030']);
 $site=new SiteData($db,'en');$markets=$site->markets('hero');$market=$markets[0]['id'];
 // Explicit synthetic CI-only chart fixture; never distributed with the site seed.
-$settings->save('market-settings',['enabled'=>'1','license_confirmed'=>'1','provider'=>'twelve-data','api_key'=>'ci-only-market-key']);
+// CI-only snapshot fixture; ECB remains an FX source and does not generate equity quotes.
+$settings->save('market-settings',['enabled'=>'1','provider'=>'ecb']);
 $q=$db->prepare('INSERT INTO market_snapshots(record_id,observed_at,source_name,source_url,currency,price,change_percent,series_json) VALUES (?,UTC_TIMESTAMP(),?,?,?,?,?,?)');
-$q->execute([$market,'Twelve Data','https://example.test/fixture','USD','101','1',json_encode([['time'=>time()-120,'value'=>100],['time'=>time()-60,'value'=>101]])]);
+$q->execute([$market,'CI-only snapshot fixture','https://example.test/fixture','USD','101','1',json_encode([['time'=>time()-120,'value'=>100],['time'=>time()-60,'value'=>101]])]);
 testSite((new SiteData($db,'en'))->markets('hero')[0]['quote']!==null,'Timestamped series readback');
 $settings->save('market-settings',['enabled'=>'0']);
 $pages=new PageEditor($db);$page=$site->page('about');$record=$pages->get((int)$page['id']);$translations=$record['translations'];$translations['en']['slug']='about-site';
