@@ -15,10 +15,12 @@ final class FeaturePages
     public static function ensure(PDO $db):void{
       static $done=false;if($done)return;$done=true;
       foreach(self::PAGES as $key=>$translations){
-        $q=$db->prepare('SELECT id FROM pages WHERE page_key=?');$q->execute([$key]);$id=$q->fetchColumn();
-        if($id===false){$q=$db->prepare('INSERT INTO pages(page_key,published) VALUES (?,1)');$q->execute([$key]);$id=(int)$db->lastInsertId();}else{$id=(int)$id;}
-        foreach($translations as $locale=>$copy){$q=$db->prepare('SELECT 1 FROM page_translations WHERE page_id=? AND locale=?');$q->execute([$id,$locale]);if($q->fetchColumn())continue;
-          [$slug,$title,$body]=$copy;$q=$db->prepare('INSERT INTO page_translations(page_id,locale,slug,title,body,seo_title,seo_description) VALUES (?,?,?,?,?,?,?)');$q->execute([$id,$locale,$slug,$title,$body,$title.' | QuintPrivate',$body]);
+        $q=$db->prepare('INSERT IGNORE INTO pages(page_key,published) VALUES (?,1)');$q->execute([$key]);
+        $q=$db->prepare('SELECT id FROM pages WHERE page_key=?');$q->execute([$key]);$id=(int)$q->fetchColumn();
+        foreach($translations as $locale=>$copy){
+          [$slug,$title,$body]=$copy;
+          $q=$db->prepare('INSERT IGNORE INTO page_translations(page_id,locale,slug,title,body,seo_title,seo_description) VALUES (?,?,?,?,?,?,?)');
+          $q->execute([$id,$locale,$slug,$title,$body,$title.' | QuintPrivate',$body]);
         }
       }
     }

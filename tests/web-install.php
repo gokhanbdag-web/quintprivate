@@ -9,7 +9,8 @@ use Quint\Admin\Settings;
 use Quint\Admin\SiteMaintenance;
 $db=Database::connect(Storage::config());$s=new Settings($db);
 function verifyInstall(bool $ok,string $why):void{if(!$ok){throw new RuntimeException($why);}}
-verifyInstall((int)$db->query('SELECT COUNT(*) FROM page_translations')->fetchColumn()===24,'Four languages auto seeded');
+verifyInstall((int)$db->query('SELECT COUNT(*) FROM page_translations')->fetchColumn()===48,'Four languages and localized investor pages auto seeded');
+foreach(['research','screener','portfolio','events','reports','stock-analysis'] as $feature){$q=$db->prepare('SELECT id FROM pages WHERE page_key=? AND published=1');$q->execute([$feature]);$id=$q->fetchColumn();verifyInstall($id!==false,'Investor page '.$feature);$q=$db->prepare('SELECT COUNT(*) FROM page_translations WHERE page_id=? AND title<>\'\'');$q->execute([(int)$id]);verifyInstall((int)$q->fetchColumn()===4,'Four localized translations for '.$feature);}
 foreach(['en','fr','de','nl'] as $l){$site=new SiteData($db,$l);verifyInstall($site->page('home')!==null&&count($site->group('blocks','region','services'))===6,'Localized starter content '.$l);}
 verifyInstall($s->get('seo')['canonical']==='https://quint.kodvadisi.com.tr'&&$s->get('identity')['website']==='https://quint.kodvadisi.com.tr','Temporary domain saved');
 foreach(['translation','market-settings','news-settings','smtp'] as $section){verifyInstall(!$s->get($section)['enabled'],'External provider enabled');}
