@@ -13,7 +13,21 @@ The application seeds six future entries from the **Euronext N.V. issuer financi
 
 Primary source: https://www.euronext.com/en/investor-relations/financial-calendar
 
-These entries concern Euronext N.V. only. They are not a comprehensive calendar for Euronext-listed issuers or all European markets. The seed is insert-only: existing records are never overwritten. Editors must re-check the issuer source and update or disable stale entries in Administration.
+The Euronext entries concern Euronext N.V. only. The additional entries cover ASML Holding N.V., SAP SE and Siemens AG using each issuer's own published calendar. This remains a curated sample, not a comprehensive calendar for all European listed issuers. All seeded entries are insert-only: existing records are never overwritten. Editors must re-check the issuer source and update or disable stale entries in Administration.
+
+## Additional issuer calendars
+
+### ASML Holding N.V.
+Five events are sourced from the financial-calendar section of ASML's Statutory Interim Report 2026: Q4/FY2026 results (27 January 2027), annual report publication (24 February), Q1 2027 results (28 April), AGM (29 April) and Capital Markets Day (10 June).
+Primary source: https://ourbrand.asml.com/asset/468514ab-2a25-42be-a284-1560ebebcb6a/Statu#page=25
+
+### SAP SE
+Eight events are sourced from SAP's investor-relations event calendar: Q4/FY2026 results (28 January), integrated report (4 March), Q1 results (22 April), AGM (5 May), ex-dividend (6 May), dividend payment (11 May), Q2/H1 results (21 July) and Q3 results (21 October).
+Primary source: https://www.sap.com/investors/en/financial-documents-and-events/events.html
+
+### Siemens AG
+Four FY2027 results dates are sourced from Siemens' investor-relations financial calendar: Q1 (11 February), Q2 (13 May), Q3 (5 August) and Q4 (11 November).
+Primary source: https://www.siemens.com/de-de/company/investor-relations/financial-calendar/
 
 ## Research and weekly reports
 
