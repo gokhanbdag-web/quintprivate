@@ -44,6 +44,7 @@ final class ResearchEvidence
         }
         if (!preg_match('//u', $html)) { return []; }
         $host = strtolower((string)parse_url($suggestion['portal'], PHP_URL_HOST));
+        $basePath = rtrim(dirname((string)parse_url($suggestion['portal'], PHP_URL_PATH)), '/.');
         $previous = libxml_use_internal_errors(true);
         $document = new \DOMDocument();
         try {
@@ -56,7 +57,7 @@ final class ResearchEvidence
                 if ($href === '' || preg_match('#^(?:javascript:|data:|mailto:|tel:|//)#i', $href)) { continue; }
                 if (preg_match('#^https://#i', $href)) { $url = $href; }
                 elseif (strpos($href, '/') === 0) { $url = 'https://'.$host.$href; }
-                else { $url = 'https://'.$host.'/'.$href; }
+                else { $url = 'https://'.$host.($basePath===''?'':$basePath).'/'.ltrim($href,'/'); }
                 $parts = parse_url($url);
                 if (!is_array($parts) || strtolower((string)($parts['scheme'] ?? '')) !== 'https' || strtolower((string)($parts['host'] ?? '')) !== $host || isset($parts['user']) || isset($parts['pass']) || isset($parts['port']) && $parts['port'] !== 443) { continue; }
                 unset($parts['fragment']);
