@@ -85,6 +85,7 @@ if(evidenceHelper){
   const publisher=document.querySelector('[name="data[source_name]"]');
   const issuer=evidenceHelper.querySelector('[data-evidence-issuer]');
   const portal=evidenceHelper.querySelector('[data-evidence-portal]');
+  const finder=evidenceHelper.querySelector('[data-evidence-fetch]');
   const search=evidenceHelper.querySelector('[data-evidence-search]');
   let portals={};
   try{portals=JSON.parse(evidenceHelper.dataset.officialPortals||'{}');}catch(_error){portals={};}
@@ -103,6 +104,7 @@ if(evidenceHelper){
       const url=portals[key]||'';
       if(url){portal.href=url;portal.hidden=false;}
       else{portal.removeAttribute('href');portal.hidden=true;}
+      if(finder)finder.hidden=!url;
     }
     if(search){
       search.href='https://www.google.com/search?q='+encodeURIComponent(name+' investor relations annual report financial results official');
