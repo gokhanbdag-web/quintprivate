@@ -58,6 +58,8 @@ const path = require('node:path');
       const evidenceHelper=page.locator('[data-research-evidence-helper]');
       assert.equal(await evidenceHelper.count(),1,'Research editor exposes issuer evidence helper');
       const issuerSelect=page.locator('select[name="data[symbol]"]');
+      assert.equal(await page.locator('input[name="data[source_title]"]').inputValue(),'');
+      assert.equal(await page.locator('input[name="data[source_date]"]').inputValue(),'');
       const publisherInput=page.locator('input[name="data[source_name]"]');
       const portalLink=evidenceHelper.locator('[data-evidence-portal]');
       const searchLink=evidenceHelper.locator('[data-evidence-search]');
