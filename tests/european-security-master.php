@@ -18,7 +18,7 @@ securityAssert(!EuropeanSecurityMaster::isValidIsin('XX0378331005'), 'Malformed 
 
 $listings = EuropeanSecurityMaster::legacyListings();
 securityAssert(count($listings) === 796, 'All existing legacy listings represented');
-securityAssert(count(Quint\\Content\\EuropeanMarkets::researchListings()) === 796, 'Normalized listings exposed through EuropeanMarkets');
+securityAssert(count(Quint\Content\EuropeanMarkets::researchListings()) === 796, 'Normalized listings exposed through EuropeanMarkets');
 $byMic = [];
 foreach ($listings as $listing) {
     $byMic[$listing['mic']] = ($byMic[$listing['mic']] ?? 0) + 1;
