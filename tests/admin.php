@@ -35,7 +35,7 @@ rejected(fn()=>$pages->delete($home),'Home deleted');
 $records=new Records($db);
 $asml=ResearchEvidence::suggestion('EURONEXT:ASML');
 verify($asml!==null&&$asml['issuer']==='ASML Holding NV'&&$asml['publisher']==='ASML Holding NV','Issuer evidence publisher suggestion');
-verify($asml['portal']==='https://www.asml.com/en/investors'&&$asml['curated']===true,'Curated official issuer portal');
+verify($asml['portal']==='https://www.investor.asml.com/'&&$asml['curated']===true,'Curated official issuer portal');
 verify(ResearchEvidence::isOfficialPortal('EURONEXT:ASML',$asml['portal']),'Exact official portal match');
 verify(!ResearchEvidence::isOfficialPortal('XETR:SAP',$asml['portal']),'Issuer portal cannot be reused across companies');
 $generic=ResearchEvidence::suggestion('XETR:ALV');
