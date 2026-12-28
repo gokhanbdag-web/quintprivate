@@ -72,6 +72,7 @@ const fs=require('node:fs');
  async function assertNoExternalNavigation(page,selector){
   const frame=page.locator(selector);
   assert.equal(await frame.getAttribute('sandbox'),'allow-scripts allow-same-origin');
+  assert.ok(await frame.evaluate(el=>el.hasAttribute('credentialless')),'Provider iframe must use an ephemeral credentialless context');
   const original=page.url();const count=page.context().pages().length;
   const popup=[];const onPopup=p=>popup.push(p);page.on('popup',onPopup);
   try{
