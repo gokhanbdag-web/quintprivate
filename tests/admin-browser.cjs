@@ -8,7 +8,7 @@ const path = require('node:path');
   const origin = process.env.QUINT_TEST_ORIGIN || 'http://127.0.0.1:8099';
   const out = path.resolve(process.env.QUINT_SCREENSHOTS || 'test-artifacts/admin');
   fs.mkdirSync(out,{recursive:true});
-  const sections = ['','pages','pages/new','blocks','blocks/new','menus','menus/new','header','header/new','footer','footer/new','categories','categories/new','news','news/new','rss','rss/new','markets','markets/new','templates','templates/new','legal','legal/new','offices','offices/new','office-phones','office-phones/new','form-labels','form-labels/new','strings','strings/new','identity','appearance','forms','translation','news-settings','market-settings','smtp','seo','users','users/new','roles','roles/new','callback','contact','audit','automation','site-maintenance','european-markets','privacy-preferences','stock-ticker','stock-ticker/new','exchange-logos','exchange-logos/new'];
+  const sections = ['','pages','pages/new','blocks','blocks/new','menus','menus/new','header','header/new','footer','footer/new','categories','categories/new','news','news/new','rss','rss/new','markets','markets/new','templates','templates/new','legal','legal/new','offices','offices/new','office-phones','office-phones/new','form-labels','form-labels/new','strings','strings/new','identity','appearance','forms','translation','news-settings','market-settings','smtp','seo','users','users/new','roles','roles/new','callback','contact','audit','automation','site-maintenance','european-markets','privacy-preferences','stock-ticker','stock-ticker/new','exchange-logos','exchange-logos/new','research','research/new','fundamentals','fundamentals/new','events','events/new','reports','reports/new'];
   try {
     for (const [label,width,height] of [['desktop',1440,960],['mobile',390,844]]) {
       const context=await browser.newContext({viewport:{width,height}, deviceScaleFactor:1});
@@ -53,6 +53,33 @@ const path = require('node:path');
           await page.screenshot({path:path.join(out,label+'-'+(section.replaceAll('/','-')||'dashboard')+'.png'),fullPage:true,animations:'disabled'});
         }
       }
+      assert.equal(await page.locator('a[href="/admin/research"]').count(),1,'Equity research navigation is available');
+      await page.goto(origin+'/admin/research/new');
+      const evidenceHelper=page.locator('[data-research-evidence-helper]');
+      assert.equal(await evidenceHelper.count(),1,'Research editor exposes issuer evidence helper');
+      const issuerSelect=page.locator('select[name="data[symbol]"]');
+      assert.equal(await page.locator('input[name="data[source_title]"]').inputValue(),'');
+      assert.equal(await page.locator('input[name="data[source_date]"]').inputValue(),'');
+      const publisherInput=page.locator('input[name="data[source_name]"]');
+      const portalLink=evidenceHelper.locator('[data-evidence-portal]');
+      const searchLink=evidenceHelper.locator('[data-evidence-search]');
+      const finderButton=evidenceHelper.locator('[data-evidence-fetch]');
+      assert.equal(await finderButton.isHidden(),true,'Automatic scan is not offered for an uncurated issuer');
+      assert.equal(await page.locator('input[name="data[source_url]"]').inputValue(),'','A portal landing page is never auto-accepted as evidence');
+      await issuerSelect.selectOption('EURONEXT:ASML');
+      assert.equal(await finderButton.isVisible(),true,'Automatic scan is available for curated issuer');
+      assert.equal(await publisherInput.inputValue(),'ASML Holding NV');
+      assert.equal(await portalLink.getAttribute('href'),'https://www.investor.asml.com/');
+      assert.ok((await searchLink.getAttribute('href')).includes('ASML%20Holding'));
+      await issuerSelect.selectOption('XETR:SAP');
+      assert.equal(await publisherInput.inputValue(),'SAP SE');
+      assert.equal(await portalLink.getAttribute('href'),'https://www.sap.com/investors/en/reports.html');
+      assert.equal(await finderButton.isVisible(),true);
+      await issuerSelect.selectOption('XETR:ALV');
+      assert.equal(await publisherInput.inputValue(),'Allianz SE');
+      assert.equal(await portalLink.isHidden(),true,'Uncurated issuers do not receive fabricated official portals');
+      assert.equal(await finderButton.isHidden(),true,'Uncurated issuers do not trigger a guessed portal fetch');
+      assert.ok((await searchLink.getAttribute('href')).includes('Allianz'));
       await page.goto(origin+'/admin/translation');
       const provider=page.locator('select[name="data[provider]"]');
       const azure=page.locator('[data-translation-provider="azure"]');

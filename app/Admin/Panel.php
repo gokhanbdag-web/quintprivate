@@ -39,6 +39,21 @@ final class Panel
     private function mutate(string $section,string $target,int $id): ?string
     {
         $action=Http::post('action');$path='/admin/'.$section;
+        if(in_array($section,['research','fundamentals'],true)&&$action==='find-evidence'){
+            $input=is_array($_POST['data']??null)?$_POST['data']:[];
+            $symbol=is_string($input['symbol']??null)?$input['symbol']:'';
+            if(!$this->auth->consume('research-evidence',(string)$_SESSION['uid'],8)){throw new \InvalidArgumentException('Evidence discovery rate limit reached.');}
+            $items=ResearchEvidence::findDocuments($symbol);
+            $evidenceKey=$section.':'.($id?:'new');
+            $definition=Registry::records()[$section];
+            $draft=['payload'=>[],'translations'=>[],'record_key'=>is_string($_POST['record_key']??null)?$_POST['record_key']:'','sort_order'=>is_string($_POST['sort_order']??null)?$_POST['sort_order']:'0','enabled'=>is_string($_POST['enabled']??null)?$_POST['enabled']:'0'];
+            foreach($definition[2] as $name=>$field){if(is_scalar($input[$name]??null)){$draft['payload'][$name]=(string)$input[$name];}}
+            $submittedTranslations=is_array($_POST['t']??null)?$_POST['t']:[];
+            foreach(\Quint\Core\Locale::ALL as $locale){foreach($definition[3] as $name=>$field){if(is_string($submittedTranslations[$locale][$name]??null)){$draft['translations'][$locale][$name]=$submittedTranslations[$locale][$name];}}}
+            $_SESSION['research_evidence_draft'][$evidenceKey]=$draft;
+            $_SESSION['research_evidence'][$evidenceKey]=['symbol'=>$symbol,'items'=>$items];
+            return $path.'/'.($target!==''?$target:'new').'?evidence=found';
+        }
         if($section==='offices'&&$target===''&&$action==='import-offices'){
             \Quint\Content\OfficeSeed::run($this->db);
             return $path.'?saved=1';
@@ -127,6 +142,7 @@ final class Panel
             return $path.'?saved=1';
         }
         $id=$repo instanceof Records?$repo->save($section,$id,$_POST):$repo->save($id,$_POST);
+        if(in_array($section,['research','fundamentals'],true)){unset($_SESSION['research_evidence'][$section.':'.($target?:'new')],$_SESSION['research_evidence_draft'][$section.':'.($target?:'new')]);}
         return $path.'/'.$id.'?saved=1';
     }
     private function render(string $section,string $target,int $id,array $permissions,string $error,string $notice): void
@@ -217,6 +233,21 @@ final class Panel
                 $data['record']=$draft;$data['unsaved_rss']=true;unset($data['probe']);
             }
             if($section==='users'&&$target===''){$data['roles_matrix']=$repo->permissions();}
+        }
+        if(in_array($section,['research','fundamentals'],true)){
+            $evidenceKey=$section.':'.($id?:'new');
+            $stored=$_SESSION['research_evidence'][$evidenceKey]??[];
+            $draft=$_SESSION['research_evidence_draft'][$evidenceKey]??[];
+            if($target!==''&&$draft){
+                $current=$data['record']??[];
+                $current['payload']=array_merge($current['payload']??[],$draft['payload']??[]);
+                $current['translations']=array_replace_recursive($current['translations']??[],$draft['translations']??[]);
+                foreach(['record_key','sort_order','enabled'] as $field){if(array_key_exists($field,$draft)){$current[$field]=$draft[$field];}}
+                $data['record']=$current;
+            }
+            $selectedSymbol=(string)($data['record']['payload']['symbol']??($_POST['data']['symbol']??($stored['symbol']??'')));
+            if($selectedSymbol!==''&&$selectedSymbol===($stored['symbol']??'')){$data['evidence_candidates']=$stored['items']??[];$data['evidence_symbol']=$selectedSymbol;}
+            elseif(($_GET['evidence']??'')==='found'){$data['evidence_candidates']=[];$data['evidence_symbol']=$stored['symbol']??'';}
         }
         PanelView::render($data);
     }

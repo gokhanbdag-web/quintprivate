@@ -8,6 +8,7 @@ use Quint\Content\Pages;
 use Quint\Content\Strings;
 use Quint\Admin\PageEditor;
 use Quint\Admin\Records;
+use Quint\Admin\ResearchEvidence;
 use Quint\Admin\Settings;
 use Quint\Admin\Accounts;
 use Quint\Admin\Roles;
@@ -32,6 +33,34 @@ verify((new Pages($db))->published('fr','policy-fr')['title']==='Policy fr','Dup
 $home=(int)$db->query("SELECT id FROM pages WHERE page_key='home'")->fetchColumn();
 rejected(fn()=>$pages->delete($home),'Home deleted');
 $records=new Records($db);
+$researchInput=['record_key'=>'evidence-date-validation','enabled'=>'1','data'=>['symbol'=>'EURONEXT:ASML','stance'=>'neutral','horizon'=>'3-6m','risk'=>'medium','target_price'=>'','currency'=>'EUR','analysis_date'=>'2026-12-28','source_name'=>'ASML Holding NV','source_title'=>'Quarterly Results 2026-03-20','source_date'=>'2026-03-20','source_url'=>'https://www.investor.asml.com/investors/reports/quarterly-results-2026.pdf'],'t'=>localized(['summary'=>'Evidence-backed summary','thesis'=>'Investment thesis','risks'=>'Key risks','conflicts'=>'No conflicts disclosed','catalysts'=>'Potential catalysts'])];
+$badResearch=$researchInput;$badResearch['record_key']='bad-evidence-date';$badResearch['data']['source_date']='2026-02-30';
+rejected(fn()=>$records->save('research',0,$badResearch),'Invalid evidence publication date accepted');
+$researchId=$records->save('research',0,$researchInput);
+verify($records->get('research',$researchId)['payload']['source_date']==='2026-03-20','Evidence publication date persisted');
+$records->delete('research',$researchId);
+$asml=ResearchEvidence::suggestion('EURONEXT:ASML');
+verify($asml!==null&&$asml['issuer']==='ASML Holding NV'&&$asml['publisher']==='ASML Holding NV','Issuer evidence publisher suggestion');
+verify($asml['portal']==='https://www.investor.asml.com/'&&$asml['curated']===true,'Curated official issuer portal');
+verify(ResearchEvidence::isOfficialPortal('EURONEXT:ASML',$asml['portal']),'Exact official portal match');
+verify(!ResearchEvidence::isOfficialPortal('XETR:SAP',$asml['portal']),'Issuer portal cannot be reused across companies');
+$generic=ResearchEvidence::suggestion('XETR:ALV');
+verify($generic!==null&&$generic['portal']===null&&$generic['curated']===false&&strpos($generic['search_url'],'google.com/search?')!==false,'Uncurated issuer gets discovery search, not a fabricated portal');
+rejected(fn()=>ResearchEvidence::suggestion('UNKNOWN:FAKE'),'Unknown issuer accepted by evidence helper');
+if(class_exists(DOMDocument::class)){
+    $evidenceTransport=new class implements \Quint\Automation\Transport {
+        public string $requested='';
+        public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+            $this->requested=$url;
+            return '<html><body><a href="/investors/reports/annual-report-2025.pdf">Annual Report 2025</a><a href="quarterly-results-2026-03-20.html">Quarterly Results 2026</a><a href="https://evil.example/annual-report.pdf">Annual Report external</a><a href="javascript:alert(1)">Annual Report unsafe</a></body></html>';
+        }
+    };
+    $documents=ResearchEvidence::findDocuments('EURONEXT:ASML',$evidenceTransport);
+    verify($evidenceTransport->requested==='https://www.investor.asml.com/','Evidence finder uses only curated official portal');
+    verify(count($documents)===2&&strpos($documents[0]['url'],'https://www.investor.asml.com/')===0&&strpos($documents[1]['url'],'https://www.investor.asml.com/')===0,'Evidence finder keeps only same-origin HTTPS report links');
+    verify($documents[1]['date']==='2026-03-20','Evidence finder extracts only explicit ISO publication dates');
+    verify(!in_array('https://evil.example/annual-report.pdf',array_column($documents,'url'),true),'Evidence finder rejects external document hosts');
+}
 $root=$records->save('menus',0,['record_key'=>'main','enabled'=>'1','sort_order'=>'10','data'=>['location'=>'header','parent'=>''],'t'=>localized(['url'=>'/'])]);
 $child=$records->save('menus',0,['record_key'=>'sub','enabled'=>'1','sort_order'=>'20','data'=>['location'=>'header','parent'=>'main'],'t'=>localized(['url'=>'/policy-en'])]);
 rejected(fn()=>$records->save('menus',$root,['record_key'=>'main','enabled'=>'1','data'=>['location'=>'header','parent'=>'sub'],'t'=>localized(['url'=>'/'])]),'Menu cycle accepted');

@@ -77,3 +77,56 @@ document.querySelectorAll('form').forEach(form=>{
   run.form.addEventListener('submit',cancel);
   window.addEventListener('pagehide',cancel,{once:true});
 })();
+
+
+const evidenceHelper=document.querySelector('[data-research-evidence-helper]');
+if(evidenceHelper){
+  const symbol=document.querySelector('[name="data[symbol]"]');
+  const publisher=document.querySelector('[name="data[source_name]"]');
+  const issuer=evidenceHelper.querySelector('[data-evidence-issuer]');
+  const portal=evidenceHelper.querySelector('[data-evidence-portal]');
+  const finder=evidenceHelper.querySelector('[data-evidence-fetch]');
+  const search=evidenceHelper.querySelector('[data-evidence-search]');
+  let portals={};
+  try{portals=JSON.parse(evidenceHelper.dataset.officialPortals||'{}');}catch(_error){portals={};}
+  const selectedName=()=>symbol&&symbol.selectedOptions.length?symbol.selectedOptions[0].textContent.trim():'';
+  if(publisher&&publisher.value===selectedName())publisher.dataset.autofilled='1';
+  const refreshEvidence=()=>{
+    if(!symbol)return;
+    const name=selectedName();
+    const key=symbol.value;
+    if(issuer)issuer.textContent=name||'Choose a listed company to find its official investor-relations sources.';
+    if(publisher&&name&&(publisher.value===''||publisher.dataset.autofilled==='1')){
+      publisher.value=name;
+      publisher.dataset.autofilled='1';
+    }
+    if(portal){
+      const url=portals[key]||'';
+      if(url){portal.href=url;portal.hidden=false;}
+      else{portal.removeAttribute('href');portal.hidden=true;}
+      if(finder)finder.hidden=!url;
+    }
+    if(search){
+      search.href='https://www.google.com/search?q='+encodeURIComponent(name+' investor relations annual report financial results official');
+      search.hidden=!name;
+    }
+  };
+  if(publisher)publisher.addEventListener('input',()=>{publisher.dataset.autofilled='0';});
+  if(symbol)symbol.addEventListener('change',refreshEvidence);
+  refreshEvidence();
+}
+
+
+document.querySelectorAll('[data-use-evidence-url]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const url=document.querySelector('[name="data[source_url]"]');
+    const publisher=document.querySelector('[name="data[source_name]"]');
+    const title=document.querySelector('[name="data[source_title]"]');
+    const date=document.querySelector('[name="data[source_date]"]');
+    if(url){url.value=button.dataset.useEvidenceUrl||'';url.dispatchEvent(new Event('input',{bubbles:true}));}
+    if(publisher){publisher.value=button.dataset.evidencePublisher||publisher.value;publisher.dataset.autofilled='1';}
+    if(title){title.value=button.dataset.evidenceTitle||'';}
+    if(date){date.value=button.dataset.evidenceDate||'';}
+    if(url){url.focus();url.scrollIntoView({behavior:'smooth',block:'center'});}
+  });
+});
