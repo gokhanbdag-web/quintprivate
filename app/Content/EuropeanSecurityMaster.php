@@ -72,7 +72,7 @@ final class EuropeanSecurityMaster
     public static function isValidIsin(string $isin): bool
     {
         $isin = strtoupper(trim($isin));
-        if (!preg_match('/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/D', $isin)) {
+        if (!preg_match('/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/D', $isin) || !self::isValidCountryCode(substr($isin, 0, 2))) {
             return false;
         }
         $expanded = '';
