@@ -8,7 +8,7 @@ const path = require('node:path');
   const origin = process.env.QUINT_TEST_ORIGIN || 'http://127.0.0.1:8099';
   const out = path.resolve(process.env.QUINT_SCREENSHOTS || 'test-artifacts/admin');
   fs.mkdirSync(out,{recursive:true});
-  const sections = ['','pages','pages/new','blocks','blocks/new','menus','menus/new','header','header/new','footer','footer/new','categories','categories/new','news','news/new','rss','rss/new','markets','markets/new','templates','templates/new','legal','legal/new','offices','offices/new','office-phones','office-phones/new','form-labels','form-labels/new','strings','strings/new','identity','appearance','forms','translation','news-settings','market-settings','smtp','seo','users','users/new','roles','roles/new','callback','contact','audit','automation','site-maintenance','european-markets','privacy-preferences','stock-ticker','stock-ticker/new','exchange-logos','exchange-logos/new'];
+  const sections = ['','pages','pages/new','blocks','blocks/new','menus','menus/new','header','header/new','footer','footer/new','categories','categories/new','news','news/new','rss','rss/new','markets','markets/new','templates','templates/new','legal','legal/new','offices','offices/new','office-phones','office-phones/new','form-labels','form-labels/new','strings','strings/new','identity','appearance','forms','translation','news-settings','market-settings','smtp','seo','users','users/new','roles','roles/new','callback','contact','audit','automation','site-maintenance','european-markets','privacy-preferences','stock-ticker','stock-ticker/new','exchange-logos','exchange-logos/new','research','research/new','fundamentals','fundamentals/new','events','events/new','reports','reports/new'];
   try {
     for (const [label,width,height] of [['desktop',1440,960],['mobile',390,844]]) {
       const context=await browser.newContext({viewport:{width,height}, deviceScaleFactor:1});
@@ -53,6 +53,25 @@ const path = require('node:path');
           await page.screenshot({path:path.join(out,label+'-'+(section.replaceAll('/','-')||'dashboard')+'.png'),fullPage:true,animations:'disabled'});
         }
       }
+      assert.equal(await page.locator('a[href="/admin/research"]').count(),1,'Equity research navigation is available');
+      await page.goto(origin+'/admin/research/new');
+      const evidenceHelper=page.locator('[data-research-evidence-helper]');
+      assert.equal(await evidenceHelper.count(),1,'Research editor exposes issuer evidence helper');
+      const issuerSelect=page.locator('select[name="data[symbol]"]');
+      const publisherInput=page.locator('input[name="data[source_name]"]');
+      const portalLink=evidenceHelper.locator('[data-evidence-portal]');
+      const searchLink=evidenceHelper.locator('[data-evidence-search]');
+      await issuerSelect.selectOption('EURONEXT:ASML');
+      assert.equal(await publisherInput.inputValue(),'ASML Holding NV — Investor Relations');
+      assert.equal(await portalLink.getAttribute('href'),'https://www.asml.com/en/investors');
+      assert.ok((await searchLink.getAttribute('href')).includes('ASML%20Holding'));
+      await issuerSelect.selectOption('XETR:SAP');
+      assert.equal(await publisherInput.inputValue(),'SAP SE — Investor Relations');
+      assert.equal(await portalLink.getAttribute('href'),'https://www.sap.com/integrated-reports/en.html');
+      await issuerSelect.selectOption('XETR:ALV');
+      assert.equal(await publisherInput.inputValue(),'Allianz SE — Investor Relations');
+      assert.equal(await portalLink.isHidden(),true,'Uncurated issuers do not receive fabricated official portals');
+      assert.ok((await searchLink.getAttribute('href')).includes('Allianz'));
       await page.goto(origin+'/admin/translation');
       const provider=page.locator('select[name="data[provider]"]');
       const azure=page.locator('[data-translation-provider="azure"]');
