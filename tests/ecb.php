@@ -9,6 +9,10 @@ use Quint\Content\SiteData;
 function ecbCheck(bool $ok,string $message):void{if(!$ok){throw new RuntimeException($message);}}
 function ecbReject(callable $fn):void{try{$fn();}catch(RuntimeException|InvalidArgumentException $e){return;}throw new RuntimeException('Invalid ECB input accepted');}
 $db=Database::connect(Storage::config());$s=new Settings($db);$r=new Records($db);
+$marketFields=\\Quint\\Admin\\Registry::settings()['market-settings'][2];
+ecbCheck(isset($marketFields['enabled'],$marketFields['provider'],$marketFields['refresh_minutes'])&&!isset($marketFields['api_key'],$marketFields['license_confirmed']),'Market settings contain no external-provider credentials or licence toggles');
+ecbCheck(array_keys($marketFields['provider'][2])===['ecb'],'ECB is the only supported configured market source');
+
 $custom=$r->save('markets',0,['record_key'=>'custom-ecb-test','enabled'=>'1','data'=>['symbol'=>'CUSTOM','kind'=>'equity','region'=>'detail'],'t'=>array_fill_keys(['en','fr','de','nl'],['title'=>'Custom'])]);
 $s->save('market-settings',['enabled'=>'0','license_confirmed'=>'0'],['api_key'=>'1']);
 FreeMarketSetup::enable($db);FreeMarketSetup::enable($db);
