@@ -5,7 +5,7 @@ use Quint\Core\Database;
 use Quint\Core\Storage;
 use Quint\Admin\Settings;
 use Quint\Admin\Records;
-use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,MyMemoryTranslator,NewsJob,NewsImporter,NewsRunner,MarketProvider,MarketJob,Setup,NewsQuality,ArticleExcerpt,ParallelTransport,FinanceFilter,SourceRotation,SourceCatalog,SourceHealth,SourceLicense};
+use Quint\Automation\{HttpClient,Transport,FeedParser,Quota,AzureTranslator,MyMemoryTranslator,NewsJob,NewsImporter,NewsRunner,Setup,NewsQuality,ArticleExcerpt,ParallelTransport,FinanceFilter,SourceRotation,SourceCatalog,SourceHealth,SourceLicense};
 use Quint\Content\SiteData;
 use Quint\Jobs\Notifications;
 function ok(bool $value,string $message):void{if(!$value){throw new RuntimeException($message);}}
@@ -75,7 +75,7 @@ putenv('QUINT_AZURE_TENANT_ID=12345678-1234-1234-1234-123456789012');
 putenv('QUINT_AZURE_CLIENT_ID=12345678-1234-1234-1234-123456789012');
 putenv('QUINT_AZURE_CLIENT_SECRET=fixture-only');
 $transport=new class($xml,$account) implements Transport {
-    public int $translations=0;public int $marketCalls=0;public bool $paid=false;public bool $failMarket=false;
+    public int $translations=0;public bool $paid=false;
     private string $xml;private array $account;
     public function __construct(string $xml,array $account){$this->xml=$xml;$this->account=$account;}
     public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
@@ -92,11 +92,6 @@ $transport=new class($xml,$account) implements Transport {
                 $ts=[];foreach(['fr','de','nl'] as $l){$ts[]=['to'=>$l,'text'=>$l.' '.$input['Text']];}$result[]=['translations'=>$ts];
             }
             return json_encode($result);
-        }
-        if($host==='api.twelvedata.com'){
-            $this->marketCalls++;if($this->failMarket){throw new RuntimeException('fixture failure');}
-            parse_str(parse_url($url,PHP_URL_QUERY),$q);
-            return json_encode(['status'=>'ok','meta'=>['symbol'=>$q['symbol'],'currency'=>'USD'],'values'=>[['datetime'=>gmdate('Y-m-d H:i:s',time()-7200),'close'=>'102'],['datetime'=>gmdate('Y-m-d H:i:s',time()-10800),'close'=>'100']]]);
         }
         throw new RuntimeException('Unexpected endpoint');
     }
@@ -401,19 +396,6 @@ $db->exec("UPDATE admin_records SET enabled=1 WHERE section='rss' AND id=".$sour
 $settings->save('translation',['provider'=>'azure','mymemory_email'=>'']);
 
 $settings->save('news-settings',['enabled'=>'0']);
-$settings->save('market-settings',['enabled'=>'1','provider'=>'twelve-data','api_key'=>'fixture-market-key','license_confirmed'=>'1','refresh_minutes'=>'15']);
-$db->exec('DELETE FROM market_snapshots');
-MarketJob::run($db,$transport);
-ok($transport->marketCalls===3,'One request per distinct symbol');
-ok((int)$db->query('SELECT COUNT(*) FROM market_snapshots')->fetchColumn()===7,'Snapshots across placements');
-MarketJob::run($db,$transport);ok($transport->marketCalls===3,'Market cache reused');
-$quote=(new SiteData($db,'fr'))->markets('hero')[0]['quote'];ok($quote!==null&&$quote['source_name']==='Twelve Data'&&$quote['price']==102,'Market public readback');
-$db->exec('DELETE FROM automation_cache');$transport->failMarket=true;
-fails(fn()=>MarketJob::run($db,$transport),'Provider failure not reported');
-ok((int)$db->query('SELECT COUNT(*) FROM market_snapshots')->fetchColumn()===7,'Last good data lost');
-$db->exec("UPDATE market_snapshots SET observed_at=UTC_TIMESTAMP()-INTERVAL 8 DAY");
-ok((new SiteData($db,'en'))->markets('hero')[0]['quote']===null,'Expired quote visible');
-$settings->save('market-settings',['enabled'=>'0']);
 $settings->save('smtp',['enabled'=>'1','host'=>'smtp.example.test','from_email'=>'sender@example.test']);
 $q=$db->query("SELECT inquiry_id FROM inquiry_notifications WHERE status='pending' LIMIT 1");$id=(int)$q->fetchColumn();ok($id>0,'Notification fixture');
 Notifications::run($db,static function():void{throw new RuntimeException('fixture SMTP failure');});
