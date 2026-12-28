@@ -8,6 +8,7 @@ use Quint\Content\Pages;
 use Quint\Content\Strings;
 use Quint\Admin\PageEditor;
 use Quint\Admin\Records;
+use Quint\Admin\ResearchEvidence;
 use Quint\Admin\Settings;
 use Quint\Admin\Accounts;
 use Quint\Admin\Roles;
