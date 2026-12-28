@@ -42,7 +42,7 @@ final class Panel
         if(in_array($section,['research','fundamentals'],true)&&$action==='find-evidence'){
             $input=is_array($_POST['data']??null)?$_POST['data']:[];
             $symbol=is_string($input['symbol']??null)?$input['symbol']:'';
-            if(!$this->auth->consume('research-evidence',(string)$_SESSION['uid'],8)){throw new \\InvalidArgumentException('Evidence discovery rate limit reached.');}
+            if(!$this->auth->consume('research-evidence',(string)$_SESSION['uid'],8)){throw new \InvalidArgumentException('Evidence discovery rate limit reached.');}
             $items=ResearchEvidence::findDocuments($symbol);
             $_SESSION['research_evidence'][$section.':'.($id?:'new')]=['symbol'=>$symbol,'items'=>$items];
             return $path.'/'.($target!==''?$target:'new').'?evidence=found';
