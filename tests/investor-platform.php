@@ -5,6 +5,23 @@ use Quint\Core\Database;use Quint\Core\Storage;use Quint\Core\Locale;use Quint\C
 function invCheck(bool $ok,string $m):void{if(!$ok)throw new RuntimeException($m);}
 function invReject(callable $fn,string $m):void{try{$fn();}catch(InvalidArgumentException $e){return;}throw new RuntimeException($m);}
 $db=Database::connect(Storage::config());FeaturePages::ensure($db);
+$stockNews=\Quint\Content\StockAnalysisData::relatedNews([
+ ['text'=>['title'=>'AALB announces new results','body'=>'Issuer update'],'data'=>['published_at'=>'2026-12-28 09:00:00']],
+ ['text'=>['title'=>'Unrelated market story','body'=>'No issuer or ticker reference'],'data'=>['published_at'=>'2026-12-28 10:00:00']],
+ ['text'=>['title'=>'Industry update','body'=>'Aalberts N.V. reported a new development'],'data'=>['published_at'=>'2026-12-27 09:00:00']]
+], 'EURONEXT:AALB', 'Aalberts N.V.');
+invCheck(count($stockNews)===2,'Stock news is filtered to the exact ticker or issuer');
+invCheck($stockNews[0]['text']['title']==='AALB announces new results','Related stock news is sorted newest first');
+$sampleQuote=['series_json'=>json_encode([
+ ['time'=>strtotime('2026-12-26 10:00:00 UTC'),'value'=>100.0],
+ ['time'=>strtotime('2026-12-27 10:00:00 UTC'),'value'=>102.0],
+ ['time'=>strtotime('2026-12-28 10:00:00 UTC'),'value'=>105.0]
+],JSON_THROW_ON_ERROR)];
+$performance=\Quint\Content\StockAnalysisData::performance($sampleQuote);
+invCheck(isset($performance['1D'])&&abs($performance['1D']-((105/102-1)*100))<0.0001,'One-day performance is calculated from observed series data');
+invCheck(count(\Quint\Content\StockAnalysisData::chartPoints($sampleQuote))===3,'Chart coordinates derive from observed quote series');
+invCheck(\Quint\Content\StockAnalysisData::performance(['series_json'=>'[]'])===[],'Missing price history does not produce invented performance');
+
 // Isolate the seed acceptance from prior public-request upgrade execution in the same integration run.
 $db->exec("DELETE FROM admin_records WHERE section='events' AND record_key LIKE 'euronext-%'");
 $db->exec("DELETE FROM settings WHERE setting_key IN ('content.euronext_calendar_seed_v1','content.european_issuer_calendar_seed_v1')");
