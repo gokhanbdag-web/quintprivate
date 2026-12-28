@@ -61,6 +61,8 @@ const path = require('node:path');
       const publisherInput=page.locator('input[name="data[source_name]"]');
       const portalLink=evidenceHelper.locator('[data-evidence-portal]');
       const searchLink=evidenceHelper.locator('[data-evidence-search]');
+      assert.equal(await evidenceHelper.getByRole('button',{name:'Find documents on official portal'}).count(),1);
+      assert.equal(await page.locator('input[name="data[source_url]"]').inputValue(),'','A portal landing page is never auto-accepted as evidence');
       await issuerSelect.selectOption('EURONEXT:ASML');
       assert.equal(await publisherInput.inputValue(),'ASML Holding NV — Investor Relations');
       assert.equal(await portalLink.getAttribute('href'),'https://www.investor.asml.com/');
