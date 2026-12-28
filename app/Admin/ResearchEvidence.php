@@ -68,8 +68,14 @@ final class ResearchEvidence
                 $haystack = strtolower($title.' '.(string)($parts['path'] ?? ''));
                 if (!preg_match('/annual report|financial report|financial results|quarterly results|half.year report|interim report|earnings release|investor presentation|results presentation|financial statements|capital markets day|dividend announcement/i', $haystack)) { continue; }
                 if (strlen($title) > 180 || filter_var($url, FILTER_VALIDATE_URL) === false) { continue; }
+                $sourceDate = '';
+                if (preg_match('/(?<![0-9])(20[0-9]{2})[-_](0[1-9]|1[0-2])[-_]([0-2][0-9]|3[01])(?![0-9])/', $title.' '.$url, $dateMatch)) {
+                    $candidateDate = $dateMatch[1].'-'.$dateMatch[2].'-'.$dateMatch[3];
+                    $parsedDate = \\DateTimeImmutable::createFromFormat('!Y-m-d', $candidateDate, new \\DateTimeZone('UTC'));
+                    if ($parsedDate && $parsedDate->format('Y-m-d') === $candidateDate) { $sourceDate = $candidateDate; }
+                }
                 $seen[$url] = true;
-                $results[] = ['title'=>$title,'url'=>$url,'publisher'=>$suggestion['publisher']];
+                $results[] = ['title'=>$title,'url'=>$url,'publisher'=>$suggestion['publisher'],'date'=>$sourceDate];
                 if (count($results) >= 12) { break; }
             }
             return $results;
