@@ -32,20 +32,20 @@ final class ResearchEvidence
         ];
     }
 
-    public static function findDocuments(string $symbol, ?\\Quint\\Automation\\Transport $transport = null): array
+    public static function findDocuments(string $symbol, ?\Quint\Automation\Transport $transport = null): array
     {
         $suggestion = self::suggestion($symbol);
-        if ($suggestion === null || $suggestion['portal'] === null || !class_exists(\\DOMDocument::class)) { return []; }
-        $transport = $transport ?? new \\Quint\\Automation\\HttpClient(microtime(true) + 8.0);
+        if ($suggestion === null || $suggestion['portal'] === null || !class_exists(\DOMDocument::class)) { return []; }
+        $transport = $transport ?? new \Quint\Automation\HttpClient(microtime(true) + 8.0);
         try {
             $html = $transport->request($suggestion['portal'], ['Accept: text/html,application/xhtml+xml'], null, 1048576);
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             return [];
         }
         if (!preg_match('//u', $html)) { return []; }
         $host = strtolower((string)parse_url($suggestion['portal'], PHP_URL_HOST));
         $previous = libxml_use_internal_errors(true);
-        $document = new \\DOMDocument();
+        $document = new \DOMDocument();
         try {
             if (!$document->loadHTML($html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)) { return []; }
             $links = $document->getElementsByTagName('a');
@@ -62,7 +62,7 @@ final class ResearchEvidence
                 unset($parts['fragment']);
                 $url = (string)($parts['scheme']).'://'.$host.($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
                 if ($url === $suggestion['portal'] || isset($seen[$url])) { continue; }
-                $title = trim(preg_replace('/\\s+/u', ' ', $link->textContent) ?? '');
+                $title = trim(preg_replace('/\s+/u', ' ', $link->textContent) ?? '');
                 if ($title === '') { $title = basename((string)($parts['path'] ?? '')); }
                 $haystack = strtolower($title.' '.(string)($parts['path'] ?? ''));
                 if (!preg_match('/annual report|financial report|financial results|quarterly results|half.year report|interim report|earnings release|investor presentation|results presentation|financial statements|capital markets day|dividend announcement/i', $haystack)) { continue; }
