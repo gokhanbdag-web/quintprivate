@@ -63,26 +63,26 @@ final class Records
             if ($section==='menus' && $enabled && $translations[$locale]['url']==='') { throw new \InvalidArgumentException('Enabled menu items need all localized links.'); }
         }
         if(in_array($section,['research','fundamentals','events','reports'],true)&&$enabled){
-            $validDate=static function(string $v):bool{$d=\\DateTimeImmutable::createFromFormat('!Y-m-d',$v,new \\DateTimeZone('UTC'));return $d!==false&&$d->format('Y-m-d')===$v;};
-            $validDateTime=static function(string $v):bool{$d=\\DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$v,new \\DateTimeZone('UTC'));return $d!==false&&$d->format('Y-m-d H:i:s')===$v;};
+            $validDate=static function(string $v):bool{$d=\DateTimeImmutable::createFromFormat('!Y-m-d',$v,new \DateTimeZone('UTC'));return $d!==false&&$d->format('Y-m-d')===$v;};
+            $validDateTime=static function(string $v):bool{$d=\DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$v,new \DateTimeZone('UTC'));return $d!==false&&$d->format('Y-m-d H:i:s')===$v;};
             $validSource=static function(array $p):bool{$u=(string)($p['source_url']??'');$parts=parse_url($u);return trim((string)($p['source_name']??''))!==''&&filter_var($u,FILTER_VALIDATE_URL)!==false&&is_array($parts)&&strtolower((string)($parts['scheme']??''))==='https'&&!empty($parts['host'])&&!isset($parts['user'])&&!isset($parts['pass']);};
-            $symbol=(string)($payload['symbol']??'');$catalog=\\Quint\\Content\\EuropeanMarkets::stockCatalog();
-            if(in_array($section,['research','fundamentals'],true)&&!isset($catalog[$symbol]))throw new \\InvalidArgumentException('Choose a share from the validated European equity catalogue.');
-            if(!$validSource($payload))throw new \\InvalidArgumentException('Enabled research and calendar records require a named HTTPS source.');
+            $symbol=(string)($payload['symbol']??'');$catalog=\Quint\Content\EuropeanMarkets::stockCatalog();
+            if(in_array($section,['research','fundamentals'],true)&&!isset($catalog[$symbol]))throw new \InvalidArgumentException('Choose a share from the validated European equity catalogue.');
+            if(!$validSource($payload))throw new \InvalidArgumentException('Enabled research and calendar records require a named HTTPS source.');
             if($section==='research'){
-                if(!in_array($payload['stance'],['positive','neutral','negative','watch'],true)||!in_array($payload['horizon'],['1-3m','3-6m','6-12m','12m+'],true)||!in_array($payload['risk'],['low','medium','high'],true)||!$validDate($payload['analysis_date'])||!preg_match('/^[A-Z]{3}$/D',$payload['currency']))throw new \\InvalidArgumentException('Research stance, horizon, risk, date and ISO currency must be valid.');
-                if($payload['target_price']!==''&&(!is_numeric($payload['target_price'])||!is_finite((float)$payload['target_price'])||(float)$payload['target_price']<=0))throw new \\InvalidArgumentException('Target price must be positive numeric or blank.');
-                foreach($translations as $t)if(trim($t['summary'])===''||trim($t['thesis'])===''||trim($t['risks'])==='')throw new \\InvalidArgumentException('All four languages require a summary, thesis and risk disclosure.');
+                if(!in_array($payload['stance'],['positive','neutral','negative','watch'],true)||!in_array($payload['horizon'],['1-3m','3-6m','6-12m','12m+'],true)||!in_array($payload['risk'],['low','medium','high'],true)||!$validDate($payload['analysis_date'])||!preg_match('/^[A-Z]{3}$/D',$payload['currency']))throw new \InvalidArgumentException('Research stance, horizon, risk, date and ISO currency must be valid.');
+                if($payload['target_price']!==''&&(!is_numeric($payload['target_price'])||!is_finite((float)$payload['target_price'])||(float)$payload['target_price']<=0))throw new \InvalidArgumentException('Target price must be positive numeric or blank.');
+                foreach($translations as $t)if(trim($t['summary'])===''||trim($t['thesis'])===''||trim($t['risks'])==='')throw new \InvalidArgumentException('All four languages require a summary, thesis and risk disclosure.');
             }elseif($section==='fundamentals'){
-                if(!$validDate($payload['as_of'])||!preg_match('/^[A-Z]{3}$/D',$payload['currency']))throw new \\InvalidArgumentException('Fundamental data needs a valid observation date and ISO currency.');
-                foreach(['market_cap','pe_ratio','dividend_yield','debt_equity','revenue_growth','free_cash_flow'] as $metric){$v=$payload[$metric];if($v!==''&&(!is_numeric($v)||!is_finite((float)$v)))throw new \\InvalidArgumentException('Financial metrics must be numeric; leave unavailable metrics blank.');}
-                foreach($translations as $t)if(trim($t['summary'])==='')throw new \\InvalidArgumentException('All four languages require a metric summary.');
+                if(!$validDate($payload['as_of'])||!preg_match('/^[A-Z]{3}$/D',$payload['currency']))throw new \InvalidArgumentException('Fundamental data needs a valid observation date and ISO currency.');
+                foreach(['market_cap','pe_ratio','dividend_yield','debt_equity','revenue_growth','free_cash_flow'] as $metric){$v=$payload[$metric];if($v!==''&&(!is_numeric($v)||!is_finite((float)$v)))throw new \InvalidArgumentException('Financial metrics must be numeric; leave unavailable metrics blank.');}
+                foreach($translations as $t)if(trim($t['summary'])==='')throw new \InvalidArgumentException('All four languages require a metric summary.');
             }elseif($section==='events'){
-                if(!$validDate($payload['event_date'])||!in_array($payload['event_type'],['earnings','dividend','ex-date','agm','guidance','macro','other'],true)||($symbol!==''&&!isset($catalog[$symbol])))throw new \\InvalidArgumentException('Event date, type or related share is invalid.');
-                foreach($translations as $t)if(trim($t['description'])==='')throw new \\InvalidArgumentException('All four languages require an event description.');
+                if(!$validDate($payload['event_date'])||!in_array($payload['event_type'],['earnings','dividend','ex-date','agm','guidance','macro','other'],true)||($symbol!==''&&!isset($catalog[$symbol])))throw new \InvalidArgumentException('Event date, type or related share is invalid.');
+                foreach($translations as $t)if(trim($t['description'])==='')throw new \InvalidArgumentException('All four languages require an event description.');
             }elseif($section==='reports'){
-                if(trim($payload['period'])===''||!$validDateTime($payload['published_at']))throw new \\InvalidArgumentException('A report period and valid UTC publication date are required.');
-                foreach($translations as $t)if(trim($t['summary'])===''||trim($t['body'])==='')throw new \\InvalidArgumentException('All four languages require a report summary and full text.');
+                if(trim($payload['period'])===''||!$validDateTime($payload['published_at']))throw new \InvalidArgumentException('A report period and valid UTC publication date are required.');
+                foreach($translations as $t)if(trim($t['summary'])===''||trim($t['body'])==='')throw new \InvalidArgumentException('All four languages require a report summary and full text.');
             }
         }
         if($withinTransaction&&!$this->db->inTransaction()){throw new \LogicException('Missing outer transaction');}
