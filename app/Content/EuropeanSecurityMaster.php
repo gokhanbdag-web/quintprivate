@@ -23,6 +23,8 @@ final class EuropeanSecurityMaster
         'Zürich' => ['mic'=>'XSWX','name'=>'SIX Swiss Exchange','country'=>'CH'],
     ];
 
+    private const COUNTRY_CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW';
+
     private const CSV_HEADERS = [
         'isin','issuer','symbol','mic','exchange_name','country','currency',
         'security_type','source_name','source_url','source_as_of'
@@ -132,7 +134,7 @@ final class EuropeanSecurityMaster
                 throw new \InvalidArgumentException('security_feed_listing_invalid:' . $line);
             }
             if (!preg_match('/^[A-Z0-9]{4}$/D', strtoupper($row['mic']))
-                || !preg_match('/^[A-Z]{2}$/D', strtoupper($row['country']))
+                || !self::isValidCountryCode(strtoupper($row['country']))
                 || !preg_match('/^[A-Z]{3}$/D', strtoupper($row['currency']))
                 || $row['security_type'] === '' || $row['source_name'] === '') {
                 fclose($stream);
@@ -169,6 +171,11 @@ final class EuropeanSecurityMaster
         }
         self::assertUniqueListings($rows);
         return $rows;
+    }
+
+    private static function isValidCountryCode(string $country): bool
+    {
+        return in_array($country, explode(' ', self::COUNTRY_CODES), true);
     }
 
     private static function assertUniqueListings(array $rows): void
