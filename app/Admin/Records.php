@@ -72,7 +72,7 @@ final class Records
             if($section==='research'){
                 if(!in_array($payload['stance'],['positive','neutral','negative','watch'],true)||!in_array($payload['horizon'],['1-3m','3-6m','6-12m','12m+'],true)||!in_array($payload['risk'],['low','medium','high'],true)||!$validDate($payload['analysis_date'])||!preg_match('/^[A-Z]{3}$/D',$payload['currency']))throw new \InvalidArgumentException('Research stance, horizon, risk, date and ISO currency must be valid.');
                 if($payload['target_price']!==''&&(!is_numeric($payload['target_price'])||!is_finite((float)$payload['target_price'])||(float)$payload['target_price']<=0))throw new \InvalidArgumentException('Target price must be positive numeric or blank.');
-                foreach($translations as $t)if(trim($t['summary'])===''||trim($t['thesis'])===''||trim($t['risks'])==='')throw new \InvalidArgumentException('All four languages require a summary, thesis and risk disclosure.');
+                foreach($translations as $t)if(trim($t['summary'])===''||trim($t['thesis'])===''||trim($t['risks'])==='')throw new \InvalidArgumentException('All four languages require a summary, thesis, risk and conflict disclosure.');
             }elseif($section==='fundamentals'){
                 if(!$validDate($payload['as_of'])||!preg_match('/^[A-Z]{3}$/D',$payload['currency']))throw new \InvalidArgumentException('Fundamental data needs a valid observation date and ISO currency.');
                 foreach(['market_cap','pe_ratio','dividend_yield','debt_equity','revenue_growth','free_cash_flow'] as $metric){$v=$payload[$metric];if($v!==''&&(!is_numeric($v)||!is_finite((float)$v)))throw new \InvalidArgumentException('Financial metrics must be numeric; leave unavailable metrics blank.');}
