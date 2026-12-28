@@ -39,6 +39,14 @@ final class Panel
     private function mutate(string $section,string $target,int $id): ?string
     {
         $action=Http::post('action');$path='/admin/'.$section;
+        if(in_array($section,['research','fundamentals'],true)&&$action==='find-evidence'){
+            $input=is_array($_POST['data']??null)?$_POST['data']:[];
+            $symbol=is_string($input['symbol']??null)?$input['symbol']:'';
+            if(!$this->auth->consume('research-evidence',(string)$_SESSION['uid'],8)){throw new \\InvalidArgumentException('Evidence discovery rate limit reached.');}
+            $items=ResearchEvidence::findDocuments($symbol);
+            $_SESSION['research_evidence'][$section.':'.($id?:'new')]=['symbol'=>$symbol,'items'=>$items];
+            return $path.'/'.($target!==''?$target:'new').'?evidence=found';
+        }
         if($section==='offices'&&$target===''&&$action==='import-offices'){
             \Quint\Content\OfficeSeed::run($this->db);
             return $path.'?saved=1';
@@ -127,6 +135,7 @@ final class Panel
             return $path.'?saved=1';
         }
         $id=$repo instanceof Records?$repo->save($section,$id,$_POST):$repo->save($id,$_POST);
+        if(in_array($section,['research','fundamentals'],true)){unset($_SESSION['research_evidence'][$section.':'.($target?:'new')]);}
         return $path.'/'.$id.'?saved=1';
     }
     private function render(string $section,string $target,int $id,array $permissions,string $error,string $notice): void
@@ -217,6 +226,13 @@ final class Panel
                 $data['record']=$draft;$data['unsaved_rss']=true;unset($data['probe']);
             }
             if($section==='users'&&$target===''){$data['roles_matrix']=$repo->permissions();}
+        }
+        if(in_array($section,['research','fundamentals'],true)){
+            $evidenceKey=$section.':'.($id?:'new');
+            $stored=$_SESSION['research_evidence'][$evidenceKey]??[];
+            $selectedSymbol=(string)($data['record']['payload']['symbol']??($_POST['data']['symbol']??''));
+            if($selectedSymbol!==''&&$selectedSymbol===($stored['symbol']??'')){$data['evidence_candidates']=$stored['items']??[];}
+            elseif(($_GET['evidence']??'')==='found'){$data['evidence_candidates']=[];}
         }
         PanelView::render($data);
     }
