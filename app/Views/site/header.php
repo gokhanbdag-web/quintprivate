@@ -37,6 +37,8 @@ if ($contactUrl !== '') {
         <summary><?= $e($site->label('navigation')) ?></summary>
         <ul class="main-nav">
             <?php $renderMenu($navigation); ?>
+<?php $investorPages=['research','screener','portfolio','events','reports'];$investorLabel=['en'=>'Investor tools','fr'=>'Outils investisseurs','de'=>'Anlegerwerkzeuge','nl'=>'Beleggerstools'][$locale];$investorAvailable=array_filter($investorPages,static fn(string $key):bool=>$site->pageUrl($key)!==''); ?>
+<?php if($investorAvailable): ?><li class="subnav"><details><summary><?= $e($investorLabel) ?></summary><ul><?php foreach($investorAvailable as $key): $destination=$site->page($key); ?><li><a href="<?= $e($site->pageUrl($key)) ?>"><?= $e($destination['title']??$key) ?></a></li><?php endforeach; ?></ul></details></li><?php endif; ?>
             <?php if ($calendarLink !== '' && $site->label('home.calendar') !== ''): ?>
                 <li><a href="<?= $e($calendarLink) ?>"><?= $e($site->label('home.calendar')) ?></a></li>
             <?php endif; ?>

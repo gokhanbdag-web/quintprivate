@@ -1,0 +1,22 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/bootstrap.php';
+use Quint\Core\Database;use Quint\Core\Storage;use Quint\Core\Locale;use Quint\Content\FeaturePages;use Quint\Content\SiteData;use Quint\Admin\Records;
+function invCheck(bool $ok,string $m):void{if(!$ok)throw new RuntimeException($m);}
+function invReject(callable $fn,string $m):void{try{$fn();}catch(InvalidArgumentException $e){return;}throw new RuntimeException($m);}
+$db=Database::connect(Storage::config());FeaturePages::ensure($db);
+foreach(['research','screener','portfolio','events','reports','stock-analysis'] as $key){$q=$db->prepare('SELECT id,published FROM pages WHERE page_key=?');$q->execute([$key]);$row=$q->fetch();invCheck($row!==false&&(int)$row['published']===1,'Missing investor page '.$key);$q=$db->prepare('SELECT COUNT(*) FROM page_translations WHERE page_id=? AND title<>""');$q->execute([(int)$row['id']]);invCheck((int)$q->fetchColumn()===4,'Missing localized page '.$key);}
+$repo=new Records($db);invCheck(count(Quint\Content\EuropeanMarkets::researchCatalog())===796,'Full 796-share European research catalogue');$symbol=(string)array_key_first(Quint\Content\EuropeanMarkets::researchCatalog());$t=[];foreach(Locale::ALL as $l)$t[$l]=['title'=>'CI research '.$l,'summary'=>'Sourced summary '.$l,'thesis'=>'Evidence-based thesis '.$l,'risks'=>'Risk disclosure '.$l,'conflicts'=>'No conflicts declared for CI fixture '.$l,'catalysts'=>''];
+$input=['record_key'=>'ci-investor-research','sort_order'=>'1','enabled'=>'1','data'=>['symbol'=>$symbol,'stance'=>'neutral','horizon'=>'3-6m','risk'=>'medium','target_price'=>'','currency'=>'EUR','analysis_date'=>gmdate('Y-m-d'),'source_name'=>'CI source','source_url'=>'https://example.com/research'],'t'=>$t];
+invReject(function()use($repo,$input){$x=$input;$x['data']['source_url']='http://example.com/research';$repo->save('research',0,$x);},'HTTP source accepted');
+$missingConflict=$input;$missingConflict['record_key']='ci-investor-research-no-conflict';foreach(Locale::ALL as $l)$missingConflict['t'][$l]['conflicts']='';invReject(function()use($repo,$missingConflict){$repo->save('research',0,$missingConflict);},'Published research without conflict disclosures accepted');
+$id=$repo->save('research',0,$input);$row=$repo->get('research',$id);invCheck($row!==null&&$row['payload']['symbol']===$symbol,'Research CRUD');invCheck(count((new SiteData($db,'en'))->records('research'))===1,'Public research read');
+$ft=[];foreach(Locale::ALL as $l)$ft[$l]=['title'=>'CI metrics '.$l,'summary'=>'Sourced metrics '.$l];
+$f=['record_key'=>'ci-investor-fundamentals','sort_order'=>'1','enabled'=>'1','data'=>['symbol'=>$symbol,'sector'=>'Technology','currency'=>'EUR','market_cap'=>'1000','pe_ratio'=>'20.5','dividend_yield'=>'2.1','debt_equity'=>'0.4','revenue_growth'=>'5.2','free_cash_flow'=>'120','as_of'=>gmdate('Y-m-d'),'source_name'=>'CI source','source_url'=>'https://example.com/metrics'],'t'=>$ft];$repo->save('fundamentals',0,$f);
+$bad=$f;$bad['record_key']='ci-investor-fundamentals-bad';$bad['data']['pe_ratio']='not-numeric';invReject(function()use($repo,$bad){$repo->save('fundamentals',0,$bad);},'Invalid metric accepted');
+$et=[];foreach(Locale::ALL as $l)$et[$l]=['title'=>'CI event '.$l,'description'=>'Sourced event detail '.$l];
+$repo->save('events',0,['record_key'=>'ci-investor-event','sort_order'=>'1','enabled'=>'1','data'=>['symbol'=>$symbol,'event_type'=>'earnings','event_date'=>gmdate('Y-m-d'),'source_name'=>'CI source','source_url'=>'https://example.com/event'],'t'=>$et]);
+$rt=[];foreach(Locale::ALL as $l)$rt[$l]=['title'=>'CI report '.$l,'summary'=>'Sourced report summary '.$l,'body'=>'Sourced report body '.$l];
+$repo->save('reports',0,['record_key'=>'ci-investor-report','sort_order'=>'1','enabled'=>'1','data'=>['period'=>'CI week','published_at'=>gmdate('Y-m-d H:i:s'),'source_name'=>'CI source','source_url'=>'https://example.com/report'],'t'=>$rt]);
+foreach(['research','fundamentals','events','reports'] as $s){$q=$db->prepare('DELETE FROM admin_records WHERE section=? AND record_key LIKE ?');$q->execute([$s,'ci-investor-%']);}
+echo "Investor platform acceptance passed: additive localized pages, sourced research, numeric metrics, events, weekly reports and HTTPS provenance.\n";

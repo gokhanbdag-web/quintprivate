@@ -145,4 +145,5 @@ jobs:
           path: |
             test-artifacts/admin
             test-artifacts/site
+            test-artifacts/investor
           if-no-files-found: warn

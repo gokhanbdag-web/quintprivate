@@ -15,6 +15,16 @@ final class EuropeanMarkets
         foreach($rows as $row){if($row['section']==='stock-ticker'){$catalog[$row['data']['symbol']]=$row['t']['en']['title'];}}
         return $catalog;
     }
+
+    public static function researchCatalog():array
+    {
+        static $catalog=null;
+        if($catalog!==null){return $catalog;}
+        $catalog=[];$rows=json_decode((string)file_get_contents(dirname(__DIR__,2).'/database/european-shares.json'),true,512,JSON_THROW_ON_ERROR);
+        foreach($rows as $group){foreach($group['stocks'] as $ticker=>$name){$catalog[$group['exchange'].':'.$ticker]=$name;}}
+        return $catalog;
+    }
+
     public static function tickerStocks(SiteData $site):array
     {
         $allowed=self::stockCatalog();$out=[];
