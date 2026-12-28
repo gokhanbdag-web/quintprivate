@@ -32,6 +32,14 @@ verify((new Pages($db))->published('fr','policy-fr')['title']==='Policy fr','Dup
 $home=(int)$db->query("SELECT id FROM pages WHERE page_key='home'")->fetchColumn();
 rejected(fn()=>$pages->delete($home),'Home deleted');
 $records=new Records($db);
+$asml=ResearchEvidence::suggestion('EURONEXT:ASML');
+verify($asml!==null&&$asml['issuer']==='ASML Holding NV'&&$asml['publisher']==='ASML Holding NV — Investor Relations','Issuer evidence publisher suggestion');
+verify($asml['portal']==='https://www.asml.com/en/investors'&&$asml['curated']===true,'Curated official issuer portal');
+verify(ResearchEvidence::isOfficialPortal('EURONEXT:ASML',$asml['portal']),'Exact official portal match');
+verify(!ResearchEvidence::isOfficialPortal('XETR:SAP',$asml['portal']),'Issuer portal cannot be reused across companies');
+$generic=ResearchEvidence::suggestion('XETR:ALV');
+verify($generic!==null&&$generic['portal']===null&&$generic['curated']===false&&strpos($generic['search_url'],'google.com/search?')!==false,'Uncurated issuer gets discovery search, not a fabricated portal');
+rejected(fn()=>ResearchEvidence::suggestion('UNKNOWN:FAKE'),'Unknown issuer accepted by evidence helper');
 $root=$records->save('menus',0,['record_key'=>'main','enabled'=>'1','sort_order'=>'10','data'=>['location'=>'header','parent'=>''],'t'=>localized(['url'=>'/'])]);
 $child=$records->save('menus',0,['record_key'=>'sub','enabled'=>'1','sort_order'=>'20','data'=>['location'=>'header','parent'=>'main'],'t'=>localized(['url'=>'/policy-en'])]);
 rejected(fn()=>$records->save('menus',$root,['record_key'=>'main','enabled'=>'1','data'=>['location'=>'header','parent'=>'sub'],'t'=>localized(['url'=>'/'])]),'Menu cycle accepted');
