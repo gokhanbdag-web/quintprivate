@@ -51,6 +51,24 @@ const fs=require('node:fs');
   }
  }
  const routes=[['en','/market-overview'],['fr','/fr/apercu-marches'],['de','/de/marktuebersicht'],['nl','/nl/marktoverzicht']];
+ async function assertPassiveTicker(page){
+  const strip=page.locator('.equity-ticker-scroll');
+  await strip.scrollIntoViewIfNeeded();
+  const frame=strip.locator('.equity-frame');
+  assert.equal(await frame.getAttribute('tabindex'),'-1');
+  assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+  assert.equal(await frame.evaluate(el=>el.tabIndex),-1);
+  assert.equal(await strip.evaluate(el=>el.tabIndex),0);
+  const point=await strip.evaluate(el=>{const r=el.getBoundingClientRect(),f=el.querySelector('iframe').getBoundingClientRect();return {x:Math.max(1,Math.min(innerWidth-1,(r.left+f.left+Math.min(40,f.width/2))/2)),y:Math.max(1,Math.min(innerHeight-1,(r.top+f.top+Math.min(24,f.height/2))/2))};});
+  assert.ok(await strip.evaluate((el,p)=>document.elementFromPoint(p.x,p.y)===el,point),'Ticker iframe must not receive pointer hits');
+  const original=page.url(),count=page.context().pages().length;
+  await page.mouse.move(point.x,point.y);
+  assert.equal(await strip.evaluate(el=>getComputedStyle(el).cursor),'default');
+  await page.mouse.click(point.x,point.y);
+  assert.equal(page.url(),original,'Ticker must not navigate the host page');
+  assert.equal(page.context().pages().length,count,'Ticker must not open a tab or popup');
+  assert.ok(await strip.evaluate(el=>getComputedStyle(el).overflowX==='auto'));
+ }
  async function assertNoExternalNavigation(page,selector){
   const frame=page.locator(selector);
   assert.equal(await frame.getAttribute('sandbox'),'allow-scripts allow-same-origin');
@@ -123,7 +141,7 @@ const fs=require('node:fs');
     await page.frameLocator('.market-overview .market-index .equity-frame').locator('#ci-widget').waitFor();
     await page.frameLocator('.market-strip .equity-frame').locator('#ci-widget').waitFor();
     await assertNoExternalNavigation(page,'.market-overview .market-index .equity-frame');
-    await assertNoExternalNavigation(page,'.market-strip .equity-frame');
+    await assertPassiveTicker(page);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
     assert.equal((await page.goto(origin+marketPath)).status(),200);
     await page.locator('.equity-widget-overview').scrollIntoViewIfNeeded();
@@ -183,6 +201,7 @@ const fs=require('node:fs');
        if(kind==='home'){
         const strip=actual.locator('.equity-ticker-scroll');
         await strip.scrollIntoViewIfNeeded();
+        await assertPassiveTicker(actual);
         assert.ok(await strip.evaluate(el=>el.scrollWidth>=el.clientWidth&&el.querySelector('iframe').clientWidth>=900));
         await actual.waitForTimeout(4500);
         await strip.screenshot({path:path.join(out,'european-ticker-'+label+'-'+lang+'.png'),animations:'disabled',timeout:15000});
