@@ -9,7 +9,7 @@ namespace Quint\Automation;
 final class SecEdgarCompanyFacts
 {
     public const TICKERS_URL='https://www.sec.gov/files/company_tickers.json';
-    private const FACTS_URL='https://data.sec.gov/api/xbrl/companyfacts/CIK';
+    public const FACTS_URL='https://data.sec.gov/api/xbrl/companyfacts/CIK';
     private Transport $http;
 
     public function __construct(?Transport $http=null){$this->http=$http??new HttpClient();}
