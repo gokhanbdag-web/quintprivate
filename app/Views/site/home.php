@@ -129,7 +129,7 @@ $marketLabels = \Quint\Content\EuropeanMarkets::labels($locale);
 <?php if ($information): ?>
 <section class="site-section home-info" id="information">
     <div class="container-xl">
-        <?php $homeHeading('information-intro'); ?>
+        <?php $homeHeading('information-intro', false); ?>
         <div class="information-grid">
             <?php
             $infoLinks = ['info-contact'=>$homeLinks['contact'], 'info-scope'=>$homeLinks['about'], 'info-privacy'=>$homeLinks['privacy']];

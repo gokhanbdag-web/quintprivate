@@ -13,6 +13,7 @@ equityCheck(!$initial['enabled']&&count(EuropeanMarkets::symbols($initial))===4,
 $stockCatalog=EuropeanMarkets::stockCatalog();
 equityCheck(count($stockCatalog)===40,'Forty unique individual equities');
 foreach(['en','fr','de','nl'] as $locale){
+    $labels=EuropeanMarkets::labels($locale);equityCheck(!array_key_exists('disclosure',$labels)&&!array_key_exists('external',$labels),'No application-added TradingView disclosure or external-link copy');
     foreach(['hero','ticker','overview'] as $kind){
         $widget=EuropeanMarkets::config($kind,$locale,$initial);
         equityCheck($widget['config']['locale']===$locale,'Localized widget configuration');

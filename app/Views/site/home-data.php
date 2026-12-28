@@ -10,12 +10,12 @@ foreach ($site->group('blocks','region','services') as $block) {
         $insights[] = $block;
     }
 }
-$homeHeading = static function (string $key) use ($headings, $e): void {
+$homeHeading = static function (string $key, bool $showEyebrow = true) use ($headings, $e): void {
     if (!isset($headings[$key])) { return; }
     $heading = $headings[$key]; ?>
     <div class="home-heading">
         <div>
-            <?php if ($heading['subtitle'] !== ''): ?><p class="eyebrow"><?= $e($heading['subtitle']) ?></p><?php endif; ?>
+            <?php if ($showEyebrow && $heading['subtitle'] !== ''): ?><p class="eyebrow"><?= $e($heading['subtitle']) ?></p><?php endif; ?>
             <h2><?= $e($heading['title']) ?></h2>
         </div>
         <?php if ($heading['body'] !== ''): ?><p><?= nl2br($e($heading['body'])) ?></p><?php endif; ?>
