@@ -69,7 +69,9 @@ final class Registry
             'news-settings'=>['News automation settings','settings.manage',[
                 'enabled'=>['Automatic news enabled','bool',0],'visitor_scheduler'=>['Automatic news import on site visits (no cron required)','bool',0],'interval'=>['Fetch interval in minutes','number',15,1440,60],'auto_publish'=>['Publish completed translations automatically','bool',0],
             ]],
-            'market-settings'=>['Financial data settings','settings.manage',[\n                'enabled'=>['Market data enabled','bool',0],'provider'=>['Free data source','select',['ecb'=>'ECB reference rates']],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,60],\n            ]],
+            'market-settings'=>['Financial data settings','settings.manage',[
+                'enabled'=>['Market data enabled','bool',0],'provider'=>['Free data source','select',['ecb'=>'ECB reference rates']],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,60],
+            ]],
             'european-markets'=>['European equity markets','settings.manage',[
                 'enabled'=>['Enable free TradingView display widgets','bool',0],
                 'symbol_one'=>['Hero / first equity index','select',\Quint\Content\EuropeanMarkets::catalog()],
