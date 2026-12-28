@@ -13,6 +13,7 @@ final class FeaturePages
       'stock-analysis'=>['en'=>['stock-analysis','Company research','Company-level research, sourced metrics, valuation context and risk disclosures.'],'fr'=>['analyse-actions','Analyse d’entreprise','Analyses par entreprise, indicateurs sourcés, contexte de valorisation et risques.'],'de'=>['aktienanalyse','Unternehmensanalyse','Unternehmensanalysen, belegte Kennzahlen, Bewertungskontext und Risikohinweise.'],'nl'=>['aandelenanalyse','Bedrijfsanalyse','Bedrijfsanalyses, onderbouwde cijfers, waarderingscontext en risico’s.']]
     ];
     public static function ensure(PDO $db):void{
+      InvestorCalendarSeed::run($db);
       $q=$db->prepare('SELECT setting_value FROM settings WHERE setting_key=?');$q->execute(['content.investor_pages_v1']);if($q->fetchColumn()==='1')return;
       foreach(self::PAGES as $key=>$translations){
         $q=$db->prepare('INSERT IGNORE INTO pages(page_key,published) VALUES (?,1)');$q->execute([$key]);
