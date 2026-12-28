@@ -66,7 +66,7 @@ final class Records
             $validDate=static function(string $v):bool{$d=\DateTimeImmutable::createFromFormat('!Y-m-d',$v,new \DateTimeZone('UTC'));return $d!==false&&$d->format('Y-m-d')===$v;};
             $validDateTime=static function(string $v):bool{$d=\DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$v,new \DateTimeZone('UTC'));return $d!==false&&$d->format('Y-m-d H:i:s')===$v;};
             $validSource=static function(array $p):bool{$u=(string)($p['source_url']??'');$parts=parse_url($u);return trim((string)($p['source_name']??''))!==''&&filter_var($u,FILTER_VALIDATE_URL)!==false&&is_array($parts)&&strtolower((string)($parts['scheme']??''))==='https'&&!empty($parts['host'])&&!isset($parts['user'])&&!isset($parts['pass']);};
-            $symbol=(string)($payload['symbol']??'');$catalog=\Quint\Content\EuropeanMarkets::stockCatalog();
+            $symbol=(string)($payload['symbol']??'');$catalog=\Quint\Content\EuropeanMarkets::researchCatalog();
             if(in_array($section,['research','fundamentals'],true)&&!isset($catalog[$symbol]))throw new \InvalidArgumentException('Choose a share from the validated European equity catalogue.');
             if(!$validSource($payload))throw new \InvalidArgumentException('Enabled research and calendar records require a named HTTPS source.');
             if($section==='research'){

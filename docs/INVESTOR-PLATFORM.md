@@ -9,3 +9,6 @@
 - Research is general information, not personalised investment advice. Before publishing recommendations or distributing research in a jurisdiction, obtain legal review of the publisher's status, applicable authorisation, disclosure and conflict-of-interest requirements.
 
 No recommendations, company metrics, target prices, events or performance history are seeded.
+
+
+Research and fundamentals administration use the complete 796-share European catalogue, separately from the smaller curated market-widget ticker list.
