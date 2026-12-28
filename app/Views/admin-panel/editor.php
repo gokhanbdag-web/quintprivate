@@ -7,8 +7,8 @@
 <div class="row"><div class="col-md-8"><label class="form-label" for="record-key">Record key</label><input id="record-key" class="form-control mb-3" name="record_key" value="<?= $e($record['record_key']??'') ?>" <?= $id?'readonly':'required' ?>></div>
 <?php if($section!=='pages'): ?><div class="col-md-4"><?php $field('sort_order',['Display order','number',0,100000],$record['sort_order']??0); ?></div><?php endif; ?></div>
 <?php $field('enabled',['Published / enabled','bool'],$record['enabled']??0); ?>
-<?php if(in_array($section,['research','fundamentals'],true)): $symbol=(string)($record['payload']['symbol']??($data['evidence_symbol']??'')); $evidence=\\Quint\\Admin\\ResearchEvidence::suggestion($symbol); ?>
-<section class="panel-card mb-3" data-research-evidence-helper data-official-portals="<?= $e(json_encode(\\Quint\\Admin\\ResearchEvidence::officialPortals(),JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES)) ?>">
+<?php if(in_array($section,['research','fundamentals'],true)): $symbol=(string)($record['payload']['symbol']??($data['evidence_symbol']??'')); $evidence=\Quint\Admin\ResearchEvidence::suggestion($symbol); ?>
+<section class="panel-card mb-3" data-research-evidence-helper data-official-portals="<?= $e(json_encode(\Quint\Admin\ResearchEvidence::officialPortals(),JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES)) ?>">
 <h2 class="h5">Find primary issuer evidence</h2>
 <p class="mb-2" data-evidence-issuer><?= $e($evidence['issuer']??'Choose a listed company to find its official investor-relations sources.') ?></p>
 <p class="small text-secondary">Use company financial results, annual reports, investor presentations or exchange announcements. The search and portal links are discovery aids only; they are not verified evidence. Open the original document, check its date and relevance, then paste that document's direct HTTPS URL below. Do not use a general search-results URL as evidence.</p>
