@@ -14,6 +14,9 @@ final class InvestorCalendarSeed
     private const CHECKED='28 December 2026';
     public static function run(PDO $db):void
     {
+        $check=$db->prepare('SELECT setting_value FROM settings WHERE setting_key=?');
+        $check->execute(['content.euronext_calendar_seed_v1']);
+        if($check->fetchColumn()==='1'){return;}
         $events=[
             ['key'=>'euronext-2027-egm','date'=>'2027-01-26','type'=>'agm','titles'=>['en'=>'Euronext N.V. extraordinary general meeting','fr'=>'Assemblée générale extraordinaire d’Euronext N.V.','de'=>'Außerordentliche Hauptversammlung der Euronext N.V.','nl'=>'Buitengewone algemene vergadering van Euronext N.V.']],
             ['key'=>'euronext-2026-full-year-results','date'=>'2027-02-18','type'=>'earnings','titles'=>['en'=>'Euronext N.V. full-year 2026 results','fr'=>'Résultats annuels 2026 d’Euronext N.V.','de'=>'Jahresergebnis 2026 der Euronext N.V.','nl'=>'Jaarresultaten 2026 van Euronext N.V.']],
@@ -33,12 +36,15 @@ final class InvestorCalendarSeed
         foreach($events as $i=>$event){
             $payload=['symbol'=>'EURONEXT:ENX','event_type'=>$event['type'],'event_date'=>$event['date'],'source_name'=>'Euronext N.V. financial calendar','source_url'=>self::SOURCE];
             $insert->execute(['events',$event['key'],$i+1,1,json_encode($payload,JSON_THROW_ON_ERROR)]);
-            if($insert->rowCount()===0){continue;}
             $id=(int)$db->lastInsertId();
+            if($id===0){$find=$db->prepare('SELECT id FROM admin_records WHERE section=? AND record_key=?');$find->execute(['events',$event['key']]);$id=(int)$find->fetchColumn();}
+            if($id===0){throw new \\RuntimeException('Unable to resolve seeded investor event.');}
             foreach(['en','fr','de','nl'] as $locale){
                 $copy=['title'=>$event['titles'][$locale],'description'=>$descriptions[$locale]];
                 $translation->execute([$id,$locale,json_encode($copy,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)]);
             }
         }
+        $done=$db->prepare('INSERT INTO settings(setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
+        $done->execute(['content.euronext_calendar_seed_v1','1']);
     }
 }
