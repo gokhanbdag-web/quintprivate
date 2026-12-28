@@ -19,20 +19,24 @@ final class MarketJob
     }
     public static function run(PDO $db,?Transport $transport=null):void
     {
-        $settings=new Settings($db);$s=$settings->get('market-settings');if($s['provider']==='twelve-data'){$s=$settings->get('market-settings',true);}
+        $settings=new Settings($db);$s=$settings->get('market-settings');
         if(!$s['enabled']){return;}
-        if(!in_array($s['provider'],['ecb','twelve-data'],true)||($s['provider']==='twelve-data'&&(!$s['license_confirmed']||$s['api_key']===''))){Events::log($db,'markets','provider_unconfigured');throw new \RuntimeException('provider_unconfigured');}
+        if($s['provider']!=='ecb'){
+            Events::log($db,'markets','provider_unconfigured');
+            throw new \RuntimeException('provider_unconfigured');
+        }
         $q=$db->query("SELECT id,payload FROM admin_records WHERE section='markets' AND enabled=1 ORDER BY id LIMIT 100");$rows=$q->fetchAll();
-        $isEcb=$s['provider']==='ecb';$provider=$isEcb?new EcbMarketProvider($transport??new HttpClient()):new MarketProvider($transport??new HttpClient());$memo=[];$failed=false;
+        $provider=new EcbMarketProvider($transport??new HttpClient());$memo=[];$failed=false;
         foreach($rows as $row){
-            $p=json_decode($row['payload'],true,512,JSON_THROW_ON_ERROR);$symbol=$p['symbol'];if($isEcb&&!EcbMarketProvider::supported($symbol)){continue;}
+            $p=json_decode($row['payload'],true,512,JSON_THROW_ON_ERROR);$symbol=$p['symbol'];
+            if(!EcbMarketProvider::supported($symbol)){continue;}
             try{
                 if(!array_key_exists($symbol,$memo)){
-                    $cacheKey=hash('sha256',$s['provider'].':'.$symbol.':'.($isEcb?'daily-v1':hash('sha256',$s['api_key'])));
+                    $cacheKey=hash('sha256','ecb:'.$symbol.':daily-v1');
                     $c=$db->prepare('SELECT payload FROM automation_cache WHERE cache_key=? AND expires_at>UTC_TIMESTAMP()');$c->execute([$cacheKey]);$hit=$c->fetchColumn();
                     if($hit!==false){$memo[$symbol]=json_decode($hit,true,512,JSON_THROW_ON_ERROR);}
                     else{
-                        $memo[$symbol]=$provider->fetch($symbol,$isEcb?'':$s['api_key']);
+                        $memo[$symbol]=$provider->fetch($symbol);
                         $c=$db->prepare('INSERT INTO automation_cache(cache_key,payload,expires_at) VALUES (?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload),expires_at=VALUES(expires_at)');
                         $c->execute([$cacheKey,json_encode($memo[$symbol],JSON_THROW_ON_ERROR),gmdate('Y-m-d H:i:s',time()+max(60,(int)$s['refresh_minutes']*60))]);
                     }
@@ -50,8 +54,8 @@ final class MarketJob
         try{
             $db->query('SELECT id FROM roles ORDER BY id FOR UPDATE')->fetchAll();
             $row=(new Records($db))->get('markets',$id);
-            $settings=(new Settings($db))->get('market-settings');$source=$settings['provider']==='ecb'?EcbMarketProvider::SOURCE:'Twelve Data';
-            if(!$settings['enabled']||!in_array($settings['provider'],['ecb','twelve-data'],true)||$source!==$quote['source_name']){$db->rollBack();return;}
+            $settings=(new Settings($db))->get('market-settings');
+            if(!$settings['enabled']||$settings['provider']!=='ecb'||EcbMarketProvider::SOURCE!==$quote['source_name']){$db->rollBack();return;}
             if(!$row||!$row['enabled']||$row['payload']['symbol']!==$symbol){$db->rollBack();return;}
             $q=$db->prepare('SELECT observed_at,source_name FROM market_snapshots WHERE record_id=? FOR UPDATE');$q->execute([$id]);$prior=$q->fetch();
             if($prior!==false&&$prior['source_name']===$quote['source_name']&&$prior['observed_at']>$quote['observed_at']){$db->rollBack();return;}
