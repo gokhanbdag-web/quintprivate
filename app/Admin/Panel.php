@@ -230,9 +230,9 @@ final class Panel
         if(in_array($section,['research','fundamentals'],true)){
             $evidenceKey=$section.':'.($id?:'new');
             $stored=$_SESSION['research_evidence'][$evidenceKey]??[];
-            $selectedSymbol=(string)($data['record']['payload']['symbol']??($_POST['data']['symbol']??''));
-            if($selectedSymbol!==''&&$selectedSymbol===($stored['symbol']??'')){$data['evidence_candidates']=$stored['items']??[];}
-            elseif(($_GET['evidence']??'')==='found'){$data['evidence_candidates']=[];}
+            $selectedSymbol=(string)($data['record']['payload']['symbol']??($_POST['data']['symbol']??($stored['symbol']??'')));
+            if($selectedSymbol!==''&&$selectedSymbol===($stored['symbol']??'')){$data['evidence_candidates']=$stored['items']??[];$data['evidence_symbol']=$selectedSymbol;}
+            elseif(($_GET['evidence']??'')==='found'){$data['evidence_candidates']=[];$data['evidence_symbol']=$stored['symbol']??'';}
         }
         PanelView::render($data);
     }
