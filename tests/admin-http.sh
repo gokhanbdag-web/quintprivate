@@ -11,6 +11,9 @@ for section in pages blocks menus header footer categories news rss markets temp
 done
 expect "$(status "$base/admin/offices")" 200
 for section in research fundamentals events reports; do expect "$(status "$base/admin/$section")" 200; done
+# The preceding section checks overwrite the shared response body; reload offices
+# before asserting its records so this check always examines the intended page.
+expect "$(status "$base/admin/offices")" 200
 grep -q 'united-kingdom' "$body"
 ! grep -q 'Import initial offices' "$body"
 token="$(csrf)"
