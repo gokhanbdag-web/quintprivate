@@ -38,7 +38,7 @@ final class InvestorCalendarSeed
             $insert->execute(['events',$event['key'],$i+1,1,json_encode($payload,JSON_THROW_ON_ERROR)]);
             $id=(int)$db->lastInsertId();
             if($id===0){$find=$db->prepare('SELECT id FROM admin_records WHERE section=? AND record_key=?');$find->execute(['events',$event['key']]);$id=(int)$find->fetchColumn();}
-            if($id===0){throw new \\RuntimeException('Unable to resolve seeded investor event.');}
+            if($id===0){throw new \RuntimeException('Unable to resolve seeded investor event.');}
             foreach(['en','fr','de','nl'] as $locale){
                 $copy=['title'=>$event['titles'][$locale],'description'=>$descriptions[$locale]];
                 $translation->execute([$id,$locale,json_encode($copy,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)]);
