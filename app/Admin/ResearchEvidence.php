@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-namespace Quint\\Admin;
+namespace Quint\Admin;
 
-use Quint\\Content\\EuropeanMarkets;
+use Quint\Content\EuropeanMarkets;
 
 final class ResearchEvidence
 {
@@ -17,7 +17,7 @@ final class ResearchEvidence
         if ($symbol === '') { return null; }
         $catalog = EuropeanMarkets::researchCatalog();
         if (!isset($catalog[$symbol])) {
-            throw new \\InvalidArgumentException('Choose a share from the validated European equity catalogue.');
+            throw new \InvalidArgumentException('Choose a share from the validated European equity catalogue.');
         }
         $issuer = $catalog[$symbol];
         $query = $issuer.' investor relations annual report financial results official';
