@@ -18,6 +18,7 @@ securityAssert(!EuropeanSecurityMaster::isValidIsin('XX0378331005'), 'Malformed 
 
 $listings = EuropeanSecurityMaster::legacyListings();
 securityAssert(count($listings) === 796, 'All existing legacy listings represented');
+securityAssert(count(Quint\\Content\\EuropeanMarkets::researchListings()) === 796, 'Normalized listings exposed through EuropeanMarkets');
 $byMic = [];
 foreach ($listings as $listing) {
     $byMic[$listing['mic']] = ($byMic[$listing['mic']] ?? 0) + 1;
@@ -28,14 +29,14 @@ securityAssert(($byMic['XAMS'] ?? 0) === 91, 'Amsterdam legacy listings mapped t
 securityAssert(($byMic['XETR'] ?? 0) === 100, 'Xetra legacy listings mapped to XETR');
 
 $header = 'isin,issuer,symbol,mic,exchange_name,country,currency,security_type,source_name,source_url,source_as_of';
-$row = 'US0378331005,Apple Inc,AAPL,XNAS,Nasdaq,US,USD,Common Stock,Test Source,https://example.com/listings,2026-12-28';
+$row = 'FR0000120404,Accor SA,AC,XPAR,Euronext Paris,FR,EUR,Ordinary Shares,Test Source,https://example.com/listings,2026-12-28';
 $imported = EuropeanSecurityMaster::importCsv($header . "\n" . $row . "\n");
-securityAssert(count($imported) === 1 && $imported[0]['isin'] === 'US0378331005', 'Valid source row imported');
+securityAssert(count($imported) === 1 && $imported[0]['isin'] === 'FR0000120404', 'Valid source row imported');
 securityAssert($imported[0]['identity_status'] === 'verified_source', 'Imported row marked as source verified');
 
 $invalid = false;
 try {
-    EuropeanSecurityMaster::importCsv($header . "\n" . str_replace('US0378331005', 'US0378331004', $row));
+    EuropeanSecurityMaster::importCsv($header . "\n" . str_replace('FR0000120404', 'FR0000120405', $row));
 } catch (InvalidArgumentException $e) {
     $invalid = true;
 }
