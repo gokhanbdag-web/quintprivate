@@ -16,6 +16,20 @@ for path in /market-overview /fr/apercu-marches /de/marktuebersicht /nl/marktove
   if grep -q 'class="qp-stock"' "$body"; then exit 1; fi
 done
 echo 'Original WebP logo, About and European share directory HTTP acceptance passed'
+for path in /research /stock-screener /portfolio /earnings-calendar /weekly-outlook /stock-analysis /fr/recherche /fr/filtre-actions /fr/portefeuille /fr/calendrier-financier /fr/perspectives-hebdomadaires /fr/analyse-actions /de/aktienresearch /de/aktienfilter /de/portfolio /de/finanzkalender /de/wochenausblick /de/aktienanalyse /nl/aandelenonderzoek /nl/aandelenscreener /nl/portefeuille /nl/financiele-kalender /nl/weekoverzicht /nl/aandelenanalyse; do
+  expect "$(status "$base$path")" 200
+  grep -q 'investor-disclaimer' "$body"
+done
+expect "$(status "$base/research")" 200
+grep -q 'No equity research has been published' "$body"
+! grep -q 'research-positive' "$body"
+expect "$(status "$base/stock-analysis?symbol=EURONEXT:ASML")" 200
+grep -q 'ASML Holding' "$body"
+grep -q 'No current research view' "$body"
+expect "$(status "$base/stock-screener?q=ASML")" 200
+grep -q 'ASML Holding' "$body"
+echo 'Investor platform localized route and no-fabricated-data acceptance passed'
+
 for lang in en fr de nl; do
   prefix="/$lang"; [[ "$lang" != en ]] || prefix=""
   expect "$(status "$base$prefix/")" 200
