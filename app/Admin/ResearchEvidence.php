@@ -32,6 +32,52 @@ final class ResearchEvidence
         ];
     }
 
+    public static function findDocuments(string $symbol, ?\\Quint\\Automation\\Transport $transport = null): array
+    {
+        $suggestion = self::suggestion($symbol);
+        if ($suggestion === null || $suggestion['portal'] === null || !class_exists(\\DOMDocument::class)) { return []; }
+        $transport = $transport ?? new \\Quint\\Automation\\HttpClient(microtime(true) + 8.0);
+        try {
+            $html = $transport->request($suggestion['portal'], ['Accept: text/html,application/xhtml+xml'], null, 1048576);
+        } catch (\\Throwable $error) {
+            return [];
+        }
+        if (!preg_match('//u', $html)) { return []; }
+        $host = strtolower((string)parse_url($suggestion['portal'], PHP_URL_HOST));
+        $previous = libxml_use_internal_errors(true);
+        $document = new \\DOMDocument();
+        try {
+            if (!$document->loadHTML($html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)) { return []; }
+            $links = $document->getElementsByTagName('a');
+            $results = [];
+            $seen = [];
+            foreach ($links as $link) {
+                $href = trim((string)$link->getAttribute('href'));
+                if ($href === '' || preg_match('#^(?:javascript:|data:|mailto:|tel:|//)#i', $href)) { continue; }
+                if (preg_match('#^https://#i', $href)) { $url = $href; }
+                elseif (strpos($href, '/') === 0) { $url = 'https://'.$host.$href; }
+                else { $url = 'https://'.$host.'/'.$href; }
+                $parts = parse_url($url);
+                if (!is_array($parts) || strtolower((string)($parts['scheme'] ?? '')) !== 'https' || strtolower((string)($parts['host'] ?? '')) !== $host || isset($parts['user']) || isset($parts['pass']) || isset($parts['port']) && $parts['port'] !== 443) { continue; }
+                unset($parts['fragment']);
+                $url = (string)($parts['scheme']).'://'.$host.($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
+                if ($url === $suggestion['portal'] || isset($seen[$url])) { continue; }
+                $title = trim(preg_replace('/\\s+/u', ' ', $link->textContent) ?? '');
+                if ($title === '') { $title = basename((string)($parts['path'] ?? '')); }
+                $haystack = strtolower($title.' '.(string)($parts['path'] ?? ''));
+                if (!preg_match('/annual report|financial report|financial results|quarterly results|half.year report|interim report|earnings release|investor presentation|results presentation|financial statements|capital markets day|dividend announcement/i', $haystack)) { continue; }
+                if (strlen($title) > 180 || filter_var($url, FILTER_VALIDATE_URL) === false) { continue; }
+                $seen[$url] = true;
+                $results[] = ['title'=>$title,'url'=>$url,'publisher'=>$suggestion['publisher']];
+                if (count($results) >= 12) { break; }
+            }
+            return $results;
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+    }
+
     public static function officialPortals(): array
     {
         return self::OFFICIAL_PORTALS;
