@@ -96,7 +96,7 @@ final class SecEdgarCompanyFacts
     public function fetch(string $cik):array
     {
         if(!preg_match('/^\d{10}$/D',$cik)||$cik==='0000000000'){throw new \InvalidArgumentException('Invalid SEC CIK.');}
-        if($this->contactEmail===null){throw new \\RuntimeException('sec_contact_email_required');}
+        if($this->contactEmail===null){throw new \RuntimeException('sec_contact_email_required');}
         $url=self::FACTS_URL.$cik.'.json';
         $json=$this->http->request($url,['Accept: application/json','User-Agent: QuintPrivate Equity Research ('.$this->contactEmail.')'],null,12582912);
         return self::parse($json,$cik);
