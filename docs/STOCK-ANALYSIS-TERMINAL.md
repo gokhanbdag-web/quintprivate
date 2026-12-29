@@ -24,6 +24,8 @@ A public buy/sell order list must be sourced from a venue's actual order-book fe
 
 ## Next implementation gate
 
+SEC EDGAR issuer-fundamentals requests identify QuintPrivate with the configured contact `quintprivateequity@gmail.com` in the SEC User-Agent. Deployments may override this using `QUINT_SEC_CONTACT_EMAIL`; the adapter sends no request if the selected value is not a valid email address.
+
 The follow-up provider work must add a per-listing market-data service with:
 - MIC + ticker resolution;
 - quote, OHLCV history, company profile and fundamentals;
