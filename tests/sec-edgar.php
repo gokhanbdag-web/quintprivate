@@ -42,8 +42,19 @@ $http=new class(json_encode($doc,JSON_THROW_ON_ERROR)) implements Transport{
   return $this->body;
  }
 };
-secReject(fn()=>(new SecEdgarCompanyFacts($http))->fetch('0000320193'),'SEC request allowed without contact email');
+secCheck(SecEdgarCompanyFacts::DEFAULT_CONTACT_EMAIL==='quintprivateequity@gmail.com','Configured SEC contact email');
 $live=(new SecEdgarCompanyFacts($http,'research@example.test'))->fetch('0000320193');
-secCheck($live['issuer']==='Apple Inc.'&&count($http->calls)===1,'SEC adapter fetch contract');
+secCheck($live['issuer']==='Apple Inc.'&&count($http->calls)===1,'SEC adapter explicit contact fetch contract');
+$defaultHttp=new class(json_encode($doc,JSON_THROW_ON_ERROR)) implements Transport{
+ public array $calls=[];private string $body;
+ public function __construct(string $body){$this->body=$body;}
+ public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+  $this->calls[]=[$url,$headers,$maxBytes];
+  if(!in_array('User-Agent: QuintPrivate Equity Research (quintprivateequity@gmail.com)',$headers,true)){throw new RuntimeException('Configured SEC contact email missing from User-Agent');}
+  return $this->body;
+ }
+};
+$default=(new SecEdgarCompanyFacts($defaultHttp))->fetch('0000320193');
+secCheck($default['issuer']==='Apple Inc.'&&count($defaultHttp->calls)===1,'SEC adapter configured default contact fetch contract');
 secReject(fn()=>(new SecEdgarCompanyFacts($http))->fetch('AAPL'),'Ticker accepted where CIK is required');
 echo "SEC EDGAR acceptance passed: issuer index, CIK validation, XBRL period selection, sourced facts, derived free cash flow and transport contract\n";
