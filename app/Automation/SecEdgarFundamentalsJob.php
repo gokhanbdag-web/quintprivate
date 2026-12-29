@@ -23,7 +23,7 @@ final class SecEdgarFundamentalsJob
                 $prior=$db->prepare('SELECT as_of FROM sec_company_facts WHERE symbol=?');$prior->execute([$symbol]);$old=$prior->fetchColumn();
                 if($old!==false&&$old!==null&&$old>$facts['as_of']){Events::log($db,'sec-edgar','older_filing_ignored');continue;}
                 $q=$db->prepare('INSERT INTO sec_company_facts(symbol,cik,issuer_name,as_of,fetched_at,source_name,source_url,mapping_source_url,facts_json) VALUES (?,?,?,?,UTC_TIMESTAMP(),?,?,?,?) ON DUPLICATE KEY UPDATE cik=VALUES(cik),issuer_name=VALUES(issuer_name),as_of=VALUES(as_of),fetched_at=VALUES(fetched_at),source_name=VALUES(source_name),source_url=VALUES(source_url),mapping_source_url=VALUES(mapping_source_url),facts_json=VALUES(facts_json)');
-                $q->execute([$symbol,$cik,$facts['issuer'],$facts['as_of'],$facts['source_name'],$facts['source_url'],(string)$mapping['mapping_source_url'],json_encode($facts,JSON_THROW_ON_ERROR)]);$updated++;
+                $q->execute([$symbol,$cik,$facts['issuer'],$facts['as_of'],$facts['source_name'],$facts['source_url'],(string)$mapping['mapping_source_url'],json_encode($facts,JSON_THROW_ON_ERROR|JSON_PRESERVE_ZERO_FRACTION)]);$updated++;
             }catch(\Throwable $error){Events::log($db,'sec-edgar','fetch_failed');$failures++;}
         }
         if($failures>0){Events::log($db,'sec-edgar','refresh_partial_failure');throw new \RuntimeException('sec_fundamentals_refresh_failed');}
