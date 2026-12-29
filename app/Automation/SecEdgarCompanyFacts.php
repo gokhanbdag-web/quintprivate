@@ -96,6 +96,13 @@ final class SecEdgarCompanyFacts
             'total_assets'=>$assets,'stockholders_equity'=>$equity,'operating_cash_flow'=>$cashflow,'capital_expenditure'=>$capex,'free_cash_flow'=>$freeCashFlow];
     }
 
+
+    public function fetchTickerIndex():array
+    {
+        $json=$this->http->request(self::TICKERS_URL,['Accept: application/json','User-Agent: QuintPrivate/1.0 (https://quintprivate.com)'],null,2097152);
+        return self::tickerIndex($json);
+    }
+
     public function fetch(string $cik):array
     {
         if(!preg_match('/^\d{10}$/D',$cik)||$cik==='0000000000'){throw new \InvalidArgumentException('Invalid SEC CIK.');}
