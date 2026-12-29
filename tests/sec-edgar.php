@@ -6,13 +6,18 @@ use Quint\Automation\Transport;
 function secCheck(bool $ok,string $message):void{if(!$ok){throw new RuntimeException($message);}}
 function secReject(callable $fn,string $message):void{try{$fn();}catch(InvalidArgumentException|RuntimeException|JsonException){return;}throw new RuntimeException($message);}
 $index=SecEdgarCompanyFacts::tickerIndex(json_encode([
- ['cik'=>320193,'ticker'=>'AAPL','name'=>'Apple Inc.','exchange'=>'Nasdaq'],
- ['cik'=>1326801,'ticker'=>'META','name'=>'Meta Platforms, Inc.','exchange'=>'Nasdaq'],
- ['cik'=>320193,'ticker'=>'AAPL','name'=>'Apple Inc.','exchange'=>'NYSE'],
- ['cik'=>0,'ticker'=>'BAD','name'=>'Invalid CIK','exchange'=>'Nasdaq'],
- ['cik'=>320193,'ticker'=>'bad ticker','name'=>'Invalid ticker','exchange'=>'Nasdaq']
+ 'fields'=>['cik','name','ticker','exchange'],
+ 'data'=>[
+  [320193,'Apple Inc.','AAPL','Nasdaq'],
+  [1326801,'Meta Platforms, Inc.','META','Nasdaq'],
+  [320193,'Apple Inc.','AAPL','NYSE'],
+  [0,'Invalid CIK','BAD','Nasdaq'],
+  [320193,'Invalid ticker','bad ticker','Nasdaq'],
+  [1318605,'Tesla, Inc.','TSLA','Nasdaq'],
+  [1321655,'Palantir Technologies Inc.','PLTR','Nasdaq']
+ ]
 ],JSON_THROW_ON_ERROR));
-secCheck($index['NASDAQ|AAPL']['cik']==='0000320193'&&$index['NASDAQ|META']['name']==='Meta Platforms, Inc.'&&$index['NYSE|AAPL']['cik']==='0000320193','SEC ticker index normalization');
+secCheck($index['NASDAQ|AAPL']['cik']==='0000320193'&&$index['NASDAQ|META']['name']==='Meta Platforms, Inc.'&&$index['NYSE|AAPL']['cik']==='0000320193'&&$index['NASDAQ|TSLA']['name']==='Tesla, Inc.'&&$index['NASDAQ|PLTR']['name']==='Palantir Technologies Inc.','SEC ticker index normalization');
 secReject(fn()=>SecEdgarCompanyFacts::tickerIndex('[]'),'Empty SEC ticker index accepted');
 $fact=static fn(float $value,string $start,string $end,string $filed,string $form):array=>['val'=>$value,'start'=>$start,'end'=>$end,'filed'=>$filed,'form'=>$form];
 $doc=['entityName'=>'Apple Inc.','facts'=>['us-gaap'=>[
@@ -52,7 +57,7 @@ $tickerHttp=new class implements Transport{
  public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
   if($url!==SecEdgarCompanyFacts::TICKERS_URL||$body!==null||$maxBytes!==2097152||
    !in_array('User-Agent: QuintPrivate/1.0 (https://quintprivate.com)',$headers,true)){throw new RuntimeException('Unexpected SEC ticker-index request');}
-  return json_encode([['cik'=>320193,'ticker'=>'AAPL','name'=>'Apple Inc.','exchange'=>'Nasdaq']],JSON_THROW_ON_ERROR);
+  return json_encode(['fields'=>['cik','name','ticker','exchange'],'data'=>[[320193,'Apple Inc.','AAPL','Nasdaq']]],JSON_THROW_ON_ERROR);
  }
 };
 $remoteIndex=(new SecEdgarCompanyFacts($tickerHttp))->fetchTickerIndex();
