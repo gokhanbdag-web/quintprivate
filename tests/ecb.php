@@ -9,10 +9,17 @@ use Quint\Content\SiteData;
 function ecbCheck(bool $ok,string $message):void{if(!$ok){throw new RuntimeException($message);}}
 function ecbReject(callable $fn):void{try{$fn();}catch(RuntimeException|InvalidArgumentException $e){return;}throw new RuntimeException('Invalid ECB input accepted');}
 $db=Database::connect(Storage::config());$s=new Settings($db);$r=new Records($db);
+$marketFields=\Quint\Admin\Registry::settings()['market-settings'][2];
+ecbCheck(isset($marketFields['enabled'],$marketFields['provider'],$marketFields['refresh_minutes'])&&!isset($marketFields['api_key'],$marketFields['license_confirmed']),'Market settings contain no external-provider credentials or licence toggles');
+ecbCheck(array_keys($marketFields['provider'][2])===['ecb'],'ECB is the only supported configured market source');
+ecbReject(fn()=>$s->save('market-settings',['enabled'=>'0','provider'=>'external']));
+ecbCheck(!is_file(dirname(__DIR__).'/app/Automation/MarketProvider.php'),'Removed third-party equity market provider file');
+
+
 $custom=$r->save('markets',0,['record_key'=>'custom-ecb-test','enabled'=>'1','data'=>['symbol'=>'CUSTOM','kind'=>'equity','region'=>'detail'],'t'=>array_fill_keys(['en','fr','de','nl'],['title'=>'Custom'])]);
 $s->save('market-settings',['enabled'=>'0','license_confirmed'=>'0'],['api_key'=>'1']);
 FreeMarketSetup::enable($db);FreeMarketSetup::enable($db);
-$settings=$s->get('market-settings');ecbCheck($settings['enabled']&&$settings['provider']==='ecb'&&$settings['api_key']===''&&!$settings['license_confirmed'],'Free activation without key or commercial license purchase');
+$settings=$s->get('market-settings');ecbCheck($settings['enabled']&&$settings['provider']==='ecb'&&!array_key_exists('api_key',$settings)&&!array_key_exists('license_confirmed',$settings),'Free activation without key or commercial license purchase');
 ecbCheck($r->get('markets',$custom)['payload']['symbol']==='CUSTOM','Custom instrument overwritten');
 ecbCheck($r->byKey('markets','hero-sp500')['payload']['symbol']==='EUR/USD','Starter migration failed');
 $xml='<gesmes:Envelope xmlns:gesmes="http://www.gesmes.org/xml/2002-08-01" xmlns="http://www.ecb.int/vocabulary/2002-08-01/eurofxref"><Cube>';
@@ -43,6 +50,7 @@ $auto=new \Quint\Jobs\Scheduler($db,['markets.refresh'=>fn()=>MarketJob::run($db
 ecbCheck($auto->run()===0&&$http->calls===1&&$db->query("SELECT last_status FROM scheduled_jobs WHERE job_key='markets.refresh'")->fetchColumn()==='success','Automatic refresh through scheduler');
 ecbCheck((new SiteData($db,'en'))->markets('detail')[0]['quote']===null,'Unsupported custom instrument falsely quoted');
 $db->exec('DELETE FROM automation_cache');$http->fail=true;ecbReject(fn()=>MarketJob::refreshEcb($db,$http));
+ecbCheck((int)$db->query("SELECT COUNT(*) FROM automation_events WHERE component='markets' AND event_code='fetch_failed'")->fetchColumn()>0,'ECB provider failure is persisted');
 ecbCheck((new SiteData($db,'en'))->markets('hero')[0]['quote']!==null,'Last good ECB rate lost');
 $db->exec("UPDATE market_snapshots SET observed_at=UTC_TIMESTAMP()-INTERVAL 8 DAY WHERE source_name='ECB statistics'");
 ecbCheck((new SiteData($db,'en'))->markets('hero')[0]['quote']===null,'Expired ECB rate visible');

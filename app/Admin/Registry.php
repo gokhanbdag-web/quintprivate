@@ -70,7 +70,7 @@ final class Registry
                 'enabled'=>['Automatic news enabled','bool',0],'visitor_scheduler'=>['Automatic news import on site visits (no cron required)','bool',0],'interval'=>['Fetch interval in minutes','number',15,1440,60],'auto_publish'=>['Publish completed translations automatically','bool',0],
             ]],
             'market-settings'=>['Financial data settings','settings.manage',[
-                'enabled'=>['Market data enabled','bool',0],'provider'=>['Provider identifier (ecb or twelve-data)','text'],'api_key'=>['API key (Twelve Data only)','secret'],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,15],'license_confirmed'=>['Twelve Data display license confirmed','bool',0],
+                'enabled'=>['Market data enabled','bool',0],'provider'=>['Free data source','select',['ecb'=>'ECB reference rates']],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,60],
             ]],
             'european-markets'=>['European equity markets','settings.manage',[
                 'enabled'=>['Enable free TradingView display widgets','bool',0],
