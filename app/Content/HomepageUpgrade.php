@@ -16,8 +16,9 @@ final class HomepageUpgrade
         // A bare Core installation has no published site content yet.
         if (!$db->query("SELECT 1 FROM admin_records WHERE section='blocks' LIMIT 1")->fetchColumn()) { return; }
 
-        $actor = $_SESSION['uid'] ?? null;
-        unset($_SESSION['uid']);
+        $hasSession = isset($_SESSION) && is_array($_SESSION);
+        $actor = $hasSession ? ($_SESSION['uid'] ?? null) : null;
+        if ($hasSession) { unset($_SESSION['uid']); }
         $db->beginTransaction();
         try {
             $db->query('SELECT id FROM roles ORDER BY id FOR UPDATE')->fetchAll();
@@ -30,7 +31,7 @@ final class HomepageUpgrade
             if ($db->inTransaction()) { $db->rollBack(); }
             throw $error;
         } finally {
-            if ($actor !== null) { $_SESSION['uid'] = $actor; }
+            if ($hasSession && $actor !== null) { $_SESSION['uid'] = $actor; }
         }
     }
 
