@@ -19,7 +19,7 @@ ecbCheck(!is_file(dirname(__DIR__).'/app/Automation/MarketProvider.php'),'Remove
 $custom=$r->save('markets',0,['record_key'=>'custom-ecb-test','enabled'=>'1','data'=>['symbol'=>'CUSTOM','kind'=>'equity','region'=>'detail'],'t'=>array_fill_keys(['en','fr','de','nl'],['title'=>'Custom'])]);
 $s->save('market-settings',['enabled'=>'0','license_confirmed'=>'0'],['api_key'=>'1']);
 FreeMarketSetup::enable($db);FreeMarketSetup::enable($db);
-$settings=$s->get('market-settings');ecbCheck($settings['enabled']&&$settings['provider']==='ecb'&&$settings['api_key']===''&&!$settings['license_confirmed'],'Free activation without key or commercial license purchase');
+$settings=$s->get('market-settings');ecbCheck($settings['enabled']&&$settings['provider']==='ecb'&&!array_key_exists('api_key',$settings)&&!array_key_exists('license_confirmed',$settings),'Free activation without key or commercial license purchase');
 ecbCheck($r->get('markets',$custom)['payload']['symbol']==='CUSTOM','Custom instrument overwritten');
 ecbCheck($r->byKey('markets','hero-sp500')['payload']['symbol']==='EUR/USD','Starter migration failed');
 $xml='<gesmes:Envelope xmlns:gesmes="http://www.gesmes.org/xml/2002-08-01" xmlns="http://www.ecb.int/vocabulary/2002-08-01/eurofxref"><Cube>';
