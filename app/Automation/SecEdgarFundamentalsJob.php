@@ -8,7 +8,7 @@ final class SecEdgarFundamentalsJob
 {
     public static function run(PDO $db, ?Transport $transport = null): void
     {
-        $rows=$db->query("SELECT payload FROM admin_records WHERE section='sec-issuers' AND enabled=1 ORDER BY id LIMIT 20")->fetchAll();
+        $rows=$db->query("SELECT payload FROM admin_records WHERE section='sec-issuers' AND enabled=1 ORDER BY id")->fetchAll();
         if(!$rows){Events::log($db,'sec-edgar','no_enabled_mappings');return;}
         $provider=new SecEdgarCompanyFacts($transport??new HttpClient());$failures=0;$updated=0;
         $catalog=\Quint\Content\EuropeanMarkets::researchCatalog();
