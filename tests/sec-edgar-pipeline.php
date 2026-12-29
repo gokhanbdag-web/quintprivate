@@ -51,7 +51,7 @@ $badMap=$mapping;$badMap['record_key']='ci-sec-mapping-mismatch';$badMap['data']
 $failed=false;try{SecEdgarFundamentalsJob::run($db,$transport);}catch(RuntimeException $e){$failed=$e->getMessage()==='sec_fundamentals_refresh_failed';}
 secPipelineCheck($failed,'Issuer identity mismatch did not fail the job safely');
 
-$catalog=\\Quint\\Content\\EuropeanMarkets::researchCatalog();$usedSymbols=[];
+$catalog=\Quint\Content\EuropeanMarkets::researchCatalog();$usedSymbols=[];
 foreach($db->query("SELECT payload FROM admin_records WHERE section='sec-issuers'")->fetchAll(PDO::FETCH_COLUMN) as $payload){$data=json_decode($payload,true,512,JSON_THROW_ON_ERROR);if(!empty($data['symbol'])){$usedSymbols[]=$data['symbol'];}}
 $availableSymbols=array_values(array_diff(array_keys($catalog),$usedSymbols));secPipelineCheck(count($availableSymbols)>=21,'Not enough unused catalogue symbols for the 21-mapping pagination regression');
 $priorEnabled=$db->query("SELECT id FROM admin_records WHERE section='sec-issuers' AND enabled=1")->fetchAll(PDO::FETCH_COLUMN);
