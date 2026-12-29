@@ -22,6 +22,7 @@ try{
     }elseif($market['provider']!=='ecb'){
         $settings->save('market-settings',['enabled'=>'0','provider'=>'ecb']);
     }
+    \Quint\Automation\SecIssuerMappingSeed::run($db);
     \Quint\Automation\Setup::sync($db);
     echo "Schema and scheduled tasks ready.\n";
 }catch(Throwable $e){fwrite(STDERR,"Migration failed.\n");exit(1);}

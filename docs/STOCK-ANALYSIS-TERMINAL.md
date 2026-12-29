@@ -47,3 +47,22 @@ To add coverage, an administrator must review the SEC issuer identity and listin
 ## Release and database migration
 
 A Git pull updates application files only; it does not run SQL. After taking a database backup and deploying the reviewed release, run `php bin/migrate-admin.php` from the application directory. This command reapplies idempotent `CREATE TABLE IF NOT EXISTS` schema definitions and synchronizes scheduled jobs. It is safe to run again, but it is not run automatically by `git pull` or public page requests. Keep the previous release and database backup until smoke tests pass. The new `sec_company_facts` table is created by this migration; existing content and manual fundamentals records are not overwritten.
+
+## Public European price-source review (29 December 2026)
+
+The source review does not authorize a public quote adapter by itself:
+
+| Venue/source | Confirmed access | Public display / redistribution decision |
+|---|---|---|
+| Euronext delayed trades | MiFID II trade files are published at least 15 minutes late and are free to access for use. | The current delayed-trade terms prohibit copying/further dissemination unless specifically authorized. Euronext also says free delayed-data use is for internal purposes; public website redistribution needs the applicable licence/approval. Not enabled as a public feed. |
+| Deutsche Börse Group delayed data | Free 15-minute delayed pre-/post-trade files, updated once per minute, available as JSON downloads. | Data Usage Declaration is mandatory for API/feed subscribers; prior approval and applicable licensing are required for onward dissemination. Do not treat free download as a public-display licence. |
+| SIX Swiss Exchange | Daily closing-price download files are published for Swiss securities. | The reviewed public page does not establish a general right to republish the data on QuintPrivate. Keep disabled until the current usage terms are verified in writing. |
+
+Primary references:
+- Euronext delayed trade files and terms: https://marketdata.euronext.com/data-reporting-service/trades-file
+- Euronext market-data fees and redistribution policy: https://www.euronext.com/en/data/real-time-data/pricing-specs-agreements/market-data-pricing-policies
+- Deutsche Börse delayed data: https://mds.deutsche-boerse.com/mds-en/real-time-data/Delayed-data
+- Deutsche Börse Data Usage Declaration: https://www.mds.deutsche-boerse.com/mds-en/real-time-data/Data-Usage-Declaration-2127122
+- SIX historical prices: https://www.six-group.com/en/market-data/statistics/historical-prices.html
+
+Result: no unauthenticated, zero-cost source was confirmed to grant QuintPrivate blanket public redistribution for all 796 listings. Therefore no price feed is fabricated or silently activated. A public price adapter remains gated on written usage rights and a venue-by-venue ISIN + MIC coverage map.
