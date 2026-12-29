@@ -35,3 +35,15 @@ The follow-up provider work must add a per-listing market-data service with:
 - separate adapters for licensed Level 2 order-book sources.
 
 The public page should not block on slow third-party requests; cache refreshes belong in the internal scheduler. A source outage must preserve the last valid snapshot with its original timestamp and mark it stale, not replace it with a guessed value.
+
+## SEC issuer fundamentals pipeline
+
+SEC Company Facts are refreshed only for explicit, reviewed mappings in Admin → SEC issuer mappings. Each enabled mapping must contain a validated European catalogue symbol, a zero-padded 10-digit CIK, the exact issuer name returned by SEC Company Facts, and an HTTPS evidence URL confirming the listing-to-issuer relationship. The job rejects an issuer-name mismatch; it never guesses a CIK from a ticker or fuzzy company-name search.
+
+The scheduled job is `sec.fundamentals` (daily; enabled only while at least one mapping is enabled). It stores parsed facts and provenance in `sec_company_facts`, preserves a newer filing if a stale response arrives, and exposes validated SEC fields on the matching stock page. SEC financial facts are not share prices, valuation multiples, dividends, or order-book data. The public page shows the filing date and form per metric.
+
+To add coverage, an administrator must review the SEC issuer identity and listing relationship, then create one mapping per European listing. Do not add a mapping based only on a matching ticker.
+
+## Release and database migration
+
+A Git pull updates application files only; it does not run SQL. After taking a database backup and deploying the reviewed release, run `php bin/migrate-admin.php` from the application directory. This command reapplies idempotent `CREATE TABLE IF NOT EXISTS` schema definitions and synchronizes scheduled jobs. It is safe to run again, but it is not run automatically by `git pull` or public page requests. Keep the previous release and database backup until smoke tests pass. The new `sec_company_facts` table is created by this migration; existing content and manual fundamentals records are not overwritten.

@@ -117,6 +117,20 @@ CREATE TABLE IF NOT EXISTS market_snapshots (
  series_json MEDIUMTEXT NOT NULL,
  FOREIGN KEY(record_id) REFERENCES admin_records(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS sec_company_facts (
+ symbol VARCHAR(40) PRIMARY KEY,
+ cik CHAR(10) NOT NULL,
+ issuer_name VARCHAR(255) NOT NULL,
+ as_of DATE NULL,
+ fetched_at DATETIME NOT NULL,
+ source_name VARCHAR(120) NOT NULL,
+ source_url VARCHAR(512) NOT NULL,
+ mapping_source_url VARCHAR(2048) NOT NULL,
+ facts_json MEDIUMTEXT NOT NULL,
+ INDEX(cik),
+ INDEX(as_of)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS inquiry_notifications (
  inquiry_id BIGINT UNSIGNED PRIMARY KEY,
  attempts INT UNSIGNED NOT NULL DEFAULT 0,
