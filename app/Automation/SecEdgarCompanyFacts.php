@@ -17,20 +17,33 @@ final class SecEdgarCompanyFacts
     public static function tickerIndex(string $json):array
     {
         if(strlen($json)>2097152){throw new \RuntimeException('sec_ticker_index_too_large');}
-        $rows=json_decode($json,true,512,JSON_THROW_ON_ERROR);
+        $document=json_decode($json,true,512,JSON_THROW_ON_ERROR);
+        if(!is_array($document)){throw new \RuntimeException('sec_ticker_index_invalid');}
+        if(isset($document['fields'],$document['data'])&&is_array($document['fields'])&&is_array($document['data'])){
+            $fields=array_map(static fn($v)=>strtolower(trim((string)$v)),$document['fields']);
+            $positions=[];
+            foreach(['cik','name','ticker','exchange'] as $required){
+                $position=array_search($required,$fields,true);
+                if($position===false){throw new \RuntimeException('sec_ticker_index_invalid');}
+                $positions[$required]=$position;
+            }
+            $rows=[];
+            foreach($document['data'] as $values){
+                if(!is_array($values)||count($values)!==count($fields)){continue;}
+                $rows[]=['cik'=>$values[$positions['cik']],'name'=>$values[$positions['name']],
+                    'ticker'=>$values[$positions['ticker']],'exchange'=>$values[$positions['exchange']]];
+            }
+        }else{$rows=$document;}
         if(!is_array($rows)||count($rows)<1||count($rows)>50000){throw new \RuntimeException('sec_ticker_index_invalid');}
-        $out=[];
-        $ambiguous=[];
+        $out=[];$ambiguous=[];
         foreach($rows as $row){
             if(!is_array($row)||!isset($row['ticker'])||(!isset($row['cik_str'])&&!isset($row['cik']))||
                 !is_string($row['ticker'])||!preg_match('/^[A-Z][A-Z0-9.\-]{0,14}$/D',strtoupper($row['ticker']))){continue;}
-            $rawCik=$row['cik_str']??$row['cik'];
-            $name=$row['title']??$row['name']??null;
+            $rawCik=$row['cik_str']??$row['cik'];$name=$row['title']??$row['name']??null;
             $exchange=trim((string)($row['exchange']??''));
             if((!is_int($rawCik)&&(!is_string($rawCik)||!ctype_digit($rawCik)))||(int)$rawCik<1||
                 !is_string($name)||trim($name)===''||strlen($exchange)>100||preg_match('/[\x00-\x1F\x7F]/',$exchange)){continue;}
-            $ticker=strtoupper($row['ticker']);
-            $key=$exchange!==''?strtoupper($exchange).'|'.$ticker:$ticker;
+            $ticker=strtoupper($row['ticker']);$key=$exchange!==''?strtoupper($exchange).'|'.$ticker:$ticker;
             if(isset($ambiguous[$key])){continue;}
             $entry=['ticker'=>$ticker,'cik'=>sprintf('%010d',(int)$rawCik),'name'=>trim($name),'exchange'=>$exchange];
             if(isset($out[$key])&&$out[$key]['cik']!==$entry['cik']){unset($out[$key]);$ambiguous[$key]=true;continue;}
