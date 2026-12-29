@@ -128,6 +128,7 @@ expect "$(status "$base/")" 200
 php tests/news-web.php verify
 php tests/news-web.php cleanup
 php tests/ecb.php
+php tests/sec-edgar.php
 php tests/european-security-master.php
 php bin/migrate-admin.php
 php bin/migrate-admin.php
