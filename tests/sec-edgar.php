@@ -14,10 +14,11 @@ $index=SecEdgarCompanyFacts::tickerIndex(json_encode([
   [0,'Invalid CIK','BAD','Nasdaq'],
   [320193,'Invalid ticker','bad ticker','Nasdaq'],
   [1318605,'Tesla, Inc.','TSLA','Nasdaq'],
-  [1321655,'Palantir Technologies Inc.','PLTR','Nasdaq']
+  [1321655,'Palantir Technologies Inc.','PLTR','Nasdaq'],
+  [1234567,'Numeric-leading ticker Inc.','1ST','NYSE']
  ]
 ],JSON_THROW_ON_ERROR));
-secCheck($index['NASDAQ|AAPL']['cik']==='0000320193'&&$index['NASDAQ|META']['name']==='Meta Platforms, Inc.'&&$index['NYSE|AAPL']['cik']==='0000320193'&&$index['NASDAQ|TSLA']['name']==='Tesla, Inc.'&&$index['NASDAQ|PLTR']['name']==='Palantir Technologies Inc.','SEC ticker index normalization');
+secCheck($index['NASDAQ|AAPL']['cik']==='0000320193'&&$index['NASDAQ|META']['name']==='Meta Platforms, Inc.'&&$index['NYSE|AAPL']['cik']==='0000320193'&&$index['NASDAQ|TSLA']['name']==='Tesla, Inc.'&&$index['NASDAQ|PLTR']['name']==='Palantir Technologies Inc.'&&$index['NYSE|1ST']['ticker']==='1ST','SEC ticker index normalization');
 secReject(fn()=>SecEdgarCompanyFacts::tickerIndex('[]'),'Empty SEC ticker index accepted');
 $fact=static fn(float $value,string $start,string $end,string $filed,string $form):array=>['val'=>$value,'start'=>$start,'end'=>$end,'filed'=>$filed,'form'=>$form];
 $doc=['entityName'=>'Apple Inc.','facts'=>['us-gaap'=>[
