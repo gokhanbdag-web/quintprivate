@@ -46,7 +46,7 @@ foreach(['en','fr','de','nl'] as $l){
     ecbCheck(strpos($html,'<polyline')!==false&&strpos($html,'ECB statistics')!==false&&strpos($html,'1.0855')!==false&&strpos($html,' UTC')===false,'Rendered daily chart '.$l);
 }
 $db->exec("UPDATE scheduled_jobs SET next_run=UTC_TIMESTAMP() WHERE job_key='markets.refresh'");
-$auto=new \Quint\Jobs\Scheduler($db,['markets.refresh'=>fn()=>MarketJob::run($db,$http),'maintenance.cleanup'=>static function():void{},'inquiries.notify'=>static function():void{}]);
+$auto=new \Quint\Jobs\Scheduler($db,['markets.refresh'=>fn()=>MarketJob::run($db,$http),'maintenance.cleanup'=>static function():void{},'inquiries.notify'=>static function():void{},'sec.fundamentals'=>static function():void{}]);
 ecbCheck($auto->run()===0&&$http->calls===1&&$db->query("SELECT last_status FROM scheduled_jobs WHERE job_key='markets.refresh'")->fetchColumn()==='success','Automatic refresh through scheduler');
 ecbCheck((new SiteData($db,'en'))->markets('detail')[0]['quote']===null,'Unsupported custom instrument falsely quoted');
 $db->exec('DELETE FROM automation_cache');$http->fail=true;ecbReject(fn()=>MarketJob::refreshEcb($db,$http));
