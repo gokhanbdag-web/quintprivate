@@ -10,13 +10,14 @@ final class SecEdgarCompanyFacts
 {
     public const TICKERS_URL='https://www.sec.gov/files/company_tickers.json';
     public const FACTS_URL='https://data.sec.gov/api/xbrl/companyfacts/CIK';
+    public const DEFAULT_CONTACT_EMAIL='quintprivateequity@gmail.com';
     private Transport $http;
     private ?string $contactEmail;
 
     public function __construct(?Transport $http=null,?string $contactEmail=null)
     {
         $this->http=$http??new HttpClient();
-        $email=$contactEmail??(getenv('QUINT_SEC_CONTACT_EMAIL')?:null);
+        $email=$contactEmail??(getenv('QUINT_SEC_CONTACT_EMAIL')?:self::DEFAULT_CONTACT_EMAIL);
         $this->contactEmail=is_string($email)&&filter_var($email,FILTER_VALIDATE_EMAIL)?$email:null;
     }
 
