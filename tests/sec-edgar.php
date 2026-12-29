@@ -47,6 +47,17 @@ $ifrs=['entityName'=>'Example SE','facts'=>['ifrs-full'=>[
 $ifrsParsed=SecEdgarCompanyFacts::parse(json_encode($ifrs,JSON_THROW_ON_ERROR),'0000123456');
 secCheck($ifrsParsed['revenue']['value']===250000000.0&&$ifrsParsed['revenue']['taxonomy']==='ifrs-full'&&$ifrsParsed['free_cash_flow']['value']===38000000.0,'IFRS issuer facts and period-matched free cash flow');
 
+
+$tickerHttp=new class implements Transport{
+ public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+  if($url!==SecEdgarCompanyFacts::TICKERS_URL||$body!==null||$maxBytes!==2097152||
+   !in_array('User-Agent: QuintPrivate/1.0 (https://quintprivate.com)',$headers,true)){throw new RuntimeException('Unexpected SEC ticker-index request');}
+  return json_encode([['cik'=>320193,'ticker'=>'AAPL','name'=>'Apple Inc.','exchange'=>'Nasdaq']],JSON_THROW_ON_ERROR);
+ }
+};
+$remoteIndex=(new SecEdgarCompanyFacts($tickerHttp))->fetchTickerIndex();
+secCheck(isset($remoteIndex['NASDAQ|AAPL']),'SEC exchange-aware ticker index fetched from official endpoint');
+
 $http=new class(json_encode($doc,JSON_THROW_ON_ERROR)) implements Transport{
  public array $calls=[];private string $body;
  public function __construct(string $body){$this->body=$body;}
