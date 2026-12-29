@@ -38,7 +38,7 @@ final class SecEdgarCompanyFacts
         $out=[];$ambiguous=[];
         foreach($rows as $row){
             if(!is_array($row)||!isset($row['ticker'])||(!isset($row['cik_str'])&&!isset($row['cik']))||
-                !is_string($row['ticker'])||!preg_match('/^[A-Z][A-Z0-9.\-]{0,14}$/D',strtoupper($row['ticker']))){continue;}
+                !is_string($row['ticker'])||!preg_match('/^[A-Z0-9][A-Z0-9.\-]{0,14}$/D',strtoupper($row['ticker']))){continue;}
             $rawCik=$row['cik_str']??$row['cik'];$name=$row['title']??$row['name']??null;
             $exchange=trim((string)($row['exchange']??''));
             if((!is_int($rawCik)&&(!is_string($rawCik)||!ctype_digit($rawCik)))||(int)$rawCik<1||
