@@ -10,9 +10,17 @@ final class SecEdgarCompanyFacts
 {
     public const TICKERS_URL='https://www.sec.gov/files/company_tickers_exchange.json';
     public const FACTS_URL='https://data.sec.gov/api/xbrl/companyfacts/CIK';
-    private Transport $http;
+    public const DEFAULT_CONTACT_EMAIL='quintprivateequity@gmail.com';
 
-    public function __construct(?Transport $http=null){$this->http=$http??new HttpClient();}
+    private Transport $http;
+    private ?string $contactEmail;
+
+    public function __construct(?Transport $http=null,?string $contactEmail=null)
+    {
+        $this->http=$http??new HttpClient();
+        $email=$contactEmail??(getenv('QUINT_SEC_CONTACT_EMAIL')?:self::DEFAULT_CONTACT_EMAIL);
+        $this->contactEmail=is_string($email)&&filter_var($email,FILTER_VALIDATE_EMAIL)?$email:null;
+    }
 
     public static function tickerIndex(string $json):array
     {
@@ -112,15 +120,17 @@ final class SecEdgarCompanyFacts
 
     public function fetchTickerIndex():array
     {
-        $json=$this->http->request(self::TICKERS_URL,['Accept: application/json','User-Agent: QuintPrivate/1.0 (https://quintprivate.com)'],null,2097152);
+        if($this->contactEmail===null){throw new \\RuntimeException('sec_contact_email_required');}
+        $json=$this->http->request(self::TICKERS_URL,['Accept: application/json','User-Agent: QuintPrivate Equity Research ('.$this->contactEmail.')'],null,2097152);
         return self::tickerIndex($json);
     }
 
     public function fetch(string $cik):array
     {
         if(!preg_match('/^\d{10}$/D',$cik)||$cik==='0000000000'){throw new \InvalidArgumentException('Invalid SEC CIK.');}
+        if($this->contactEmail===null){throw new \\RuntimeException('sec_contact_email_required');}
         $url=self::FACTS_URL.$cik.'.json';
-        $json=$this->http->request($url,['Accept: application/json','User-Agent: QuintPrivate/1.0 (https://quintprivate.com)'],null,12582912);
+        $json=$this->http->request($url,['Accept: application/json','User-Agent: QuintPrivate Equity Research ('.$this->contactEmail.')'],null,12582912);
         return self::parse($json,$cik);
     }
 }
