@@ -10,7 +10,7 @@
 <p>Last successful run (UTC): <?= $e((string)($data['last_news_success']?:'Not run')) ?>.</p>
 <?php if($data['news_run_notice']):
 $notice=$data['news_run_notice'];$result=$notice['status']; ?>
-<p data-news-output role="status" class="alert <?= $result==='success'?'alert-success':($result==='continuing'?'alert-info':'alert-warning') ?>"><?= $e(\\Quint\\Admin\\NewsNotice::message($notice)) ?> New imports this request: <?= (int)$notice['count'] ?>.</p>
+<p data-news-output role="status" class="alert <?= $result==='success'?'alert-success':($result==='continuing'?'alert-info':'alert-warning') ?>"><?= $e(\Quint\Admin\NewsNotice::message($notice)) ?> New imports this request: <?= (int)$notice['count'] ?>.</p>
 <?php else: ?><p data-news-output hidden role="status" class="alert alert-info"></p><?php endif; ?>
 <button type="button" hidden class="btn btn-outline-secondary mb-2" data-stop-news>Stop automatic continuation</button>
 <form method="post" action="/admin/automation"><input type="hidden" name="csrf" value="<?= $e($csrf) ?>"><button class="btn btn-primary" name="action" value="run-news" data-run-news>Run News Import Now</button> <a class="btn btn-outline-secondary" href="/admin/news-settings">News automation settings</a></form>
