@@ -20,3 +20,5 @@
 .stock-orderbook h4{font-size:1rem}.stock-orderbook p{margin:0;font-variant-numeric:tabular-nums}
 .stock-change{font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.stock-orderbook{grid-template-columns:1fr}.stock-terminal-panel{padding:1rem}}
+
+.qp-stock-entry{padding:.35rem 0;border-bottom:1px solid #e5eaf0}.qp-stock-entry .qp-stock{border-bottom:0}.qp-stock-detail{display:inline-block;margin:.15rem 0 .35rem 3.25rem;font-size:.78rem;font-weight:650;color:var(--navy);text-decoration:underline;text-underline-offset:3px}.qp-selected-profile{margin-top:1rem}
