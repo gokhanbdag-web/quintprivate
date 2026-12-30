@@ -122,10 +122,9 @@ final class SiteData
         $rows=$this->group('markets','region',$region);
         foreach($rows as &$row){
             $row['quote']=null;
-            $provider=$this->marketSettings['provider'];$ecb=$provider==='ecb';
-            if(!$this->marketSettings['enabled']||($ecb?!\Quint\Automation\EcbMarketProvider::supported($row['data']['symbol']):($provider!=='twelve-data'||!$this->marketSettings['license_confirmed']||$this->marketSettings['api_key']!=='configured'))){continue;}
+            if(!$this->marketSettings['enabled']||$this->marketSettings['provider']!=='ecb'||!\Quint\Automation\EcbMarketProvider::supported($row['data']['symbol'])){continue;}
             $q=$this->db->prepare('SELECT * FROM market_snapshots WHERE record_id=? AND observed_at<=UTC_TIMESTAMP() AND observed_at>=UTC_TIMESTAMP() - INTERVAL 7 DAY');$q->execute([$row['id']]);$quote=$q->fetch();
-            if(!$quote||$quote['source_name']!==($ecb?\Quint\Automation\EcbMarketProvider::SOURCE:'Twelve Data')||!filter_var($quote['source_url'],FILTER_VALIDATE_URL)||parse_url($quote['source_url'],PHP_URL_SCHEME)!=='https'||trim($quote['source_name'])===''||!preg_match('/^[A-Z]{3,12}$/D',$quote['currency'])){continue;}
+            if(!$quote||$quote['source_name']!==\Quint\Automation\EcbMarketProvider::SOURCE||!filter_var($quote['source_url'],FILTER_VALIDATE_URL)||parse_url($quote['source_url'],PHP_URL_SCHEME)!=='https'||trim($quote['source_name'])===''||!preg_match('/^[A-Z]{3,12}$/D',$quote['currency'])){continue;}
             $series=json_decode($quote['series_json'],true);
             if(!is_array($series)||count($series)<2||count($series)>1000){continue;}
             $last=0;$values=[];$valid=true;
@@ -134,8 +133,8 @@ final class SiteData
                 $last=$point['time'];$values[]=(float)$point['value'];
             }
             if(!$valid){continue;}
-            if($ecb&&($quote['currency']!==substr($row['data']['symbol'],4)||$quote['source_url']!==\Quint\Automation\EcbMarketProvider::URL)){continue;}
-            $quote['date_only']=$ecb;$quote['values']=$values;$row['quote']=$quote;
+            if($quote['currency']!==substr($row['data']['symbol'],4)||$quote['source_url']!==\Quint\Automation\EcbMarketProvider::URL){continue;}
+            $quote['date_only']=true;$quote['values']=$values;$row['quote']=$quote;
         }
         unset($row);return $rows;
     }
