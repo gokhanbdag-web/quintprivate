@@ -61,7 +61,7 @@ final class EuropeanDisclosureSources
 
     public static function forSymbol(string $symbol, ?string $venue = null): array
     {
-        if (!preg_match('/^[A-Z0-9]{4}:[A-Z0-9][A-Z0-9. -]{0,24}$/D', strtoupper(trim($symbol)))) {
+        if (!preg_match('/^(?:[A-Z0-9]{4}|EURONEXT|WIENERBORSE):[A-Z0-9][A-Z0-9. -]{0,24}$/D', strtoupper(trim($symbol)))) {
             return [];
         }
         $country = self::countryForSymbol($symbol, $venue);
