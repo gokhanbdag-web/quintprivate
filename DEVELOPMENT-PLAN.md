@@ -1,13 +1,13 @@
-# Four-session delivery plan
+# Development plan and current status
 
-One development PR; no merge into main until final acceptance and explicit authorization.
+**Current verified baseline (2026-12-30):** main `6f2df6843d81cda5d569c5f9744ea005a04cf8fb`; PR #52 merged; Main CI run [52737255010](https://github.com/gokhanbdag-web/quintprivate/actions/runs/52737255010) passed 12/12 jobs. The numbered four-session plan below is historical and has been superseded by the merged PR sequence. Do not restart those sessions or replay their commits. Use [docs/REPOSITORY-STATE.md](docs/REPOSITORY-STATE.md) as the current handoff and branch audit.
 
 1. Core: modular PHP 8.0–8.5, MySQL/MariaDB, secure installer, administrator authentication and role permissions, four-language routing and database content contracts, shared Bootstrap palette, CLI jobs, documentation and CI. Acceptance: green CI and security/integration verification.
 2. Administration: functional dashboard and CRUD for pages, localized blocks, menus/header/footer, identity/appearance, forms and requests, mail, news categories/RSS, translator and markets, SEO, users, audit logs. No editable content hardcoded.
 3. Frontend and content: approved navy/gold/white reference with chart hero, market strip, services, market overview, news, footer; responsive design, flag selector, English root and /fr/, /de/, /nl/ (Flemish); localized content, forms, SEO, sitemap, redirects. Import verified corporate content; do not publish unverified company, regulatory or performance claims.
 4. Automation and final QA: permitted RSS titles/summaries and source links, five unique stories/day, Azure Translator F0 three additional languages, quotas and retries, licensed actual market data with timestamps/cache, security and acceptance matrix, deployment docs. No paid fallback, investor accounts or payment systems.
 
-Current status: sessions 1–3 technical acceptance closed. Session 4 implementation verified 24/24 and screenshots reviewed; final upgrade/preflight follow-up and external production gates pending. No merge.
+Historical status note: this line described the original four-session phase before the later PR series. Current merged code and remaining gates are recorded at the top of this file and in docs/REPOSITORY-STATE.md.
 
 
 Core implementation verification: 24/24 successful CI jobs on `cb24651f718f202619225e2d5734e6f38e523790` (12 push + 12 pull request). [Push run](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48784985078) · [PR run](https://github.com/gokhanbdag-web/quintprivate/actions/runs/48784985692). The closing commit e7c19faa543a4d6c924402b045295f4f7ef23cae passed 24/24 before session 2. Production web server/TLS validation remains a deployment prerequisite.

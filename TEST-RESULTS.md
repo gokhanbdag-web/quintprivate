@@ -1,5 +1,15 @@
 # Test results
 
+## Current verified baseline — 2026-12-30
+
+- Main HEAD: `6f2df6843d81cda5d569c5f9744ea005a04cf8fb`.
+- PR #52 merged successfully.
+- Main CI run [52737255010](https://github.com/gokhanbdag-web/quintprivate/actions/runs/52737255010): **12/12 jobs successful**.
+- Latest PR #48 correction commit `67bc5c389a4039707b8fe67ced22b09e333f3c34` passed Push CI [52738932084](https://github.com/gokhanbdag-web/quintprivate/actions/runs/52738932084), but PR #48 remains unmergeable and is being superseded; see [repository state](docs/REPOSITORY-STATE.md).
+- CI covers the PHP/database matrix and browser acceptance, and the PHP 8.4/MySQL job also checks live ECB feed connectivity. It does not verify production hosting, SMTP delivery or licensed/paid provider access.
+
+## Historical session evidence
+
 Session 1 implementation commit: verified 24/24 successful. Closing commit e7c19faa543a4d6c924402b045295f4f7ef23cae verified 24/24 before session 2.
 
 Configured matrix: PHP 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 × MySQL 8 and MariaDB 10.11 = 12 jobs per event (push and pull_request).

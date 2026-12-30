@@ -1,6 +1,6 @@
 # Feature inventory
 
-Status: sessions 1–3 technical acceptance closed; session 4 implementation CI verified 24/24 and visual review completed; final migration/preflight follow-up CI and external release gates remain open.
+**Current verified baseline (2026-12-30):** main `6f2df6843d81cda5d569c5f9744ea005a04cf8fb`; PR #52 merged; Main CI run [52737255010](https://github.com/gokhanbdag-web/quintprivate/actions/runs/52737255010) passed 12/12 jobs. The current branch/PR disposition and remaining approval gates are tracked in [docs/REPOSITORY-STATE.md](docs/REPOSITORY-STATE.md). The historical session notes below are retained as history, not as current open-work claims.
 
 | Feature | Implementation status |
 |---|---|
@@ -21,7 +21,7 @@ Status: sessions 1–3 technical acceptance closed; session 4 implementation CI 
 | Brand identity, logo/favicon upload and palette/font settings | Implemented; session 2 closing CI passed |
 | News categories/articles, RSS sources and rights confirmation | Implemented; session 2 closing CI passed |
 | Azure F0 controls, encrypted secrets, quota bound and daily news limit | Implemented settings; live translation session 4 |
-| Market instruments, provider configuration and license gate | Implemented settings; live market integration session 4 |
+| Market instruments and source controls | ECB daily FX reference rates; European equity indices use isolated TradingView display widgets; no free real-time individual-equity quote feed is claimed |
 | Callback/contact inbox, status, deletion, configurable retention | Implemented admin; public forms session 3 |
 | SMTP settings, TLS-only test sender and localized email templates | Implemented; live credentialed SMTP test requires operator configuration |
 | Accounts, configurable role permissions, session revocation, audit | Implemented; session 2 closing CI passed |
@@ -34,8 +34,12 @@ Status: sessions 1–3 technical acceptance closed; session 4 implementation CI 
 | Canonical, hreflang, x-default, sitemap, robots, Open Graph and old page slug redirects | Implemented; session 3 closing CI passed |
 | RSS/Atom, persistent deduplication, max five/day, source rights gate and opt-in publication | Implemented; fixture CI passed, live approved feeds pending |
 | Azure F0 verification, key matching, atomic conservative quota and four-language translation | Implemented; fixture CI passed, real F0 account pending |
-| Twelve Data hourly historical snapshots, cache, source timestamps and expiry | Implemented; licensed live account and symbols pending |
-| Scheduler integration, bounded retries, automation events and status dashboard | Implemented; fixture CI passed |
+| ECB daily FX snapshots, cache, source timestamps and expiry | Implemented; date-only reference rates, not real-time equity prices |
+| Scheduler integration, bounded retries, automation events and status dashboard | Implemented; internal scheduler and manual admin news import are available; fixture CI passed |
+| SEC EDGAR issuer fundamentals (US-GAAP and IFRS), exchange-aware ticker identity and provenance | Implemented and merged; fundamentals only, not quotes or order-book data |
+| European equity security master with ISIN checksum and exchange MIC validation | Implemented and merged; licensing/coverage boundaries documented |
+| Investor research terminal, screener, issuer events, evidence discovery and virtual portfolio | Implemented and merged; sourced evidence and browser acceptance in CI |
+| MyMemory multilingual RSS translation | Implemented; live external quota/connectivity remains provider-dependent |
 | SMTP queue, TLS/public destination guard and retry events | Implemented; actual SMTP receipt pending |
 | Additive upgrade, preflight and deployment checklist | Implemented; production server pending |
 

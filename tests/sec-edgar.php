@@ -106,4 +106,9 @@ $defaultHttp=new class(json_encode($doc,JSON_THROW_ON_ERROR)) implements Transpo
 $default=(new SecEdgarCompanyFacts($defaultHttp))->fetch('0000320193');
 secCheck($default['issuer']==='Apple Inc.'&&count($defaultHttp->calls)===1,'SEC adapter configured default contact fetch contract');
 secReject(fn()=>(new SecEdgarCompanyFacts($http))->fetch('AAPL'),'Ticker accepted where CIK is required');
+$beforeInvalidContact=count($http->calls);
+$invalidContact=new SecEdgarCompanyFacts($http,'not-an-email');
+secReject(fn()=>$invalidContact->fetch('0000320193'),'Invalid SEC contact email accepted for company facts');
+secReject(fn()=>$invalidContact->fetchTickerIndex(),'Invalid SEC contact email accepted for ticker index');
+secCheck(count($http->calls)===$beforeInvalidContact,'SEC request sent with an invalid contact email');
 echo "SEC EDGAR acceptance passed: issuer index, CIK validation, XBRL period selection, sourced facts, derived free cash flow and transport contract\n";
