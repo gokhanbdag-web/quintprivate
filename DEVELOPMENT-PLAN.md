@@ -1,6 +1,6 @@
-# Four-session delivery plan
+# Development plan and current status
 
-One development PR; no merge into main until final acceptance and explicit authorization.
+**Current verified baseline (2026-12-30):** main `6f2df6843d81cda5d569c5f9744ea005a04cf8fb`; PR #52 merged; Main CI run [52737255010](https://github.com/gokhanbdag-web/quintprivate/actions/runs/52737255010) passed 12/12 jobs. The numbered four-session plan below is historical and has been superseded by the merged PR sequence. Do not restart those sessions or replay their commits. Use [docs/REPOSITORY-STATE.md](docs/REPOSITORY-STATE.md) as the current handoff and branch audit.
 
 1. Core: modular PHP 8.0–8.5, MySQL/MariaDB, secure installer, administrator authentication and role permissions, four-language routing and database content contracts, shared Bootstrap palette, CLI jobs, documentation and CI. Acceptance: green CI and security/integration verification.
 2. Administration: functional dashboard and CRUD for pages, localized blocks, menus/header/footer, identity/appearance, forms and requests, mail, news categories/RSS, translator and markets, SEO, users, audit logs. No editable content hardcoded.
