@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Quint\\Content;
+namespace Quint\Content;
 
 /**
  * Official European issuer-disclosure starting points.
