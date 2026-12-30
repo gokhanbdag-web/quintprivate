@@ -26,6 +26,11 @@ final class EuropeanDisclosureSources
             ['key'=>'nbb-consult','name'=>'National Bank of Belgium — Consult annual accounts','url'=>'https://www.nbb.be/en/central-balance-sheet-office/consultation-data/consult','kind'=>'annual_accounts','access'=>'free_individual_consultation','reuse'=>'no_mass_download','note'=>'Annual accounts can be consulted free in PDF, XBRL and CSV formats where available. NBB terms say Consult is not intended for systematic or mass consultation/download.'],
             ['key'=>'issuer-ir','name'=>'Issuer investor-relations website','url'=>'','kind'=>'issuer_primary','access'=>'public_issuer_site','reuse'=>'issuer_terms_review','note'=>'Use issuer-published annual reports, interim reports, results releases and presentations as primary evidence.']
         ],
+        'AT' => [
+            ['key'=>'oekb-oam-issuer-info','name'=>'OeKB — OAM Issuer Info','url'=>'https://issuerinfo.oekb.at/','kind'=>'regulated_reports','access'=>'free_public_no_login','reuse'=>'original_documents_source_review','note'=>'Austria\'s central OAM provides free public access without login to original regulated issuer information, including annual and half-year financial reports, ad-hoc disclosures, total voting rights and capital, major holdings and own-share transactions. Link to original documents; review terms before automated republication.'],
+            ['key'=>'wiener-borse-company-profile','name'=>'Wiener Börse — Company Profile','url'=>'https://www.wienerborse.at/en/knowledge/definitions-and-formulas/company-profile/','kind'=>'issuer_profile_and_reports','access'=>'public_exchange_issuer_information','reuse'=>'issuer_provided_content_review','note'=>'Issuer-provided profiles may include ISIN, listed nominal capital, share count, company descriptions, corporate calendar, annual and quarterly reports, corporate actions and voting-right changes. Availability varies by issuer and segment.'],
+            ['key'=>'issuer-ir','name'=>'Issuer investor-relations website','url'=>'','kind'=>'issuer_primary','access'=>'public_issuer_site','reuse'=>'issuer_terms_review','note'=>'Use issuer-published annual reports, interim reports, results releases and presentations as primary evidence.']
+        ],
         'EU' => [
             ['key'=>'esma-esef','name'=>'ESMA — ESEF corporate reporting requirements','url'=>'https://www.esma.europa.eu/issuer-disclosure/enforcement-corporate-reporting','kind'=>'reporting_standard','access'=>'public_guidance','reuse'=>'not_a_filing_feed','note'=>'Explains ESEF annual-report requirements. Find the actual filing through the issuer or its national Officially Appointed Mechanism (OAM).'],
             ['key'=>'issuer-ir','name'=>'Issuer investor-relations website','url'=>'','kind'=>'issuer_primary','access'=>'public_issuer_site','reuse'=>'issuer_terms_review','note'=>'Use the issuer-published annual report, interim report, results release and presentation as primary evidence.']
@@ -40,6 +45,7 @@ final class EuropeanDisclosureSources
                 'amsterdam' => 'NL',
                 'xetra' => 'DE',
                 'brussels' => 'BE',
+                'wien', 'vienna' => 'AT',
                 default => 'EU'
             };
         }
@@ -48,6 +54,7 @@ final class EuropeanDisclosureSources
             'XAMS' => 'NL',
             'XETR' => 'DE',
             'XBRU' => 'BE',
+            'XWBO' => 'AT',
             default => 'EU'
         };
     }
@@ -63,6 +70,6 @@ final class EuropeanDisclosureSources
 
     public static function countryPriority(): array
     {
-        return ['NL','DE','BE','EU'];
+        return ['NL','DE','BE','AT','EU'];
     }
 }
