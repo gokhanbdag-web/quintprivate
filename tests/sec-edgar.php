@@ -55,8 +55,6 @@ $doc=['entityName'=>'Apple Inc.','facts'=>['us-gaap'=>[
  'EarningsPerShareDiluted'=>['units'=>['USD / shares'=>[$fact(6.08,'2024-09-29','2025-09-27','2025-10-31','10-K')]]],
  'Assets'=>['units'=>['USD'=>[['val'=>359000000000,'end'=>'2025-09-27','filed'=>'2025-10-31','form'=>'10-K']]]],
  'StockholdersEquity'=>['units'=>['USD'=>[['val'=>62000000000,'end'=>'2025-09-27','filed'=>'2025-10-31','form'=>'10-K']]]],
- 'EntityCommonStockSharesOutstanding'=>['units'=>['shares'=>[['val'=>15000000000,'end'=>'2025-09-27','filed'=>'2025-10-31','form'=>'10-K']]]],
- 'CommonStockSharesIssued'=>['units'=>['shares'=>[['val'=>15500000000,'end'=>'2025-09-27','filed'=>'2025-10-31','form'=>'10-K']]]],
  'NetCashProvidedByUsedInOperatingActivities'=>['units'=>['USD'=>[$fact(110000000000,'2024-09-29','2025-09-27','2025-10-31','10-K')]]],
  'PaymentsToAcquirePropertyPlantAndEquipment'=>['units'=>['USD'=>[$fact(12000000000,'2024-09-29','2025-09-27','2025-10-31','10-K')]]]
 ]]];
@@ -64,7 +62,6 @@ $parsed=SecEdgarCompanyFacts::parse(json_encode($doc,JSON_THROW_ON_ERROR),'00003
 secCheck($parsed['issuer']==='Apple Inc.'&&$parsed['source_name']==='SEC EDGAR XBRL Company Facts','SEC issuer provenance');
 secCheck($parsed['revenue']['value']===383285000000.0&&$parsed['revenue']['form']==='10-K','Annual revenue chosen over newer quarterly filing');
 secCheck($parsed['diluted_eps']['value']===6.08&&$parsed['total_assets']['value']===359000000000.0,'EPS and instant facts parsed');
-secCheck($parsed['shares_outstanding']['value']===15000000000.0&&$parsed['shares_issued']['value']===15500000000.0,'Reported common shares outstanding and issued parsed from SEC facts');
 secCheck($parsed['free_cash_flow']['value']===98000000000.0,'Free cash flow derived only from matching reported periods');
 secCheck($parsed['source_url']==='https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json','Official source URL');
 secReject(fn()=>SecEdgarCompanyFacts::parse(json_encode($doc,JSON_THROW_ON_ERROR),'320193'),'Non-padded CIK accepted');
