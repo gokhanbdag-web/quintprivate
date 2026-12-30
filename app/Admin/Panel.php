@@ -94,7 +94,7 @@ final class Panel
         if($section==='automation'&&$action==='run-news'){
             Audit::log($this->db,'run','automation','rss.import');
             $uid=$_SESSION['uid']??null;$csrf=Http::post('csrf');$sid=session_id();
-            if(!is_string($uid)||$sid===''||!session_write_close()){throw new \RuntimeException('Cannot release session');}
+            if((!is_int($uid)&&!is_string($uid))||$sid===''||!session_write_close()){throw new \RuntimeException('Cannot release session');}
             try{
                 $before=(new \Quint\Automation\NewsImporter($this->db))->countToday();
                 $result=\Quint\Automation\NewsRunner::manual($this->db,null,$reason);
