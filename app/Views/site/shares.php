@@ -1,9 +1,9 @@
 <?php
-[$heading,$search,$venues,$apply,$empty,$prev,$next,$reset,$quote,$hint]=[
-'en'=>['European shares','Company or ticker','All markets','Search','No matching shares','Previous','Next','Reset','Chart','Select a company to put it first in the chart.'],
-'fr'=>['Actions européennes','Société ou symbole','Tous les marchés','Rechercher','Aucune action trouvée','Précédent','Suivant','Réinitialiser','Graphique','Sélectionnez une société pour afficher son cours en premier.'],
-'de'=>['Europäische Aktien','Unternehmen oder Kürzel','Alle Märkte','Suchen','Keine Treffer','Zurück','Weiter','Zurücksetzen','Chart','Wählen Sie ein Unternehmen, um seinen Kurs zuerst anzuzeigen.'],
-'nl'=>['Europese aandelen','Bedrijf of symbool','Alle markten','Zoeken','Geen aandelen gevonden','Vorige','Volgende','Herstellen','Grafiek','Kies een bedrijf om de koers als eerste te bekijken.']
+[$heading,$search,$venues,$apply,$empty,$prev,$next,$reset,$quote,$hint,$profileLabel]=[
+'en'=>['European shares','Company or ticker','All markets','Search','No matching shares','Previous','Next','Reset','Chart','Select a company to put it first in the chart.','Company profile'],
+'fr'=>['Actions européennes','Société ou symbole','Tous les marchés','Rechercher','Aucune action trouvée','Précédent','Suivant','Réinitialiser','Graphique','Sélectionnez une société pour afficher son cours en premier.','Profil de la société'],
+'de'=>['Europäische Aktien','Unternehmen oder Kürzel','Alle Märkte','Suchen','Keine Treffer','Zurück','Weiter','Zurücksetzen','Chart','Wählen Sie ein Unternehmen, um seinen Kurs zuerst anzuzeigen.','Unternehmensprofil'],
+'nl'=>['Europese aandelen','Bedrijf of symbool','Alle markten','Zoeken','Geen aandelen gevonden','Vorige','Volgende','Herstellen','Grafiek','Kies een bedrijf om de koers als eerste te bekijken.','Bedrijfsprofiel']
 ][$locale];
 $book=json_decode((string)file_get_contents(dirname(__DIR__,3).'/database/european-shares.json'),true,512,JSON_THROW_ON_ERROR);
 $param=static fn(string $k):string=>is_string($_GET[$k]??null)?trim(mb_substr($_GET[$k],0,100,'UTF-8')):'';
@@ -41,8 +41,8 @@ foreach($rows as $symbol=>$row){$quoteRows[$symbol]=$row[1];}
 <div>
 <?php if(!$count): ?><p role="status"><?= $e($empty) ?></p><?php endif; ?>
 <?php foreach($rows as $symbol=>[$ticker,$name,$city]): ?>
-<a class="qp-stock" <?= $chosen===$symbol?'aria-current="true"':'' ?> href="<?= $e($link($number,$symbol,'quotes')) ?>">
-<strong><?= $e((string)$ticker) ?></strong><span><?= $e($name) ?><small><?= $e($city) ?></small></span><span aria-hidden="true">↗</span></a>
+<div class="qp-stock-entry"><a class="qp-stock" <?= $chosen===$symbol?'aria-current="true"':'' ?> href="<?= $e($link($number,$symbol,'quotes')) ?>">
+<strong><?= $e((string)$ticker) ?></strong><span><?= $e($name) ?><small><?= $e($city) ?></small></span><span aria-hidden="true">⌄</span></a><a class="qp-stock-detail" href="<?= $e($site->pageUrl('stock-analysis').'?symbol='.rawurlencode($symbol)) ?>"><?= $e($profileLabel) ?> →</a></div>
 <?php endforeach; ?>
 <nav aria-label="<?= $e($heading) ?>" class="qp-pages">
 <?php if($number>1): ?><a rel="prev" href="<?= $e($link($number-1)) ?>">← <?= $e($prev) ?></a><?php endif; ?>
@@ -54,5 +54,5 @@ foreach($rows as $symbol=>$row){$quoteRows[$symbol]=$row[1];}
 <?php if($site->europeanMarkets['enabled']): ?><p><?= $e($hint) ?></p><?php endif; ?>
 <?php endif; ?>
 <?php $widgetKind='overview';require __DIR__.'/equity-widget.php'; ?>
-<?php if($chosen!==null): ?><a href="https://www.tradingview.com/symbols/<?= $e(rawurlencode(str_replace(':','-',$chosen))) ?>/" rel="noopener noreferrer"><?= $e($quote.' · '.$chosen) ?> ↗</a><?php endif; ?>
+<?php if($chosen!==null): ?><a class="qp-stock-detail qp-selected-profile" href="<?= $e($site->pageUrl('stock-analysis').'?symbol='.rawurlencode($chosen)) ?>"><?= $e($profileLabel) ?> · <?= $e($chosen) ?> →</a><?php endif; ?>
 </div></div></section>
