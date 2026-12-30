@@ -57,7 +57,7 @@ secCheck($ifrsParsed['revenue']['value']===250000000.0&&$ifrsParsed['revenue']['
 $tickerHttp=new class implements Transport{
  public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
   if($url!==SecEdgarCompanyFacts::TICKERS_URL||$body!==null||$maxBytes!==2097152||
-   !in_array('User-Agent: QuintPrivate/1.0 (https://quintprivate.com)',$headers,true)){throw new RuntimeException('Unexpected SEC ticker-index request');}
+   !in_array('User-Agent: QuintPrivate Equity Research (quintprivateequity@gmail.com)',$headers,true)){throw new RuntimeException('Unexpected SEC ticker-index request');}
   return json_encode(['fields'=>['cik','name','ticker','exchange'],'data'=>[[320193,'Apple Inc.','AAPL','Nasdaq']]],JSON_THROW_ON_ERROR);
  }
 };
@@ -69,11 +69,18 @@ $http=new class(json_encode($doc,JSON_THROW_ON_ERROR)) implements Transport{
  public function __construct(string $body){$this->body=$body;}
  public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
   $this->calls[]=[$url,$headers,$maxBytes];
-  if($url!==SecEdgarCompanyFacts::FACTS_URL.'0000320193.json'||$body!==null||$maxBytes!==12582912||!in_array('User-Agent: QuintPrivate/1.0 (https://quintprivate.com)',$headers,true)){throw new RuntimeException('Unexpected SEC request contract');}
+  if($url!==SecEdgarCompanyFacts::FACTS_URL.'0000320193.json'||$body!==null||$maxBytes!==12582912||!in_array('User-Agent: QuintPrivate Equity Research (quintprivateequity@gmail.com)',$headers,true)){throw new RuntimeException('Unexpected SEC request contract');}
   return $this->body;
  }
 };
 $live=(new SecEdgarCompanyFacts($http))->fetch('0000320193');
 secCheck($live['issuer']==='Apple Inc.'&&count($http->calls)===1,'SEC adapter fetch contract');
 secReject(fn()=>(new SecEdgarCompanyFacts($http))->fetch('AAPL'),'Ticker accepted where CIK is required');
+$callsBefore=count($http->calls);
+$invalidContact=new SecEdgarCompanyFacts($http,'not-an-email');
+secReject(fn()=>$invalidContact->fetch('0000320193'),'Invalid SEC contact email was accepted');
+secReject(fn()=>$invalidContact->fetchTickerIndex(),'Invalid SEC contact email was accepted for ticker index');
+secCheck(count($http->calls)===$callsBefore,'SEC requests were sent without a valid contact email');
+$customContact=new SecEdgarCompanyFacts($http,'research@example.test');
+secCheck($customContact instanceof SecEdgarCompanyFacts,'Explicit SEC contact email accepted');
 echo "SEC EDGAR acceptance passed: issuer index, CIK validation, XBRL period selection, sourced facts, derived free cash flow and transport contract\n";
