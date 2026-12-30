@@ -25,14 +25,13 @@ $exchangeIndex=SecEdgarCompanyFacts::tickerIndex(json_encode([
  ]
 ],JSON_THROW_ON_ERROR));
 secCheck($exchangeIndex['NASDAQ|AAPL']['cik']==='0000320193'&&$exchangeIndex['NYSE|AAPL']['cik']==='0000320193'&&$exchangeIndex['NYSE|1ST']['ticker']==='1ST','Exchange-qualified ticker identity and numeric-leading symbol');
-$conflictingIndex=SecEdgarCompanyFacts::tickerIndex(json_encode([
+secReject(fn()=>SecEdgarCompanyFacts::tickerIndex(json_encode([
  'fields'=>['cik','name','ticker','exchange'],
  'data'=>[
   [320193,'Apple Inc.','AAPL','Nasdaq'],
   [1234568,'Conflicting issuer Inc.','AAPL','Nasdaq']
  ]
-],JSON_THROW_ON_ERROR));
-secCheck(!isset($conflictingIndex['NASDAQ|AAPL']),'Conflicting issuer mapping rejected');
+],JSON_THROW_ON_ERROR)),'Fully ambiguous SEC ticker index accepted');
 // The official columnar exchange index is fetched with the configured identifying contact.
 $tickerHttp=new class implements Transport{
  public array $calls=[];
