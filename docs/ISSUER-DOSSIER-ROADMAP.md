@@ -14,11 +14,12 @@ This work continues the existing investor-platform implementation. It must not r
 
 ## Geographic priority and source strategy
 
-This is a European issuer platform, not a US/Nasdaq-first product. The first coverage tier is:
+This is a European issuer platform, not a US/Nasdaq-first product. The four mandatory core markets are equal-priority coverage: Netherlands, Germany, Belgium and Austria. The first coverage tier is:
 1. Netherlands — Euronext Amsterdam (XAMS), AFM financial-reporting register, AFM substantial-holdings register and issuer investor-relations reports.
 2. Germany — Xetra (XETR), Unternehmensregister public company disclosures and issuer investor-relations reports. Paid deposited-statement retrieval and CAPTCHA-protected flows are excluded.
 3. Belgium — Euronext Brussels (XBRU), FSMA STORI regulated disclosures and National Bank of Belgium Consult annual accounts. NBB Consult is for individual consultation, not systematic or mass downloading.
-4. Remaining European venues — issuer primary websites and national OAMs, using ESMA ESEF guidance as the common reporting framework.
+4. Austria — Wiener Börse (Vienna/Wien), OeKB OAM Issuer Info as the central official storage mechanism and Wiener Börse company profiles, corporate calendars, reports and corporate actions.
+5. Remaining European venues — issuer primary websites and national OAMs, using ESMA ESEF guidance as the common reporting framework.
 
 SEC EDGAR remains an optional supplemental source only for a European listing whose issuer also has a verified SEC filing identity. It is not the default company profile, financial-data, ownership, or coverage pipeline and does not determine European market priorities.
 
@@ -28,7 +29,7 @@ Free-to-view is not the same as a right to bulk-download or republish. Source ad
 
 | Session | Deliverable | Acceptance |
 |---|---|---|
-| 1 | Per-listing company profile and internal navigation; Netherlands, Germany and Belgium official filing-source map; source-backed company identity, industry, headquarters, website, description and reported capital fields. | Every catalogue listing opens its own QuintPrivate page; XAMS/XETR/XBRU pages show the correct official national sources and access/reuse limits. |
+| 1 | Per-listing company profile and internal navigation; Netherlands, Germany and Belgium official filing-source map; source-backed company identity, industry, headquarters, website, description and reported capital fields. | Every catalogue listing opens its own QuintPrivate page; XAMS/XETR/XBRU/Wiener Börse pages show the correct official national sources and access/reuse limits. |
 | 2 | Capital structure and financial statements from free public regulatory filings and issuer annual/interim reports. | Share capital, issued/outstanding shares, equity, debt and financial periods retain exact source and filing dates; no ticker-only issuer matching. |
 | 3 | Investments and projects: official issuer announcements, annual reports, investor presentations and public project disclosures. | Each project has issuer, description, status/date where reported, primary-source URL and last-checked timestamp. |
 | 4 | Per-issuer current news from public RSS/Atom feeds and issuer newsrooms, using the existing internal scheduler and manual import. | Exact issuer/ticker association, deduplication, publication time, original link and source policy; no unauthorized full-text republication. |
