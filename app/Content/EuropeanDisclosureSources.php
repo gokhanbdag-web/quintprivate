@@ -32,8 +32,17 @@ final class EuropeanDisclosureSources
         ]
     ];
 
-    public static function countryForSymbol(string $symbol): string
+    public static function countryForSymbol(string $symbol, ?string $venue = null): string
     {
+        $venue = strtolower(trim((string) $venue));
+        if ($venue !== '') {
+            return match ($venue) {
+                'amsterdam' => 'NL',
+                'xetra' => 'DE',
+                'brussels' => 'BE',
+                default => 'EU'
+            };
+        }
         $mic = strtoupper(trim(explode(':', $symbol, 2)[0] ?? ''));
         return match ($mic) {
             'XAMS' => 'NL',
@@ -43,12 +52,12 @@ final class EuropeanDisclosureSources
         };
     }
 
-    public static function forSymbol(string $symbol): array
+    public static function forSymbol(string $symbol, ?string $venue = null): array
     {
         if (!preg_match('/^[A-Z0-9]{4}:[A-Z0-9][A-Z0-9. -]{0,24}$/D', strtoupper(trim($symbol)))) {
             return [];
         }
-        $country = self::countryForSymbol($symbol);
+        $country = self::countryForSymbol($symbol, $venue);
         return self::SOURCES[$country];
     }
 
