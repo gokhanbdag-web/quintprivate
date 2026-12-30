@@ -12,5 +12,7 @@ final class Setup
         $q->execute(['rss.import',(int)$news['interval']*60,(int)$news['enabled']]);
         $q->execute(['markets.refresh',(int)$market['refresh_minutes']*60,(int)$market['enabled']]);
         $q->execute(['inquiries.notify',60,1]);
+        $mappings=(int)$db->query("SELECT COUNT(*) FROM admin_records WHERE section='sec-issuers' AND enabled=1")->fetchColumn();
+        $q->execute(['sec.fundamentals',86400,$mappings>0?1:0]);
     }
 }

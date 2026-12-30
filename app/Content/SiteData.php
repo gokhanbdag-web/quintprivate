@@ -107,6 +107,16 @@ final class SiteData
         foreach($q->fetchAll() as $row){$t=json_decode($row['payload'],true);if(!empty($t['slug'])&&preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$t['slug'])){$out[]=['locale'=>$row['locale'],'slug'=>'news/'.$t['slug']];}}
         return $out;
     }
+    public function secFundamentals(string $symbol):?array
+    {
+        $mapping=null;foreach($this->records('sec-issuers') as $record){if(($record['data']['symbol']??'')===$symbol){$mapping=$record['data'];break;}}
+        if($mapping===null||!preg_match('/^[0-9]{10}$/D',(string)($mapping['cik']??''))){return null;}
+        $q=$this->db->prepare('SELECT cik,issuer_name,fetched_at,source_name,source_url,facts_json FROM sec_company_facts WHERE symbol=? AND cik=? LIMIT 1');$q->execute([$symbol,$mapping['cik']]);$row=$q->fetch();if(!$row){return null;}
+        $facts=json_decode($row['facts_json'],true);
+        if(!is_array($facts)||($facts['cik']??'')!==$row['cik']||($facts['issuer']??'')!==$row['issuer_name']||strcasecmp(trim((string)($facts['issuer']??'')),trim((string)($mapping['issuer_name']??'')))!==0||($facts['source_name']??'')!==$row['source_name']||($facts['source_url']??'')!==$row['source_url']||$row['source_name']!=='SEC EDGAR XBRL Company Facts'||$row['source_url']!==\Quint\Automation\SecEdgarCompanyFacts::FACTS_URL.$row['cik'].'.json'||!filter_var($row['source_url'],FILTER_VALIDATE_URL)||parse_url($row['source_url'],PHP_URL_SCHEME)!=='https'){return null;}
+        return ['facts'=>$facts,'fetched_at'=>$row['fetched_at'],'mapping_source_url'=>$mapping['mapping_source_url']??''];
+    }
+
     public function markets(string $region):array
     {
         $rows=$this->group('markets','region',$region);

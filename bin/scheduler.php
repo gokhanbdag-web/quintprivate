@@ -9,5 +9,5 @@ use Quint\Jobs\Maintenance;
 try {
     $db = Database::connect(Storage::config());
     \Quint\Automation\Setup::sync($db);
-    exit((new Scheduler($db, ['maintenance.cleanup'=>static function () use ($db): void { Maintenance::cleanup($db); }, 'inquiries.notify'=>static function () use ($db): void { \Quint\Jobs\Notifications::run($db); }, 'rss.import'=>static function () use ($db):void { \Quint\Automation\NewsJob::run($db); }, 'markets.refresh'=>static function () use ($db):void { \Quint\Automation\MarketJob::run($db); }]))->run() === 0 ? 0 : 1);
+    exit((new Scheduler($db, ['maintenance.cleanup'=>static function () use ($db): void { Maintenance::cleanup($db); }, 'inquiries.notify'=>static function () use ($db): void { \Quint\Jobs\Notifications::run($db); }, 'rss.import'=>static function () use ($db):void { \Quint\Automation\NewsJob::run($db); }, 'markets.refresh'=>static function () use ($db):void { \Quint\Automation\MarketJob::run($db); }, 'sec.fundamentals'=>static function () use ($db):void { \Quint\Automation\SecEdgarFundamentalsJob::run($db); }]))->run() === 0 ? 0 : 1);
 } catch (Throwable $e) { fwrite(STDERR, "Scheduler failed.\n"); exit(1); }

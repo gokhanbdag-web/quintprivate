@@ -56,6 +56,12 @@ final class Records
             if($enabled&&!$phones){throw new \InvalidArgumentException('An enabled telephone group requires a number.');}
             $payload['phones']=implode("\n",$phones);
         }
+        if($section==='sec-issuers'&&$enabled){
+            $catalog=\Quint\Content\EuropeanMarkets::researchCatalog();$cik=(string)$payload['cik'];$name=trim((string)$payload['issuer_name']);$url=(string)$payload['mapping_source_url'];$parts=parse_url($url);
+            if(!isset($catalog[$payload['symbol']])||!preg_match('/^[0-9]{10}$/D',$cik)||$cik==='0000000000'||$name===''||mb_strlen($name,'UTF-8')>255||filter_var($url,FILTER_VALIDATE_URL)===false||!is_array($parts)||strtolower((string)($parts['scheme']??''))!=='https'||empty($parts['host'])||isset($parts['user'])||isset($parts['pass'])){throw new \InvalidArgumentException('SEC mapping requires a catalogue listing, 10-digit CIK, exact issuer name and HTTPS mapping evidence.');}
+            $q=$this->db->prepare("SELECT COUNT(*) FROM admin_records WHERE section='sec-issuers' AND id<>? AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.symbol'))=?");$q->execute([$id,$payload['symbol']]);
+            if((int)$q->fetchColumn()>0){throw new \InvalidArgumentException('A SEC issuer mapping already exists for this listing.');}
+        }
         foreach (Locale::ALL as $locale) {
             foreach ($def[3] as $name=>$field) { $translations[$locale][$name]=Validation::field($field,$input['t'][$locale][$name]??''); }
             if ($enabled && trim((string)($translations[$locale]['title']??''))==='') { throw new \InvalidArgumentException('All four localized titles are required to enable an item.'); }
