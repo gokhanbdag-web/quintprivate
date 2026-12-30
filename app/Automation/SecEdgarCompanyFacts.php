@@ -104,16 +104,18 @@ final class SecEdgarCompanyFacts
         $eps=$pick(['EarningsPerShareDiluted','DilutedEarningsPerShare','EarningsPerShareBasic'],true);
         $assets=$pick(['Assets'],false);
         $equity=$pick(['StockholdersEquity','StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest','Equity','EquityAttributableToOwnersOfParent'],false);
+        $sharesOutstanding=$pick(['EntityCommonStockSharesOutstanding','CommonStockSharesOutstanding'],false);
+        $sharesIssued=$pick(['CommonStockSharesIssued'],false);
         $cashflow=$pick(['NetCashProvidedByUsedInOperatingActivities','CashFlowsFromUsedInOperatingActivities'],true);
         $capex=$pick(['PaymentsToAcquirePropertyPlantAndEquipment','PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities'],true);
         $freeCashFlow=null;
         if($cashflow!==null&&$capex!==null&&$cashflow['unit']===$capex['unit']&&$cashflow['period_start']===$capex['period_start']&&$cashflow['period_end']===$capex['period_end']){
             $freeCashFlow=['value'=>$cashflow['value']-abs($capex['value']),'unit'=>$cashflow['unit'],'period_start'=>$cashflow['period_start'],'period_end'=>$cashflow['period_end'],'filed'=>$cashflow['filed'],'form'=>$cashflow['form']];
         }
-        $asOf=null;foreach([$revenue,$income,$eps,$assets,$equity,$cashflow,$capex] as $fact){if($fact!==null&&($asOf===null||$fact['filed']>$asOf)){$asOf=$fact['filed'];}}
+        $asOf=null;foreach([$revenue,$income,$eps,$assets,$equity,$sharesOutstanding,$sharesIssued,$cashflow,$capex] as $fact){if($fact!==null&&($asOf===null||$fact['filed']>$asOf)){$asOf=$fact['filed'];}}
         return ['issuer'=>$doc['entityName'],'cik'=>$cik,'as_of'=>$asOf,'source_name'=>'SEC EDGAR XBRL Company Facts',
             'source_url'=>self::FACTS_URL.$cik.'.json','revenue'=>$revenue,'net_income'=>$income,'diluted_eps'=>$eps,
-            'total_assets'=>$assets,'stockholders_equity'=>$equity,'operating_cash_flow'=>$cashflow,'capital_expenditure'=>$capex,'free_cash_flow'=>$freeCashFlow];
+            'total_assets'=>$assets,'stockholders_equity'=>$equity,'shares_outstanding'=>$sharesOutstanding,'shares_issued'=>$sharesIssued,'operating_cash_flow'=>$cashflow,'capital_expenditure'=>$capex,'free_cash_flow'=>$freeCashFlow];
     }
 
     public function fetchTickerIndex():array
