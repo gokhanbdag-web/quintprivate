@@ -11,14 +11,14 @@ function disclosureAssert(bool $condition, string $message): void
     }
 }
 
-disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XAMS:ASML') === 'NL', 'Amsterdam listings resolve to Netherlands sources');
-disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XETR:SAP') === 'DE', 'Xetra listings resolve to Germany sources');
-disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XBRU:ABI') === 'BE', 'Brussels listings resolve to Belgium sources');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:ASML', 'Amsterdam') === 'NL', 'Amsterdam listings resolve to Netherlands sources');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XETR:SAP', 'Xetra') === 'DE', 'Xetra listings resolve to Germany sources');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:ABI', 'Brussels') === 'BE', 'Brussels listings resolve to Belgium sources');
 disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XPAR:OR') === 'EU', 'Other European venues use the EU fallback');
 
-$nl = EuropeanDisclosureSources::forSymbol('XAMS:ASML');
-$de = EuropeanDisclosureSources::forSymbol('XETR:SAP');
-$be = EuropeanDisclosureSources::forSymbol('XBRU:ABI');
+$nl = EuropeanDisclosureSources::forSymbol('EURONEXT:ASML', 'Amsterdam');
+$de = EuropeanDisclosureSources::forSymbol('XETR:SAP', 'Xetra');
+$be = EuropeanDisclosureSources::forSymbol('EURONEXT:ABI', 'Brussels');
 $eu = EuropeanDisclosureSources::forSymbol('XPAR:OR');
 
 disclosureAssert(count($nl) === 3 && $nl[0]['key'] === 'afm-financial-reports', 'Dutch AFM financial reporting register is the first Dutch source');
