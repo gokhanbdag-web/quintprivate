@@ -13,6 +13,32 @@ $index=SecEdgarCompanyFacts::tickerIndex(json_encode([
 ],JSON_THROW_ON_ERROR));
 secCheck($index['AAPL']['cik']==='0000320193'&&$index['META']['name']==='Meta Platforms, Inc.','SEC ticker index normalization');
 secReject(fn()=>SecEdgarCompanyFacts::tickerIndex('[]'),'Empty SEC ticker index accepted');
+
+$exchangeIndex=SecEdgarCompanyFacts::tickerIndex(json_encode([
+ 'fields'=>['cik','name','ticker','exchange'],
+ 'data'=>[
+  [320193,'Apple Inc.','AAPL','Nasdaq'],
+  [1326801,'Meta Platforms, Inc.','META','Nasdaq'],
+  [320193,'Apple Inc.','AAPL','NYSE'],
+  [1318605,'Tesla, Inc.','TSLA','Nasdaq'],
+  [1234567,'Numeric-leading ticker Inc.','1ST','NYSE'],
+  [1234568,'Conflicting issuer Inc.','AAPL','Nasdaq']
+ ]
+],JSON_THROW_ON_ERROR));
+secCheck($exchangeIndex['NASDAQ|AAPL']['cik']==='0000320193'&&$exchangeIndex['NYSE|AAPL']['cik']==='0000320193'&&$exchangeIndex['NYSE|1ST']['ticker']==='1ST'&&!isset($exchangeIndex['NASDAQ|AAPL'],'NASDAQ|AAPL'),'Exchange-qualified ticker identity and numeric-leading symbol');
+// The official columnar exchange index is fetched with the configured identifying contact.
+$tickerHttp=new class implements Transport{
+ public array $calls=[];
+ public function request(string $url,array $headers=[],?string $body=null,int $maxBytes=1048576):string{
+  $this->calls[]=[$url,$headers,$maxBytes];
+  if($url!==SecEdgarCompanyFacts::TICKERS_URL||$body!==null||$maxBytes!==2097152||
+   !in_array('User-Agent: QuintPrivate Equity Research (research@example.test)',$headers,true)){throw new RuntimeException('Unexpected SEC ticker-index request');}
+  return json_encode(['fields'=>['cik','name','ticker','exchange'],'data'=>[[320193,'Apple Inc.','AAPL','Nasdaq']]],JSON_THROW_ON_ERROR);
+ }
+};
+$remoteIndex=(new SecEdgarCompanyFacts($tickerHttp,'research@example.test'))->fetchTickerIndex();
+secCheck(isset($remoteIndex['NASDAQ|AAPL'])&&count($tickerHttp->calls)===1,'Official SEC exchange-aware ticker index transport');
+
 $fact=static fn(float $value,string $start,string $end,string $filed,string $form):array=>['val'=>$value,'start'=>$start,'end'=>$end,'filed'=>$filed,'form'=>$form];
 $doc=['entityName'=>'Apple Inc.','facts'=>['us-gaap'=>[
  'RevenueFromContractWithCustomerExcludingAssessedTax'=>['units'=>['USD'=>[
@@ -33,6 +59,23 @@ secCheck($parsed['diluted_eps']['value']===6.08&&$parsed['total_assets']['value'
 secCheck($parsed['free_cash_flow']['value']===98000000000.0,'Free cash flow derived only from matching reported periods');
 secCheck($parsed['source_url']==='https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json','Official source URL');
 secReject(fn()=>SecEdgarCompanyFacts::parse(json_encode($doc,JSON_THROW_ON_ERROR),'320193'),'Non-padded CIK accepted');
+
+$mismatched=$doc;
+$mismatched['facts']['us-gaap']['PaymentsToAcquirePropertyPlantAndEquipment']['units']=['EUR'=>[$fact(12000000000,'2024-09-29','2025-09-27','2025-10-31','10-K')]];
+$mismatchedParsed=SecEdgarCompanyFacts::parse(json_encode($mismatched,JSON_THROW_ON_ERROR),'0000320193');
+secCheck($mismatchedParsed['free_cash_flow']===null,'Free cash flow rejected when units differ');
+$ifrs=['entityName'=>'Example SE','facts'=>['ifrs-full'=>[
+ 'Revenue'=>['units'=>['EUR'=>[$fact(250000000,'2024-01-01','2024-12-31','2025-03-01','20-F')]]],
+ 'ProfitLoss'=>['units'=>['EUR'=>[$fact(22000000,'2024-01-01','2024-12-31','2025-03-01','20-F')]]],
+ 'DilutedEarningsPerShare'=>['units'=>['EUR / shares'=>[$fact(1.25,'2024-01-01','2024-12-31','2025-03-01','20-F')]]],
+ 'Assets'=>['units'=>['EUR'=>[['val'=>800000000,'end'=>'2024-12-31','filed'=>'2025-03-01','form'=>'20-F']]]],
+ 'Equity'=>['units'=>['EUR'=>[['val'=>400000000,'end'=>'2024-12-31','filed'=>'2025-03-01','form'=>'20-F']]]],
+ 'CashFlowsFromUsedInOperatingActivities'=>['units'=>['EUR'=>[$fact(50000000,'2024-01-01','2024-12-31','2025-03-01','20-F')]]],
+ 'PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities'=>['units'=>['EUR'=>[$fact(12000000,'2024-01-01','2024-12-31','2025-03-01','20-F')]]]
+]]];
+$ifrsParsed=SecEdgarCompanyFacts::parse(json_encode($ifrs,JSON_THROW_ON_ERROR),'0000123456');
+secCheck($ifrsParsed['revenue']['value']===250000000.0&&$ifrsParsed['revenue']['taxonomy']==='ifrs-full'&&$ifrsParsed['free_cash_flow']['value']===38000000.0,'IFRS facts and same-unit period-matched free cash flow');
+
 $http=new class(json_encode($doc,JSON_THROW_ON_ERROR)) implements Transport{
  public array $calls=[];private string $body;
  public function __construct(string $body){$this->body=$body;}
