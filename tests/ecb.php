@@ -40,6 +40,16 @@ $db->exec('DELETE FROM automation_cache');
 MarketJob::refreshEcb($db,$http);ecbCheck($http->calls===1,'One XML request for all currencies');
 MarketJob::refreshEcb($db,$http);ecbCheck($http->calls===1,'Cached daily rates');
 foreach(['en','fr','de','nl'] as $l){$market=(new SiteData($db,$l))->markets('hero')[0];$q=$market['quote'];ecbCheck($q!==null&&$q['source_name']===EcbMarketProvider::SOURCE&&$q['date_only']&&$q['currency']==='USD'&&(float)$q['price']===1.0855&&count($q['values'])===3,'Public daily rate '.$l);}
+$hero=(new SiteData($db,'en'))->markets('hero')[0];$quoteId=(int)$hero['id'];
+$mutate=$db->prepare('UPDATE market_snapshots SET source_name=?,source_url=?,currency=? WHERE record_id=?');
+$mutate->execute(['Twelve Data','https://api.twelvedata.com/time_series','USD',$quoteId]);
+ecbCheck((new SiteData($db,'en'))->markets('hero')[0]['quote']===null,'Legacy Twelve Data snapshot is rejected');
+$mutate->execute([EcbMarketProvider::SOURCE,EcbMarketProvider::URL,'EUR',$quoteId]);
+ecbCheck((new SiteData($db,'en'))->markets('hero')[0]['quote']===null,'Mismatched ECB currency is rejected');
+$mutate->execute([EcbMarketProvider::SOURCE,EcbMarketProvider::URL,'USD',$quoteId]);
+ecbCheck((new SiteData($db,'en'))->markets('hero')[0]['quote']!==null,'Valid ECB snapshot remains visible after rejection checks');
+$siteDataSource=file_get_contents(dirname(__DIR__).'/app/Content/SiteData.php');
+ecbCheck(is_string($siteDataSource)&&stripos($siteDataSource,'twelve-data')===false&&stripos($siteDataSource,'Twelve Data')===false,'No removed equity provider fallback remains in site data');
 foreach(['en','fr','de','nl'] as $l){
     $site=new SiteData($db,$l);$market=$site->markets('hero')[0];$e=[\Quint\Core\Http::class,'escape'];
     ob_start();require dirname(__DIR__).'/app/Views/site/chart.php';$html=ob_get_clean();
