@@ -52,6 +52,7 @@ final class EuropeanDisclosureSources
         $mic = strtoupper(trim(explode(':', $symbol, 2)[0] ?? ''));
         return match ($mic) {
             'XAMS' => 'NL',
+            'VIE' => 'AT',
             'XETR' => 'DE',
             'XBRU' => 'BE',
             'XWBO' => 'AT',
@@ -61,7 +62,7 @@ final class EuropeanDisclosureSources
 
     public static function forSymbol(string $symbol, ?string $venue = null): array
     {
-        if (!preg_match('/^(?:[A-Z0-9]{4}|EURONEXT|WIENERBORSE):[A-Z0-9][A-Z0-9. -]{0,24}$/D', strtoupper(trim($symbol)))) {
+        if (!preg_match('/^(?:[A-Z0-9]{4}|VIE|EURONEXT|WIENERBORSE):[A-Z0-9][A-Z0-9. -]{0,24}$/D', strtoupper(trim($symbol)))) {
             return [];
         }
         $country = self::countryForSymbol($symbol, $venue);
