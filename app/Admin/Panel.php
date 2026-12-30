@@ -32,7 +32,7 @@ final class Panel
                 Http::redirect($result);return;
             }catch(\InvalidArgumentException $e){http_response_code(400);$error=$e->getMessage();}
             catch(\PDOException $e){http_response_code(409);$error='The change could not be saved. Check duplicate keys, links and concurrent updates.';}
-            catch(\Throwable $e){http_response_code(500);$error='The operation could not be completed. Check the configuration.';}
+            catch(\Throwable $e){error_log('Admin operation failed: '.get_class($e).' at '.basename($e->getFile()).':'.$e->getLine());http_response_code(500);$error='The operation could not be completed. Check the configuration.';}
         }
         $this->render($section,$target,$id,$permissions,$error,$notice);
     }
