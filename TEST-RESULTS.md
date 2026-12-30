@@ -6,7 +6,7 @@
 - PR #52 merged successfully.
 - Main CI run [52737255010](https://github.com/gokhanbdag-web/quintprivate/actions/runs/52737255010): **12/12 jobs successful**.
 - Latest PR #48 correction commit `67bc5c389a4039707b8fe67ced22b09e333f3c34` passed Push CI [52738932084](https://github.com/gokhanbdag-web/quintprivate/actions/runs/52738932084), but PR #48 remains unmergeable and is being superseded; see [repository state](docs/REPOSITORY-STATE.md).
-- CI is automated fixture/integration evidence. It does not assert production hosting, live SMTP, licensed provider access or external account availability.
+- CI covers the PHP/database matrix and browser acceptance, and the PHP 8.4/MySQL job also checks live ECB feed connectivity. It does not verify production hosting, SMTP delivery or licensed/paid provider access.
 
 ## Historical session evidence
 
