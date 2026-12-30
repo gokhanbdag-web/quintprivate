@@ -32,7 +32,7 @@ final class Panel
                 Http::redirect($result);return;
             }catch(\InvalidArgumentException $e){http_response_code(400);$error=$e->getMessage();}
             catch(\PDOException $e){http_response_code(409);$error='The change could not be saved. Check duplicate keys, links and concurrent updates.';}
-            catch(\Throwable $e){http_response_code(500);$error='The operation could not be completed. Check the configuration.';}
+            catch(\Throwable $e){error_log('Admin operation failed: '.get_class($e).' at '.basename($e->getFile()).':'.$e->getLine());http_response_code(500);$error='The operation could not be completed. Check the configuration.';}
         }
         $this->render($section,$target,$id,$permissions,$error,$notice);
     }
@@ -93,10 +93,35 @@ final class Panel
         }
         if($section==='automation'&&$action==='run-news'){
             Audit::log($this->db,'run','automation','rss.import');
-            $before=(new \Quint\Automation\NewsImporter($this->db))->countToday();
-            $result=\Quint\Automation\NewsRunner::manual($this->db,null,$reason);
-            $after=(new \Quint\Automation\NewsImporter($this->db))->countToday();
-            $_SESSION['news_run_notice']=['status'=>$result,'reason'=>$reason,'count'=>max(0,$after-$before)];
+            $uid=$_SESSION['uid']??null;$csrf=Http::post('csrf');$sid=session_id();
+            if((!is_int($uid)&&!is_string($uid))||$sid===''||!session_write_close()){throw new \RuntimeException('Cannot release session');}
+            try{
+                $before=(new \Quint\Automation\NewsImporter($this->db))->countToday();
+                $result=\Quint\Automation\NewsRunner::manual($this->db,null,$reason);
+                $after=(new \Quint\Automation\NewsImporter($this->db))->countToday();
+                $notice=['status'=>$result,'reason'=>$reason,'count'=>max(0,$after-$before)];
+                if(Http::post('mode')==='background'){
+                    $stats=\Quint\Automation\NewsDailyQuota::stats($this->db);
+                    $provider=(new Settings($this->db))->get('translation')['provider'];
+                    $usage=$provider==='mymemory'?\Quint\Automation\MyMemoryTranslator::usage($this->db):
+                        (int)$this->db->query("SELECT reserved_chars FROM translation_usage WHERE month_key=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m')")->fetchColumn();
+                    $background=['status'=>$result,'message'=>NewsNotice::message($notice),'count'=>$notice['count'],
+                        'used'=>$stats['used'],'pending'=>$stats['pending'],'usage'=>number_format($usage)];
+                }
+            }finally{
+                // Reload current state; never overwrite a concurrent logout or login with a stale session snapshot.
+                if(!session_start(['use_cookies'=>false])||session_id()!==$sid||($_SESSION['uid']??null)!==$uid||!Session::valid($csrf)){
+                    if(session_status()===PHP_SESSION_ACTIVE){session_write_close();}
+                    Http::fail(403);return null;
+                }
+            }
+            if(isset($background)){
+                header('Content-Type: application/json; charset=utf-8');
+                header('Cache-Control: no-store');
+                echo json_encode($background,JSON_THROW_ON_ERROR);
+                return null;
+            }
+            $_SESSION['news_run_notice']=$notice;
             return $path;
         }
         if($section==='site-maintenance'){

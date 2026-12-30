@@ -12,7 +12,7 @@ pid=$!
 trap 'kill "$pid" 2>/dev/null || true; rm -rf "$QUINT_STORAGE_DIR"' EXIT
 status() { curl -sS -b "$cookies" -c "$cookies" -D "$headers" -o "$body" -w '%{http_code}' "$@"; }
 csrf() { sed -n 's/.*name="csrf" value="\([a-f0-9]*\)".*/\1/p' "$body" | head -1; }
-expect() { if [[ "$1" != "$2" ]]; then echo "Unexpected HTTP status: $1 (expected $2)" >&2; cat "$QUINT_STORAGE_DIR/server.log" >&2; exit 1; fi; }
+expect() { if [[ "$1" != "$2" ]]; then printf 'Unexpected HTTP status at %s:%s: %s (expected %s)\\n' "${BASH_SOURCE[1]:-unknown}" "${BASH_LINENO[0]:-0}" "$1" "$2" >&2; printf 'Last response body: ' >&2; head -c 8000 "$body" >&2 || true; printf '\\nServer log:\\n' >&2; cat "$QUINT_STORAGE_DIR/server.log" >&2; exit 1; fi; }
 for i in $(seq 1 30); do curl -s -o /dev/null "$base/" && break; sleep 1; done
 expect "$(status "$base/")" 303
 expect "$(status "$base/install")" 200
