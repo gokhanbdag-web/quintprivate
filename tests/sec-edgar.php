@@ -25,7 +25,7 @@ $exchangeIndex=SecEdgarCompanyFacts::tickerIndex(json_encode([
   [1234568,'Conflicting issuer Inc.','AAPL','Nasdaq']
  ]
 ],JSON_THROW_ON_ERROR));
-secCheck($exchangeIndex['NASDAQ|AAPL']['cik']==='0000320193'&&$exchangeIndex['NYSE|AAPL']['cik']==='0000320193'&&$exchangeIndex['NYSE|1ST']['ticker']==='1ST'&&!isset($exchangeIndex['NASDAQ|AAPL'],'NASDAQ|AAPL'),'Exchange-qualified ticker identity and numeric-leading symbol');
+secCheck($exchangeIndex['NASDAQ|AAPL']['cik']==='0000320193'&&$exchangeIndex['NYSE|AAPL']['cik']==='0000320193'&&$exchangeIndex['NYSE|1ST']['ticker']==='1ST'&&!isset($exchangeIndex['NASDAQ|AAPL']),'Exchange-qualified ticker identity and numeric-leading symbol');
 // The official columnar exchange index is fetched with the configured identifying contact.
 $tickerHttp=new class implements Transport{
  public array $calls=[];
