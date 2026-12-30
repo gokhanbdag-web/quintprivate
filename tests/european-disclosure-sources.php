@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 
-use Quint\\Content\\EuropeanDisclosureSources;
+use Quint\Content\EuropeanDisclosureSources;
 
 function disclosureAssert(bool $condition, string $message): void
 {
@@ -39,4 +39,4 @@ foreach ([$nl, $de, $be, $eu] as $sources) {
     }
 }
 
-echo "European disclosure source acceptance passed\\n";
+echo "European disclosure source acceptance passed\n";
