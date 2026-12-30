@@ -16,12 +16,13 @@ disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XETR:SAP', 'Xetra'
 disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:ABI', 'Brussels') === 'BE', 'Brussels listings resolve to Belgium sources');
 disclosureAssert(EuropeanDisclosureSources::countryForSymbol('WIENERBORSE:VIG', 'Wien') === 'AT', 'Wiener Börse listings resolve to Austria sources');
 disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XWBO:VIG') === 'AT', 'Vienna Stock Exchange MIC resolves to Austria sources');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('VIE:VIG') === 'AT', 'Catalogue Vienna prefix resolves to Austria sources');
 disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XPAR:OR') === 'EU', 'Other European venues use the EU fallback');
 
 $nl = EuropeanDisclosureSources::forSymbol('EURONEXT:ASML', 'Amsterdam');
 $de = EuropeanDisclosureSources::forSymbol('XETR:SAP', 'Xetra');
 $be = EuropeanDisclosureSources::forSymbol('EURONEXT:ABI', 'Brussels');
-$at = EuropeanDisclosureSources::forSymbol('WIENERBORSE:VIG', 'Wien');
+$at = EuropeanDisclosureSources::forSymbol('VIE:VIG', 'Wien');
 $eu = EuropeanDisclosureSources::forSymbol('XPAR:OR');
 
 disclosureAssert(count($nl) === 3 && $nl[0]['key'] === 'afm-financial-reports', 'Dutch AFM financial reporting register is the first Dutch source');
