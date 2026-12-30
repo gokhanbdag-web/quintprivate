@@ -23,15 +23,15 @@ final class SecEdgarCompanyFacts
 
     public static function tickerIndex(string $json):array
     {
-        if(strlen($json)>2097152){throw new \\RuntimeException('sec_ticker_index_too_large');}
+        if(strlen($json)>2097152){throw new \RuntimeException('sec_ticker_index_too_large');}
         $document=json_decode($json,true,512,JSON_THROW_ON_ERROR);
-        if(!is_array($document)){throw new \\RuntimeException('sec_ticker_index_invalid');}
+        if(!is_array($document)){throw new \RuntimeException('sec_ticker_index_invalid');}
         if(isset($document['fields'],$document['data'])&&is_array($document['fields'])&&is_array($document['data'])){
             $fields=array_map(static fn($v)=>strtolower(trim((string)$v)),$document['fields']);
             $positions=[];
             foreach(['cik','name','ticker','exchange'] as $required){
                 $position=array_search($required,$fields,true);
-                if($position===false){throw new \\RuntimeException('sec_ticker_index_invalid');}
+                if($position===false){throw new \RuntimeException('sec_ticker_index_invalid');}
                 $positions[$required]=$position;
             }
             $rows=[];
@@ -41,22 +41,22 @@ final class SecEdgarCompanyFacts
                     'ticker'=>$values[$positions['ticker']],'exchange'=>$values[$positions['exchange']]];
             }
         }else{$rows=$document;}
-        if(!is_array($rows)||count($rows)<1||count($rows)>50000){throw new \\RuntimeException('sec_ticker_index_invalid');}
+        if(!is_array($rows)||count($rows)<1||count($rows)>50000){throw new \RuntimeException('sec_ticker_index_invalid');}
         $out=[];$ambiguous=[];
         foreach($rows as $row){
             if(!is_array($row)||!isset($row['ticker'])||(!isset($row['cik_str'])&&!isset($row['cik']))||
-                !is_string($row['ticker'])||!preg_match('/^[A-Z0-9][A-Z0-9.\\-]{0,14}$/D',strtoupper($row['ticker']))){continue;}
+                !is_string($row['ticker'])||!preg_match('/^[A-Z0-9][A-Z0-9.\-]{0,14}$/D',strtoupper($row['ticker']))){continue;}
             $rawCik=$row['cik_str']??$row['cik'];$name=$row['title']??$row['name']??null;
             $exchange=trim((string)($row['exchange']??''));
             if((!is_int($rawCik)&&(!is_string($rawCik)||!ctype_digit($rawCik)))||(int)$rawCik<1||
-                !is_string($name)||trim($name)===''||strlen($exchange)>100||preg_match('/[\\x00-\\x1F\\x7F]/',$exchange)){continue;}
+                !is_string($name)||trim($name)===''||strlen($exchange)>100||preg_match('/[\x00-\x1F\x7F]/',$exchange)){continue;}
             $ticker=strtoupper($row['ticker']);$key=$exchange!==''?strtoupper($exchange).'|'.$ticker:$ticker;
             if(isset($ambiguous[$key])){continue;}
             $entry=['ticker'=>$ticker,'cik'=>sprintf('%010d',(int)$rawCik),'name'=>trim($name),'exchange'=>$exchange];
             if(isset($out[$key])&&$out[$key]['cik']!==$entry['cik']){unset($out[$key]);$ambiguous[$key]=true;continue;}
             $out[$key]=$entry;
         }
-        if(!$out){throw new \\RuntimeException('sec_ticker_index_empty');}
+        if(!$out){throw new \RuntimeException('sec_ticker_index_empty');}
         return $out;
     }
 
@@ -92,9 +92,9 @@ final class SecEdgarCompanyFacts
     {
         if(!preg_match('/^\d{10}$/D',$cik)||strlen($json)>12582912){throw new \InvalidArgumentException('Invalid SEC company facts input.');}
         $doc=json_decode($json,true,512,JSON_THROW_ON_ERROR);
-        if(!is_array($doc)||!isset($doc['entityName'],$doc['facts'])||!is_string($doc['entityName'])||trim($doc['entityName'])===''){throw new \\RuntimeException('sec_company_facts_invalid');}
+        if(!is_array($doc)||!isset($doc['entityName'],$doc['facts'])||!is_string($doc['entityName'])||trim($doc['entityName'])===''){throw new \RuntimeException('sec_company_facts_invalid');}
         $taxonomies=[];foreach(['us-gaap','ifrs-full'] as $taxonomy){if(isset($doc['facts'][$taxonomy])&&is_array($doc['facts'][$taxonomy])){$taxonomies[$taxonomy]=$doc['facts'][$taxonomy];}}
-        if(!$taxonomies){throw new \\RuntimeException('sec_company_facts_invalid');}
+        if(!$taxonomies){throw new \RuntimeException('sec_company_facts_invalid');}
         $pick=static function(array $names,bool $duration)use($taxonomies):?array{
             foreach($taxonomies as $taxonomy=>$facts){foreach($names as $name){if(isset($facts[$name])){foreach(($facts[$name]['units']??[]) as $unit=>$unused){$v=self::latest($facts[$name],(string)$unit,$duration);if($v!==null){$v['taxonomy']=$taxonomy;return $v;}}}}}
             return null;
@@ -118,7 +118,7 @@ final class SecEdgarCompanyFacts
 
     public function fetchTickerIndex():array
     {
-        if($this->contactEmail===null){throw new \\RuntimeException('sec_contact_email_required');}
+        if($this->contactEmail===null){throw new \RuntimeException('sec_contact_email_required');}
         $json=$this->http->request(self::TICKERS_URL,['Accept: application/json','User-Agent: QuintPrivate Equity Research ('.$this->contactEmail.')'],null,2097152);
         return self::tickerIndex($json);
     }
