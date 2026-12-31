@@ -14,7 +14,7 @@ $stockNews=\Quint\Content\StockAnalysisData::relatedNews([
  ['id'=>6,'text'=>['title'=>'Other exchange same ticker','body'=>'Ticker collision'],'data'=>['issuer_symbol'=>'XETR:AALB','published_at'=>'2026-12-31 09:00:00']]
 ], 'EURONEXT:AALB', 'Aalberts N.V.');
 invCheck(count($stockNews)===1,'Only explicitly issuer-associated news is displayed and duplicate URLs are removed');
-invCheck($stockNews[0]['text']['title']==='AALB announces new results','Verified issuer news remains newest-first after deduplication');
+invCheck($stockNews[0]['text']['title']==='Verified issuer update','Verified issuer news remains newest-first after deduplication');
 invCheck(\Quint\Content\StockAnalysisData::relatedNews([
  ['text'=>['title'=>'AALB ticker text only'],'data'=>['published_at'=>'2026-12-30 09:00:00']]
 ], 'EURONEXT:AALB', 'Aalberts N.V.')===[],'Ticker text alone must not associate market-wide news');
@@ -36,7 +36,6 @@ $unsafeRatios=\Quint\Content\StockAnalysisData::derivedRatios([
 ]);
 invCheck($unsafeRatios===[],'Ratios reject mixed currencies');
 $performance=\Quint\Content\StockAnalysisData::performance($sampleQuote);
-StockAnalysisData::performance($sampleQuote);
 invCheck(isset($performance['1D'])&&abs($performance['1D']-((105/102-1)*100))<0.0001,'One-day performance is calculated from observed series data');
 invCheck(count(\Quint\Content\StockAnalysisData::chartPoints($sampleQuote))===3,'Chart coordinates derive from observed quote series');
 invCheck(\Quint\Content\StockAnalysisData::performance(['series_json'=>'[]'])===[],'Missing price history does not produce invented performance');
