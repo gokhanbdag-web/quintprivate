@@ -50,6 +50,8 @@ final class NewsImporter
             if($name===''){throw new \RuntimeException('source_name_missing');}
             $key='rss-'.$fingerprint;
             $payload=['category'=>$source['payload']['category'],'source'=>$name,'source_url'=>$item['url'],'published_at'=>$item['published_at'],'license_metrics'=>$metrics,'source_language'=>$language,'source_feed_url'=>$source['payload']['url']];
+            $issuerSymbol=(string)($source['payload']['issuer_symbol']??'');
+            if($issuerSymbol!==''&&isset(\\Quint\\Content\\EuropeanMarkets::researchCatalog()[$issuerSymbol])){$payload['issuer_symbol']=$issuerSymbol;}
             if(!empty($item['enriched'])){$payload['enriched_url']=$item['url'];}
             $q=$this->db->prepare("INSERT INTO admin_records(section,record_key,enabled,payload) VALUES ('news',?,?,?)");
             $q->execute([$key,$draft?0:(int)$settings['auto_publish'],json_encode($payload,JSON_THROW_ON_ERROR)]);$id=(int)$this->db->lastInsertId();
