@@ -59,10 +59,10 @@ $horizonNames=['1-3m'=>['en'=>'1–3 months','fr'=>'1–3 mois','de'=>'1–3 Mon
 <?php if($symbol===''): ?><div class="investor-empty"><p><?= $e($L['choose']) ?></p><a href="<?= $e($site->pageUrl('screener')) ?>"><?= $e($L['screener']) ?></a></div><?php else:$company=$universe[$symbol];$r=$research[$symbol]??null;$f=$fund[$symbol]??null;$quote=$quotes[$symbol]??null;$secFund=$site->secFundamentals($symbol);$displayName=trim((string)($profiles[$symbol]['data']['legal_name']??''))?:$company['name']; ?>
 <div class="stock-analysis-head"><div><p class="eyebrow"><?= $e($company['venue']) ?> · <?= $e($symbol) ?></p><h2><?= $e($displayName) ?></h2></div><button type="button" class="investor-watch-button" data-watch-symbol="<?= $e($symbol) ?>" data-watch-name="<?= $e($company['name']) ?>"><?= $e($L['watch']) ?></button></div>
 <?php
-$identity=\\Quint\\Content\\EuropeanDisclosureSources::identity($symbol,$company['venue']);
+$identity=\Quint\Content\EuropeanDisclosureSources::identity($symbol,$company['venue']);
 $profile=$profiles[$symbol]??null;
 $pd=$profile['data']??[];
-$disclosureSources=\\Quint\\Content\\EuropeanDisclosureSources::forSymbol($symbol,$company['venue'],$company['name']);
+$disclosureSources=\Quint\Content\EuropeanDisclosureSources::forSymbol($symbol,$company['venue'],$company['name']);
 $sourceGroups=[
  'filings'=>array_values(array_filter($disclosureSources,static fn($s)=>$s['section']==='filings')),
  'capital'=>array_values(array_filter($disclosureSources,static fn($s)=>$s['section']==='capital')),
