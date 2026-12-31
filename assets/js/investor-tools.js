@@ -6,31 +6,6 @@
  const renderWatch=()=>{if(!watchRoot)return;watchRoot.replaceChildren();if(!watch.length){const li=document.createElement('li');li.textContent=watchRoot.dataset.empty||'No shares saved';watchRoot.append(li);return;}watch.forEach(x=>{const li=document.createElement('li'),a=document.createElement('a');a.href=(watchRoot.dataset.analysisUrl||'/stock-analysis')+'?symbol='+encodeURIComponent(x.symbol);a.textContent=x.name+' · '+x.symbol;li.append(a);watchRoot.append(li);});};
  document.querySelectorAll('[data-watch-symbol]').forEach(btn=>{btn.addEventListener('click',()=>{const symbol=btn.dataset.watchSymbol||'',name=btn.dataset.watchName||symbol;if(!symbol)return;if(watch.some(x=>x.symbol===symbol)){watch=watch.filter(x=>x.symbol!==symbol);btn.setAttribute('aria-pressed','false');}else{watch.push({symbol,name});btn.setAttribute('aria-pressed','true');}write(watchKey,watch);renderWatch();});if(watch.some(x=>x.symbol===btn.dataset.watchSymbol))btn.setAttribute('aria-pressed','true');});
  renderWatch();
- const orderRoot=document.getElementById('qp-virtual-orders');
- if(orderRoot){
-  const orderForm=document.getElementById('qp-virtual-order-form'),orderRows=document.getElementById('qp-virtual-order-rows');
-  const orderKey='quintprivate-virtual-orders-v1',symbol=orderRoot.dataset.symbol||'';
-  const allOrders=read(orderKey).filter(o=>o&&typeof o.id==='string'&&typeof o.symbol==='string'&&['buy','sell'].includes(o.side)&&Number.isFinite(o.quantity)&&o.quantity>0&&Number.isFinite(o.price)&&o.price>0);
-  let orders=allOrders.filter(o=>o.symbol===symbol);
-  const fmtOrder=n=>new Intl.NumberFormat(undefined,{maximumFractionDigits:6}).format(n);
-  const renderOrders=()=>{
-   orderRows.replaceChildren();
-   if(!orders.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent=orderRoot.dataset.empty||'No virtual orders';tr.append(td);orderRows.append(tr);return;}
-   orders.slice().sort((a,b)=>a.side.localeCompare(b.side)||(a.side==='buy'?b.price-a.price:a.price-b.price)||a.created-b.created).forEach(o=>{
-    const tr=document.createElement('tr');
-    [o.side==='buy'?(orderRoot.dataset.buy||'Buy'):(orderRoot.dataset.sell||'Sell'),fmtOrder(o.quantity),fmtOrder(o.price)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});
-    const td=document.createElement('td'),button=document.createElement('button');button.type='button';button.className='investor-watch-button';button.textContent=orderRoot.dataset.cancel||'Cancel';button.addEventListener('click',()=>{orders=orders.filter(x=>x.id!==o.id);write(orderKey,allOrders.filter(x=>x.symbol!==symbol).concat(orders));renderOrders();});td.append(button);tr.append(td);orderRows.append(tr);
-   });
-  };
-  orderForm.addEventListener('submit',event=>{
-   event.preventDefault();const side=orderForm.elements.side.value,quantity=Number(orderForm.elements.quantity.value),price=Number(orderForm.elements.price.value);
-   if(!symbol||!['buy','sell'].includes(side)||!Number.isFinite(quantity)||quantity<=0||!Number.isFinite(price)||price<=0)return;
-   orders.push({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),symbol,side,quantity,price,created:Date.now()});
-   const saved=write(orderKey,allOrders.filter(o=>o.symbol!==symbol).concat(orders));
-   if(!saved){orders.pop();return;}orderForm.reset();renderOrders();
-  });
-  renderOrders();
- }
  const root=document.getElementById('qp-portfolio');if(!root)return;
  const form=document.getElementById('qp-portfolio-form'),body=document.getElementById('qp-portfolio-rows'),total=document.getElementById('qp-portfolio-total'),key='quintprivate-virtual-portfolio-v1';
  const labels={remove:root.dataset.labelRemove||'Remove',market:root.dataset.labelMarket||'Market value',ret:root.dataset.labelReturn||'P/L',basis:root.dataset.labelBasis||'Cost basis',unavailable:root.dataset.labelUnavailable||'Live quote unavailable',mismatch:root.dataset.labelCurrencyMismatch||'Currency mismatch'};
