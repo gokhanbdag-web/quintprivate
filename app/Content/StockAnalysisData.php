@@ -29,6 +29,34 @@ final class StockAnalysisData
         return array_slice($matches, 0, max(1, min(20, $limit)));
     }
 
+    public static function derivedRatios(array $facts): array
+    {
+        $revenue = $facts['revenue'] ?? null;
+        $income = $facts['net_income'] ?? null;
+        $assets = $facts['total_assets'] ?? null;
+        $cashFlow = $facts['free_cash_flow'] ?? null;
+        $valid = static function ($fact): bool {
+            return is_array($fact) && isset($fact['value'], $fact['unit'], $fact['period_end'])
+                && is_numeric($fact['value']) && is_finite((float)$fact['value']);
+        };
+        $out = [];
+        if ($valid($revenue) && $valid($income) && (float)$revenue['value'] > 0
+            && $revenue['unit'] === $income['unit'] && $revenue['period_end'] === $income['period_end']
+            && ($revenue['period_start'] ?? null) === ($income['period_start'] ?? null)) {
+            $out['net_margin'] = ((float)$income['value'] / (float)$revenue['value']) * 100;
+        }
+        if ($valid($assets) && $valid($income) && (float)$assets['value'] > 0
+            && $assets['unit'] === $income['unit'] && $assets['period_end'] === $income['period_end']) {
+            $out['return_on_assets'] = ((float)$income['value'] / (float)$assets['value']) * 100;
+        }
+        if ($valid($cashFlow) && $valid($revenue) && (float)$revenue['value'] > 0
+            && $cashFlow['unit'] === $revenue['unit'] && $cashFlow['period_end'] === $revenue['period_end']
+            && ($cashFlow['period_start'] ?? null) === ($revenue['period_start'] ?? null)) {
+            $out['free_cash_flow_margin'] = ((float)$cashFlow['value'] / (float)$revenue['value']) * 100;
+        }
+        return $out;
+    }
+
     public static function performance(array $quote): array
     {
         $series = json_decode((string)($quote['series_json'] ?? ''), true);
