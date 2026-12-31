@@ -11,9 +11,13 @@ final class StockAnalysisData
         // otherwise leak the same market-wide article onto unrelated issuer pages.
         $symbol = strtoupper(trim($symbol));
         if ($symbol === '' || !isset(EuropeanMarkets::researchCatalog()[$symbol])) { return []; }
+        $ordered = $articles;
+        usort($ordered, static fn(array $a, array $b): int =>
+            strcmp((string)($b['data']['published_at'] ?? ''), (string)($a['data']['published_at'] ?? ''))
+        );
         $matches = [];
         $seen = [];
-        foreach ($articles as $article) {
+        foreach ($ordered as $article) {
             $articleSymbol = strtoupper(trim((string)($article['data']['issuer_symbol'] ?? '')));
             if ($articleSymbol !== $symbol) { continue; }
             $url = trim((string)($article['data']['source_url'] ?? ''));
@@ -22,9 +26,6 @@ final class StockAnalysisData
             if ($identity !== '') { $seen[$identity] = true; }
             $matches[] = $article;
         }
-        usort($matches, static fn(array $a, array $b): int =>
-            strcmp((string)($b['data']['published_at'] ?? ''), (string)($a['data']['published_at'] ?? ''))
-        );
         return array_slice($matches, 0, max(1, min(20, $limit)));
     }
 
