@@ -23,7 +23,19 @@ $sampleQuote=['series_json'=>json_encode([
  ['time'=>strtotime('2026-12-27 10:00:00 UTC'),'value'=>102.0],
  ['time'=>strtotime('2026-12-28 10:00:00 UTC'),'value'=>105.0]
 ],JSON_THROW_ON_ERROR)];
-$performance=\Quint\Content\StockAnalysisData::performance($sampleQuote);
+$performance=\Quint\Content\$ratios=\\Quint\\Content\\StockAnalysisData::derivedRatios([
+ 'revenue'=>['value'=>1000,'unit'=>'EUR','period_start'=>'2026-01-01','period_end'=>'2026-12-31'],
+ 'net_income'=>['value'=>120,'unit'=>'EUR','period_start'=>'2026-01-01','period_end'=>'2026-12-31'],
+ 'total_assets'=>['value'=>2000,'unit'=>'EUR','period_end'=>'2026-12-31'],
+ 'free_cash_flow'=>['value'=>80,'unit'=>'EUR','period_start'=>'2026-01-01','period_end'=>'2026-12-31']
+]);
+invCheck(abs($ratios['net_margin']-12.0)<0.0001&&abs($ratios['return_on_assets']-6.0)<0.0001&&abs($ratios['free_cash_flow_margin']-8.0)<0.0001,'Derived ratios use period- and currency-matched sourced facts');
+$unsafeRatios=\\Quint\\Content\\StockAnalysisData::derivedRatios([
+ 'revenue'=>['value'=>1000,'unit'=>'EUR','period_start'=>'2026-01-01','period_end'=>'2026-12-31'],
+ 'net_income'=>['value'=>120,'unit'=>'USD','period_start'=>'2026-01-01','period_end'=>'2026-12-31']
+]);
+invCheck($unsafeRatios===[],'Ratios reject mixed currencies');
+StockAnalysisData::performance($sampleQuote);
 invCheck(isset($performance['1D'])&&abs($performance['1D']-((105/102-1)*100))<0.0001,'One-day performance is calculated from observed series data');
 invCheck(count(\Quint\Content\StockAnalysisData::chartPoints($sampleQuote))===3,'Chart coordinates derive from observed quote series');
 invCheck(\Quint\Content\StockAnalysisData::performance(['series_json'=>'[]'])===[],'Missing price history does not produce invented performance');
