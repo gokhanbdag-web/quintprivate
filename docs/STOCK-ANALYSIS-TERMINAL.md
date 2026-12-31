@@ -66,3 +66,28 @@ Primary references:
 - SIX historical prices: https://www.six-group.com/en/market-data/statistics/historical-prices.html
 
 Result: no unauthenticated, zero-cost source was confirmed to grant QuintPrivate blanket public redistribution for all 796 listings. Therefore no price feed is fabricated or silently activated. A public price adapter remains gated on written usage rights and a venue-by-venue ISIN + MIC coverage map.
+
+
+## Free issuer information hub (PR #57)
+
+Every issuer page now shows its exchange identity even before a full company-profile record has been entered:
+- Issuer/catalogue name, exact exchange-qualified symbol, venue, country, MIC and venue trading currency.
+- The legacy share catalogue does not yet have source-verified ISINs. The page explicitly marks that identity field as unverified rather than inventing an ISIN.
+- A company-profile panel always renders. Source-backed legal name, share class, industry, headquarters, website, founding year, employee count, fiscal year and other details appear when entered in Admin → Company profiles.
+- A separate share-capital panel displays issued capital and shares outstanding only when a dated, sourced record exists. Otherwise it links to the relevant official source group and says that no verified figure has been published.
+
+Official source discovery links are grouped for each of the four mandatory markets:
+- Netherlands / XAMS: AFM financial reporting, issued capital, substantial holdings and inside-information registers; Euronext company announcements.
+- Germany / XETR: Unternehmensregister company disclosures and annual accounts; Bundesanzeiger company publications.
+- Belgium / XBRU: FSMA STORI regulated information, FSMA's listed-company investor-relations directory, NBB Consult filed annual accounts and Euronext company announcements.
+- Austria / XWBO: OeKB OAM issuer filings and capital/voting-right notifications; Wiener Börse issuer/company information.
+
+The source hub passes the issuer's catalogue name and exact listing symbol as search context. It is a discovery layer, not an automated filing crawler:
+- NBB Consult is free for individual consultation; its terms do not grant systematic or mass downloading.
+- German Company Register searching and viewing public register information are free; retrieval of deposited annual financial statement documents is charged (currently EUR 1.00 plus VAT) and requires registration.
+- OeKB OAM offers free public access without login to original issuer information; public access is not by itself a blanket automated republication licence.
+- AFM register search/export is public; source terms still govern any automated republication.
+
+The news panel retains exact issuer-symbol news association and publisher reuse checks. If no approved issuer-specific news item has been imported, it displays the relevant official issuer-announcement search links instead of unrelated market stories.
+
+Research, fundamentals, projects, and recommendations continue to require dated source records and editorial approval. No financial metric, share-capital figure, quote, recommendation, ISIN, or news item is generated to fill an empty field. The source-backed admin profile and research fields must be populated from original issuer/regulator documents; this release does not claim that every legal/financial fact is prefilled for all 796 listings.
