@@ -6,23 +6,55 @@ final class StockAnalysisData
 {
     public static function relatedNews(array $articles, string $symbol, string $issuer, int $limit = 8): array
     {
-        $ticker = strtoupper((string)substr(strrchr($symbol, ':' ) ?: '', 1));
-        if ($ticker === '' || trim($issuer) === '') { return []; }
-        $matches = [];
-        foreach ($articles as $article) {
-            $title = (string)($article['text']['title'] ?? '');
-            $body = (string)($article['text']['body'] ?? '');
-            $source = (string)($article['data']['source'] ?? '');
-            $haystack = $title . ' ' . $body . ' ' . $source;
-            $tickerMatch = preg_match('/(?<![A-Z0-9])' . preg_quote($ticker, '/') . '(?![A-Z0-9])/i', $haystack) === 1;
-            $issuerMatch = mb_stripos($haystack, trim($issuer), 0, 'UTF-8') !== false;
-            if (!$tickerMatch && !$issuerMatch) { continue; }
-            $matches[] = $article;
-        }
-        usort($matches, static fn(array $a, array $b): int =>
+        // Issuer news is opt-in by an explicit, exchange-qualified catalogue identity.
+        // Ticker/name substring matching is unsafe: common words and short tickers
+        // otherwise leak the same market-wide article onto unrelated issuer pages.
+        $symbol = strtoupper(trim($symbol));
+        if ($symbol === '' || !isset(EuropeanMarkets::researchCatalog()[$symbol])) { return []; }
+        $ordered = $articles;
+        usort($ordered, static fn(array $a, array $b): int =>
             strcmp((string)($b['data']['published_at'] ?? ''), (string)($a['data']['published_at'] ?? ''))
         );
+        $matches = [];
+        $seen = [];
+        foreach ($ordered as $article) {
+            $articleSymbol = strtoupper(trim((string)($article['data']['issuer_symbol'] ?? '')));
+            if ($articleSymbol !== $symbol) { continue; }
+            $url = trim((string)($article['data']['source_url'] ?? ''));
+            $identity = $url !== '' ? strtolower($url) : (string)($article['id'] ?? '');
+            if ($identity !== '' && isset($seen[$identity])) { continue; }
+            if ($identity !== '') { $seen[$identity] = true; }
+            $matches[] = $article;
+        }
         return array_slice($matches, 0, max(1, min(20, $limit)));
+    }
+
+    public static function derivedRatios(array $facts): array
+    {
+        $revenue = $facts['revenue'] ?? null;
+        $income = $facts['net_income'] ?? null;
+        $assets = $facts['total_assets'] ?? null;
+        $cashFlow = $facts['free_cash_flow'] ?? null;
+        $valid = static function ($fact): bool {
+            return is_array($fact) && isset($fact['value'], $fact['unit'], $fact['period_end'])
+                && is_numeric($fact['value']) && is_finite((float)$fact['value']);
+        };
+        $out = [];
+        if ($valid($revenue) && $valid($income) && (float)$revenue['value'] > 0
+            && $revenue['unit'] === $income['unit'] && $revenue['period_end'] === $income['period_end']
+            && ($revenue['period_start'] ?? null) === ($income['period_start'] ?? null)) {
+            $out['net_margin'] = ((float)$income['value'] / (float)$revenue['value']) * 100;
+        }
+        if ($valid($assets) && $valid($income) && (float)$assets['value'] > 0
+            && $assets['unit'] === $income['unit'] && $assets['period_end'] === $income['period_end']) {
+            $out['return_on_assets'] = ((float)$income['value'] / (float)$assets['value']) * 100;
+        }
+        if ($valid($cashFlow) && $valid($revenue) && (float)$revenue['value'] > 0
+            && $cashFlow['unit'] === $revenue['unit'] && $cashFlow['period_end'] === $revenue['period_end']
+            && ($cashFlow['period_start'] ?? null) === ($revenue['period_start'] ?? null)) {
+            $out['free_cash_flow_margin'] = ((float)$cashFlow['value'] / (float)$revenue['value']) * 100;
+        }
+        return $out;
     }
 
     public static function performance(array $quote): array

@@ -68,6 +68,13 @@ final class Records
             if ($section==='news' && $enabled && (strlen($translations[$locale]['slug'])>180 || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$translations[$locale]['slug']) || $translations[$locale]['body']==='')) { throw new \InvalidArgumentException('Published news needs slugs and summaries in every language.'); }
             if ($section==='menus' && $enabled && $translations[$locale]['url']==='') { throw new \InvalidArgumentException('Enabled menu items need all localized links.'); }
         }
+        if($section==='issuer-projects'&&$enabled){
+            $catalog=\Quint\Content\EuropeanMarkets::researchCatalog();
+            $date=\DateTimeImmutable::createFromFormat('!Y-m-d',(string)$payload['announced_on'],new \DateTimeZone('UTC'));
+            $url=(string)$payload['source_url'];$parts=parse_url($url);
+            if(!isset($catalog[$payload['symbol']])||!in_array($payload['status'],['announced','planned','in-progress','completed','paused','cancelled'],true)||!$date||$date->format('Y-m-d')!==$payload['announced_on']||trim($payload['source_name'])===''||trim($url)===''||filter_var($url,FILTER_VALIDATE_URL)===false||!is_array($parts)||strtolower((string)($parts['scheme']??''))!=='https'||empty($parts['host'])||isset($parts['user'])||isset($parts['pass'])){throw new \InvalidArgumentException('An enabled issuer project requires a validated listing, status, announcement date and named HTTPS primary source.');}
+            foreach($translations as $t){if(trim($t['title'])===''||trim($t['body'])===''){throw new \InvalidArgumentException('All four languages require a project title and sourced summary.');}}
+        }
         if(in_array($section,['research','fundamentals','events','reports'],true)&&$enabled){
             $validDate=static function(string $v):bool{$d=\DateTimeImmutable::createFromFormat('!Y-m-d',$v,new \DateTimeZone('UTC'));return $d!==false&&$d->format('Y-m-d')===$v;};
             $validDateTime=static function(string $v):bool{$d=\DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$v,new \DateTimeZone('UTC'));return $d!==false&&$d->format('Y-m-d H:i:s')===$v;};
