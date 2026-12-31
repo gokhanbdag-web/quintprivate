@@ -5,7 +5,7 @@ use Quint\Core\Database;use Quint\Core\Storage;use Quint\Core\Locale;use Quint\C
 function invCheck(bool $ok,string $m):void{if(!$ok)throw new RuntimeException($m);}
 function invReject(callable $fn,string $m):void{try{$fn();}catch(InvalidArgumentException $e){return;}throw new RuntimeException($m);}
 $db=Database::connect(Storage::config());FeaturePages::ensure($db);
-$stockNews=\\Quint\\Content\\StockAnalysisData::relatedNews([
+$stockNews=\Quint\Content\StockAnalysisData::relatedNews([
  ['id'=>1,'text'=>['title'=>'AALB announces new results','body'=>'Issuer update'],'data'=>['issuer_symbol'=>'EURONEXT:AALB','source_url'=>'https://issuer.example/a','published_at'=>'2026-12-28 09:00:00']],
  ['id'=>2,'text'=>['title'=>'Unrelated market story','body'=>'No issuer or ticker reference'],'data'=>['published_at'=>'2026-12-28 10:00:00']],
  ['id'=>3,'text'=>['title'=>'Industry update','body'=>'Aalberts N.V. reported a new development'],'data'=>['published_at'=>'2026-12-27 09:00:00']],
@@ -15,7 +15,7 @@ $stockNews=\\Quint\\Content\\StockAnalysisData::relatedNews([
 ], 'EURONEXT:AALB', 'Aalberts N.V.');
 invCheck(count($stockNews)===1,'Only explicitly issuer-associated news is displayed and duplicate URLs are removed');
 invCheck($stockNews[0]['text']['title']==='AALB announces new results','Verified issuer news remains newest-first after deduplication');
-invCheck(\\Quint\\Content\\StockAnalysisData::relatedNews([
+invCheck(\Quint\Content\StockAnalysisData::relatedNews([
  ['text'=>['title'=>'AALB ticker text only'],'data'=>['published_at'=>'2026-12-30 09:00:00']]
 ], 'EURONEXT:AALB', 'Aalberts N.V.')===[],'Ticker text alone must not associate market-wide news');
 $sampleQuote=['series_json'=>json_encode([
