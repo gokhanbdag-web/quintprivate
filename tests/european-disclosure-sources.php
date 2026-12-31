@@ -37,11 +37,13 @@ disclosureAssert(in_array('afm-inside-information', $nlKeys, true), 'Dutch issue
 disclosureAssert(in_array('euronext-company-news', $nlKeys, true), 'Amsterdam issuer announcements are discoverable');
 
 disclosureAssert(in_array('unternehmensregister', $deKeys, true), 'German Company Register is available');
+disclosureAssert(in_array('unternehmensregister-capital', $deKeys, true), 'German annual accounts are available as a capital-information source');
 disclosureAssert(in_array('bundesanzeiger-publications', $deKeys, true), 'German company publications and news search is available');
 
 disclosureAssert(in_array('fsma-stori', $beKeys, true), 'Belgian FSMA STORI is available');
 disclosureAssert(in_array('fsma-company-links', $beKeys, true), 'Belgian issuer investor-relations directory is available');
 disclosureAssert(in_array('nbb-consult', $beKeys, true), 'Belgian NBB Consult annual accounts are available');
+disclosureAssert(in_array('nbb-capital-accounts', $beKeys, true), 'Belgian annual accounts are also available in the capital section');
 disclosureAssert(in_array('euronext-company-news', $beKeys, true), 'Brussels issuer announcements are discoverable');
 
 disclosureAssert(in_array('oekb-oam-issuer-info', $atKeys, true), 'Austrian OeKB OAM is available');
