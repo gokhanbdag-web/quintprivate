@@ -12,6 +12,10 @@ function disclosureAssert(bool $condition, string $message): void
 }
 
 disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:ASML', 'Amsterdam') === 'NL', 'Amsterdam listings resolve to Netherlands sources');
+disclosureAssert(EuropeanDisclosureSources::identity('EURONEXT:ASML', 'Euronext Amsterdam')['mic'] === 'XAMS', 'Full Amsterdam exchange label resolves to XAMS');
+disclosureAssert(EuropeanDisclosureSources::identity('EURONEXT:ABI', 'Euronext Brussels')['mic'] === 'XBRU', 'Full Brussels exchange label resolves to XBRU');
+disclosureAssert(EuropeanDisclosureSources::identity('XETR:SAP', 'Deutsche Börse Xetra')['mic'] === 'XETR', 'Full Xetra exchange label resolves to XETR');
+disclosureAssert(EuropeanDisclosureSources::identity('VIE:VIG', 'Wiener Börse')['mic'] === 'XWBO', 'Full Vienna exchange label resolves to XWBO');
 disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XETR:SAP', 'Xetra') === 'DE', 'Xetra listings resolve to Germany sources');
 disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:ABI', 'Brussels') === 'BE', 'Brussels listings resolve to Belgium sources');
 disclosureAssert(EuropeanDisclosureSources::countryForSymbol('WIENERBORSE:VIG', 'Wien') === 'AT', 'Wiener Börse listings resolve to Austria sources');
