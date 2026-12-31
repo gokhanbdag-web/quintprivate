@@ -53,7 +53,18 @@ final class EuropeanDisclosureSources
     public static function identity(string $symbol, ?string $venue = null): array
     {
         $venue = trim((string) $venue);
-        $identity = self::VENUES[$venue] ?? null;
+        // The share catalogue stores the trading-location label (for example,
+        // "Amsterdam") separately from its provider prefix ("EURONEXT").
+        // Resolve both canonical labels and human-readable exchange names so
+        // the listing identity is never downgraded to a generic EU fallback.
+        $venueKey = match (strtolower($venue)) {
+            'amsterdam', 'euronext amsterdam', 'euronext: amsterdam', 'xams' => 'Amsterdam',
+            'brussels', 'euronext brussels', 'euronext: brussels', 'xbru' => 'Brussels',
+            'xetra', 'deutsche börse xetra', 'deutsche boerse xetra', 'xetr' => 'Xetra',
+            'wien', 'vienna', 'wiener börse', 'wiener borse', 'xwbo' => 'Wien',
+            default => $venue,
+        };
+        $identity = self::VENUES[$venueKey] ?? null;
         if ($identity === null) {
             $mic = strtoupper(trim(explode(':', $symbol, 2)[0] ?? ''));
             $identity = match ($mic) {
