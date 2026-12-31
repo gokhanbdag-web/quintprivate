@@ -6,17 +6,20 @@ final class StockAnalysisData
 {
     public static function relatedNews(array $articles, string $symbol, string $issuer, int $limit = 8): array
     {
-        $ticker = strtoupper((string)substr(strrchr($symbol, ':' ) ?: '', 1));
-        if ($ticker === '' || trim($issuer) === '') { return []; }
+        // Issuer news is opt-in by an explicit, exchange-qualified catalogue identity.
+        // Ticker/name substring matching is unsafe: common words and short tickers
+        // otherwise leak the same market-wide article onto unrelated issuer pages.
+        $symbol = strtoupper(trim($symbol));
+        if ($symbol === '' || !isset(EuropeanMarkets::researchCatalog()[$symbol])) { return []; }
         $matches = [];
+        $seen = [];
         foreach ($articles as $article) {
-            $title = (string)($article['text']['title'] ?? '');
-            $body = (string)($article['text']['body'] ?? '');
-            $source = (string)($article['data']['source'] ?? '');
-            $haystack = $title . ' ' . $body . ' ' . $source;
-            $tickerMatch = preg_match('/(?<![A-Z0-9])' . preg_quote($ticker, '/') . '(?![A-Z0-9])/i', $haystack) === 1;
-            $issuerMatch = mb_stripos($haystack, trim($issuer), 0, 'UTF-8') !== false;
-            if (!$tickerMatch && !$issuerMatch) { continue; }
+            $articleSymbol = strtoupper(trim((string)($article['data']['issuer_symbol'] ?? '')));
+            if ($articleSymbol !== $symbol) { continue; }
+            $url = trim((string)($article['data']['source_url'] ?? ''));
+            $identity = $url !== '' ? strtolower($url) : (string)($article['id'] ?? '');
+            if ($identity !== '' && isset($seen[$identity])) { continue; }
+            if ($identity !== '') { $seen[$identity] = true; }
             $matches[] = $article;
         }
         usort($matches, static fn(array $a, array $b): int =>
