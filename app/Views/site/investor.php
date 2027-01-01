@@ -71,6 +71,7 @@ $profileVerified=is_array($candidateData)
     && preg_match('/^\\d{4}-\\d{2}-\\d{2}$/D',$profileSourceDate)===1;
 $profile=$profileVerified?$candidateProfile:null;
 $pd=$profileVerified?$candidateData:[];
+?>
 
 <section class="stock-terminal-panel">
 <h3><?= $e($profileLabels['heading']) ?></h3>
