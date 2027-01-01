@@ -85,14 +85,13 @@ $sourceGroups=[
 <?php if(trim((string)($profile['text']['body']??''))!==''): ?><p><?= nl2br($e($profile['text']['body'])) ?></p><?php endif; ?>
 <?php if(!empty($pd['website'])): ?><p class="investor-source"><?= $e($profileLabels['website']) ?>: <a href="<?= $e($pd['website']) ?>" rel="noopener noreferrer"><?= $e($pd['website']) ?></a></p><?php endif; ?>
 <?php if(!empty($pd['source_url'])): ?><p class="investor-source"><?= $e($profileLabels['source']) ?>: <a href="<?= $e($pd['source_url']) ?>" rel="noopener noreferrer"><?= $e($pd['source_name']??'') ?> · <?= $e($pd['source_title']??'') ?> (<?= $e($pd['source_date']??'') ?>)</a></p><?php endif; ?>
-<?php else: ?><p class="investor-empty"><?= $e($profileLabels['notPublished']) ?></p><?php endif; ?>
+<?php endif; ?>
 </section>
-<section class="stock-terminal-panel">
+<?php $hasCapital=!empty($pd['share_capital'])||!empty($pd['shares_outstanding']); if($hasCapital): ?><section class="stock-terminal-panel">
 <h3><?= $e($profileLabels['capitalHeading']) ?></h3>
-<?php $hasCapital=!empty($pd['share_capital'])||!empty($pd['shares_outstanding']); ?>
-<?php if($hasCapital): ?><dl class="fundamental-grid"><?php if(!empty($pd['share_capital'])): ?><div><dt><?= $e($profileLabels['capital']) ?></dt><dd><?= $e((string)$pd['share_capital']) ?></dd></div><?php endif; ?><?php if(!empty($pd['shares_outstanding'])): ?><div><dt><?= $e($profileLabels['shares']) ?></dt><dd><?= $e((string)$pd['shares_outstanding']) ?></dd></div><?php endif; ?><?php if(!empty($pd['as_of'])): ?><div><dt><?= $e($profileLabels['asof']) ?></dt><dd><?= $e((string)$pd['as_of']) ?></dd></div><?php endif; ?></dl><?php else: ?><p class="investor-empty"><?= $e($profileLabels['capitalUnavailable']) ?></p><?php endif; ?>
+<dl class="fundamental-grid"><?php if(!empty($pd['share_capital'])): ?><div><dt><?= $e($profileLabels['capital']) ?></dt><dd><?= $e((string)$pd['share_capital']) ?></dd></div><?php endif; ?><?php if(!empty($pd['shares_outstanding'])): ?><div><dt><?= $e($profileLabels['shares']) ?></dt><dd><?= $e((string)$pd['shares_outstanding']) ?></dd></div><?php endif; ?><?php if(!empty($pd['as_of'])): ?><div><dt><?= $e($profileLabels['asof']) ?></dt><dd><?= $e((string)$pd['as_of']) ?></dd></div><?php endif; ?></dl>
 <?php if(!empty($pd['source_url'])): ?><p class="investor-source"><?= $e($profileLabels['source']) ?>: <a href="<?= $e($pd['source_url']) ?>" rel="noopener noreferrer"><?= $e($pd['source_name']??'') ?> · <?= $e($pd['source_title']??'') ?> (<?= $e($pd['source_date']??'') ?>)</a></p><?php endif; ?>
-</section>
+</section><?php endif; ?>
 <section class="stock-terminal-panel">
 <h3><?= $e($disclosureLabels['heading']) ?></h3>
 <p class="investor-source"><?= $e($profileLabels['issuerSearch']) ?>: <strong><?= $e($company['name'].' · '.$symbol) ?></strong></p>
