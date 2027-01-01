@@ -60,8 +60,17 @@ $horizonNames=['1-3m'=>['en'=>'1–3 months','fr'=>'1–3 mois','de'=>'1–3 Mon
 <div class="stock-analysis-head"><div><p class="eyebrow"><?= $e($company['venue']) ?> · <?= $e($symbol) ?></p><h2><?= $e($displayName) ?></h2></div><button type="button" class="investor-watch-button" data-watch-symbol="<?= $e($symbol) ?>" data-watch-name="<?= $e($company['name']) ?>"><?= $e($L['watch']) ?></button></div>
 <?php
 $identity=\Quint\Content\EuropeanDisclosureSources::identity($symbol,$company['venue']);
-$profile=$profiles[$symbol]??null;
-$pd=$profile['data']??[];
+$candidateProfile=$profiles[$symbol]??null;
+$candidateData=$candidateProfile['data']??[];
+$profileSourceUrl=trim((string)($candidateData['source_url']??''));
+$profileSourceDate=trim((string)($candidateData['source_date']??''));
+$profileVerified=is_array($candidateData)
+    && str_starts_with(strtolower($profileSourceUrl),'https://')
+    && trim((string)($candidateData['source_name']??''))!==''
+    && trim((string)($candidateData['source_title']??''))!==''
+    && preg_match('/^\\d{4}-\\d{2}-\\d{2}$/D',$profileSourceDate)===1;
+$profile=$profileVerified?$candidateProfile:null;
+$pd=$profileVerified?$candidateData:[];
 $disclosureSources=\Quint\Content\EuropeanDisclosureSources::forSymbol($symbol,$company['venue'],$company['name']);
 $sourceGroups=[
  'filings'=>array_values(array_filter($disclosureSources,static fn($s)=>$s['section']==='filings')),
@@ -78,7 +87,7 @@ $sourceGroups=[
 <div><dt><?= $e($profileLabels['country']) ?></dt><dd><?= $e($identity['country_name']) ?></dd></div>
 <div><dt><?= $e($profileLabels['mic']) ?></dt><dd><?= $e($identity['mic']) ?></dd></div>
 <div><dt><?= $e($profileLabels['currency']) ?></dt><dd><?= $e($identity['currency']!==''?$identity['currency']:'Not verified') ?></dd></div>
-<div><dt><?= $e($profileLabels['isinStatus']) ?></dt><dd><?= $e($profileLabels['isinUnverified']) ?></dd></div>
+
 <?php foreach(['legal_name'=>'legalName','share_class'=>'shareClass','industry'=>'industry','headquarters'=>'headquarters','country'=>'country','founded_year'=>'founded','employees'=>'employees','fiscal_year_end'=>'fiscal','as_of'=>'asof'] as $field=>$label):if(($pd[$field]??'')!==''): ?><div><dt><?= $e($profileLabels[$label]) ?></dt><dd><?= $e((string)$pd[$field]) ?></dd></div><?php endif;endforeach; ?>
 </dl>
 <?php if($profile): ?>
