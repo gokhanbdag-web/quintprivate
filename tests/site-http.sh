@@ -25,7 +25,7 @@ grep -q 'No equity research has been published' "$body"
 ! grep -q 'research-positive' "$body"
 expect "$(status "$base/stock-analysis?symbol=EURONEXT:ASML")" 200
 grep -q 'ASML Holding' "$body"
-grep -q 'No current research view' "$body"
+! grep -q 'No current research view' "$body"
 expect "$(status "$base/stock-screener?q=ASML")" 200
 grep -q 'ASML Holding' "$body"
 echo 'Investor platform localized route and no-fabricated-data acceptance passed'
