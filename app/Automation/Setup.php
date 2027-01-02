@@ -15,6 +15,6 @@ final class Setup
         $q->execute(['inquiries.notify',60,1]);
         $mappings=(int)$db->query("SELECT COUNT(*) FROM admin_records WHERE section='sec-issuers' AND enabled=1")->fetchColumn();
         $q->execute(['sec.fundamentals',86400,$mappings>0?1:0]);
-        $q->execute(['gleif.issuers',60,1]);
+        GleifIssuerDirectoryJob::ensureSchedule($db);
     }
 }
