@@ -26,7 +26,7 @@ $marketLabels = \Quint\Content\EuropeanMarkets::labels($locale);
         </figure>
     </div>
 </section>
-<?php $tickerQuotes=$site->equityQuotes(\Quint\\Content\\EuropeanMarkets::tickerStocks($site)); if($tickerQuotes): ?>
+<?php $tickerQuotes=$site->equityQuotes(\Quint\Content\\EuropeanMarkets::tickerStocks($site)); if($tickerQuotes): ?>
 <section class="market-strip qp-equity-ticker" aria-label="<?= $e($marketLabels['equities']) ?>">
 <div class="qp-equity-ticker-track"><?php foreach($tickerQuotes as $symbol=>$quote): ?><a href="<?= $e($site->pageUrl('stock-analysis').'?symbol='.rawurlencode($symbol)) ?>"><span><?= $e($quote['label']??$symbol) ?></span><strong><?= $e(number_format((float)$quote['price'],2,'.',',')) ?> <?= $e($quote['currency']) ?></strong><?php if($quote['change_percent']!==null): ?><small class="<?= $quote['change_percent']>=0?'positive':'negative' ?>"><?= $e(number_format((float)$quote['change_percent'],2)) ?>%</small><?php endif; ?></a><?php endforeach; ?></div>
 </section>
