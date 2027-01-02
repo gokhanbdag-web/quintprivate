@@ -56,6 +56,10 @@ Branch: `feature/issuer-dossier-session-1`.
 - Extended the existing free SEC EDGAR XBRL parser to expose reported common shares outstanding and issued, and display those facts on mapped issuer pages.
 - Added acceptance coverage for profile records and country-specific filing-source selection. CI and browser acceptance are still required before Session 1 is marked complete.
 
+## GLEIF legal-entity reference data
+
+The public stock profile may enrich a catalogue listing with GLEIF Level 1 legal-entity data. GLEIF records are CC0 and are fetched without an API key. Association is allowed only for one exact case-insensitive legal-name match whose LEI checksum is valid, entity status is ACTIVE and registration status is ISSUED. Ambiguous, inactive, fuzzy-only and unmatched results are not displayed. The GLEIF record URL, legal entity name, registered address, legal form, registry identifier and GLEIF update date are retained. GLEIF does not provide a company business description, segment breakdown, share capital or financial statements; these continue to require issuer or regulator primary documents. The visitor-triggered internal scheduler processes the catalogue in bounded batches and prioritises the share page being viewed.
+
 ## Release discipline
 
 Each session must change application code and tests, run exact-head Push and PR CI, inspect failing/raw logs where needed, and merge only after all required checks and acceptance pass. Update this file and the repository handoff after each completed session. Do not deploy as part of a GitHub merge.

@@ -106,6 +106,15 @@ final class SiteData
         foreach($q->fetchAll() as $row){$t=json_decode($row['payload'],true);if(!empty($t['slug'])&&preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$t['slug'])){$out[]=['locale'=>$row['locale'],'slug'=>'news/'.$t['slug']];}}
         return $out;
     }
+    public function gleifEntity(string $symbol):?array
+    {
+        \Quint\Automation\GleifIssuerDirectoryJob::ensureSchema($this->db);
+        $q=$this->db->prepare("SELECT * FROM issuer_legal_entities WHERE symbol=? AND match_status='matched' AND entity_status='ACTIVE' AND registration_status='ISSUED' LIMIT 1");
+        $q->execute([$symbol]);$row=$q->fetch();
+        if(!$row||!preg_match('/^[A-Z0-9]{20}$/D',(string)$row['lei'])||$row['source_url']!==\Quint\Automation\GleifIssuerDirectoryJob::RECORD_URL.$row['lei']||trim((string)$row['legal_name'])===''){return null;}
+        return $row;
+    }
+
     public function secFundamentals(string $symbol):?array
     {
         $mapping=null;foreach($this->records('sec-issuers') as $record){if(($record['data']['symbol']??'')===$symbol){$mapping=$record['data'];break;}}

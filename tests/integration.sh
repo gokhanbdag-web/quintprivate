@@ -132,6 +132,7 @@ php tests/sec-edgar.php
 php tests/sec-edgar-pipeline.php
 php tests/european-security-master.php
 php tests/european-disclosure-sources.php
+php tests/gleif-issuer-directory.php
 php tests/european-disclosure-sources.php
 php bin/migrate-admin.php
 php bin/migrate-admin.php
