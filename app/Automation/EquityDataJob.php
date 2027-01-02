@@ -34,7 +34,7 @@ final class EquityDataJob
             }
         }
         $provider=new TwelveDataEquityProvider($transport??new HttpClient());
-        $processed=0;$failed=0;$timeLimited=false;
+        $processed=0;$cycleProcessed=0;$failed=0;$timeLimited=false;
         foreach($batch as $entry){
             try{
                 $prior=EquityDataStore::load($db,$entry['listing']['catalog_symbol']);
@@ -49,12 +49,12 @@ final class EquityDataJob
                 Events::log($db,'equities','fetch_failed');
             }
             ++$processed;
-            if($entry['index']!==null){EquityDataStore::saveCursor($db,($entry['index']+1)%$total);}
+            if($entry['index']!==null){++$cycleProcessed;EquityDataStore::saveCursor($db,($entry['index']+1)%$total);}
         }
         if($timeLimited){return 'continuing';}
         if($processed===0&&$failed===0){return 'continuing';}
         if($failed>0){return 'partial';}
-        $next=($offset+min($batchSize,$processed))%$total;
+        $next=($offset+$cycleProcessed)%$total;
         return ($next===0||$processed<$batchSize)?'success':'continuing';
     }
 }
