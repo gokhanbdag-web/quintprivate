@@ -86,8 +86,8 @@ final class Registry
                 'provider'=>['Data provider','select',['twelve_data'=>'Twelve Data']],
                 'api_key'=>['Provider API key','secret'],
                 'external_display_authorized'=>['Confirm public website display and exchange redistribution rights are covered by the provider agreement','bool',0],
-                'refresh_minutes'=>['Refresh interval (minutes)','number',15,1440,60],
-                'batch_size'=>['Shares refreshed per cycle','number',1,100,10],
+                'refresh_minutes'=>['Refresh interval (minutes)','number',15,1440,30],
+                'batch_size'=>['Shares refreshed per cycle','number',1,100,20],
             ]],
             'privacy-preferences'=>['Privacy preferences','settings.manage',['version'=>['Policy version (increment after a material change)','number',1,100000,1]]],
             'smtp'=>['SMTP settings','settings.manage',[
