@@ -82,6 +82,5 @@ final class SiteController
         Http::headers();
         require dirname(__DIR__).'/Views/site/layout.php';
         if(in_array($page['page_key'],['home','news'],true)){\Quint\Automation\NewsRunner::afterPage($this->db);}
-        if($page['page_key']==='stock-analysis'){$selected=is_string($_GET['symbol']??null)?strtoupper(trim($_GET['symbol'])):'';\Quint\Automation\EquityDataRunner::afterPage($this->db,$selected);}
     }
 }
