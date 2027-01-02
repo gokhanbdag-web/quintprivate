@@ -81,6 +81,7 @@ final class SiteController
         if(!$seo->indexable){header('X-Robots-Tag: noindex, nofollow');}
         Http::headers();
         require dirname(__DIR__).'/Views/site/layout.php';
+        \Quint\Automation\GleifIssuerDirectoryRunner::afterPage($this->db);
         if(in_array($page['page_key'],['home','news'],true)){\Quint\Automation\NewsRunner::afterPage($this->db);}
     }
 }
