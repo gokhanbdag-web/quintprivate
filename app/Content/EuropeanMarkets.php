@@ -51,31 +51,5 @@ final class EuropeanMarkets
             'nl'=>['equities'=>'Europese aandelenmarkten','fx'=>'Referentiewisselkoersen van de euro','sector'=>'Europese aandelenindices']
         ][$locale]??self::labels('en');
     }
-    public static function embedUrl(string $kind,string $locale,array $settings,?array $stocks=null):string
-    {
-        $widget=self::config($kind,$locale,$settings,$stocks);
-        $paths=['hero'=>'mini-symbol-overview','ticker'=>'ticker-tape','overview'=>'market-overview'];
-        $languages=['en'=>'en','fr'=>'fr','de'=>'de_DE','nl'=>'nl_NL'];
-        return 'https://www.tradingview-widget.com/embed-widget/'.$paths[$kind].'/?locale='.rawurlencode($languages[$locale]??'en').'#'.rawurlencode(json_encode($widget['config'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));
-    }
-    public static function config(string $kind,string $locale,array $settings,?array $stocks=null):array
-    {
-        $symbols=self::symbols($settings);$first=(string)array_key_first($symbols);
-        if($kind==='hero'){
-            return ['script'=>'embed-widget-mini-symbol-overview.js','config'=>['symbol'=>$first,'width'=>'100%','height'=>'100%','locale'=>$locale,'dateRange'=>'3M','colorTheme'=>'dark','isTransparent'=>false,'autosize'=>true,'largeChartUrl'=>'']];
-        }
-        if($kind==='ticker'){
-            $items=[];foreach(($stocks??self::stockCatalog()) as $symbol=>$title){if(isset(self::stockCatalog()[$symbol])){$items[]=['proName'=>$symbol,'title'=>$title];}}
-            return ['script'=>'embed-widget-ticker-tape.js','config'=>['symbols'=>$items,'colorTheme'=>'light','locale'=>$locale,'largeChartUrl'=>'','isTransparent'=>false,'showSymbolLogo'=>true,'displayMode'=>'regular']];
-        }
-        if($kind!=='overview'){throw new \InvalidArgumentException('Unknown widget');}
-        $items=[];foreach($symbols as $symbol=>$title){$items[]=['s'=>$symbol,'d'=>$title];}
-        $tabs=[['title'=>self::labels($locale)['sector'],'symbols'=>$items,'originalTitle'=>'European equity indices']];
-        if($stocks){
-            $shares=[];
-            foreach($stocks as $id=>$name){$shares[]=['s'=>$id,'d'=>$name];}
-            array_unshift($tabs,['title'=>['en'=>'Shares','fr'=>'Actions','de'=>'Aktien','nl'=>'Aandelen'][$locale],'symbols'=>$shares,'originalTitle'=>'Shares']);
-        }
-        return ['script'=>'embed-widget-market-overview.js','config'=>['colorTheme'=>'light','dateRange'=>'12M','locale'=>$locale,'largeChartUrl'=>'','isTransparent'=>false,'showFloatingTooltip'=>false,'showSymbolLogo'=>true,'showChart'=>true,'width'=>'100%','height'=>'100%','tabs'=>$tabs]];
-    }
+
 }
