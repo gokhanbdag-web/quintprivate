@@ -49,4 +49,4 @@ foreach($rows as $symbol=>$row){$quoteRows[$symbol]=$row[1];}
 <?php if($count): ?><span><?= $number ?> / <?= $pages ?></span><?php endif; ?>
 <?php if($number<$pages): ?><a rel="next" href="<?= $e($link($number+1)) ?>"><?= $e($next) ?> →</a><?php endif; ?>
 </nav></div>
-<?php if($chosen!==null): ?><div id="quotes"><h3><?= $e($rows[$chosen][1]) ?></h3><?php $equityData=$site->equityData($chosen); if($equityData): $company=['name'=>$rows[$chosen][1]];$symbol=$chosen;require __DIR__.'/equity-research-data.php'; endif; ?><a class="qp-stock-detail qp-selected-profile" href="<?= $e($site->pageUrl('stock-analysis').'?symbol='.rawurlencode($chosen)) ?>"><?= $e($profileLabel) ?> · <?= $e($chosen) ?> →</a></div><?php endif; ?></div></section>
+<?php if($chosen!==null): ?><div id="quotes"><h3><?= $e($rows[$chosen][1]) ?></h3><a class="qp-stock-detail qp-selected-profile" href="<?= $e($site->pageUrl('stock-analysis').'?symbol='.rawurlencode($chosen)) ?>"><?= $e($profileLabel) ?> · <?= $e($chosen) ?> →</a></div><?php endif; ?></div></section>
