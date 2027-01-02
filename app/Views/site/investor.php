@@ -100,7 +100,7 @@ $pd=$profileVerified?$candidateData:[];
 <?php if($stockNews): ?>
 <section class="stock-terminal-panel issuer-news-panel">
 <h3><?= $e($terminalText['news']) ?></h3>
-<div class="stock-news-list"><?php foreach($stockNews as $item): ?><article><time datetime="<?= $e(str_replace(' ','T',(string)$item['data']['published_at']).'Z') ?>"><?= $e($item['data']['published_at']) ?> UTC</time><h4><?php if(!empty($item['text']['slug'])): ?><a href="<?= $e(\\Quint\\Core\\Locale::url($locale,'news/'.$item['text']['slug'])) ?>"><?= $e($item['text']['title']) ?></a><?php else: ?><?= $e($item['text']['title']) ?><?php endif; ?></h4><p><?= $e(mb_substr((string)$item['text']['body'],0,320,'UTF-8')) ?></p><small><?= $e($item['data']['source']) ?></small></article><?php endforeach; ?></div>
+<div class="stock-news-list"><?php foreach($stockNews as $item): ?><article><time datetime="<?= $e(str_replace(' ','T',(string)$item['data']['published_at']).'Z') ?>"><?= $e($item['data']['published_at']) ?> UTC</time><h4><?php if(!empty($item['text']['slug'])): ?><a href="<?= $e(\Quint\Core\Locale::url($locale,'news/'.$item['text']['slug'])) ?>"><?= $e($item['text']['title']) ?></a><?php else: ?><?= $e($item['text']['title']) ?><?php endif; ?></h4><p><?= $e(mb_substr((string)$item['text']['body'],0,320,'UTF-8')) ?></p><small><?= $e($item['data']['source']) ?></small></article><?php endforeach; ?></div>
 </section>
 <?php endif; ?>
 <?php endif; ?></div></section>
