@@ -46,7 +46,7 @@ final class EquityDataJob
                 $lastSupplementary=strtotime((string)($prior['fundamentals_fetched_at']??'').' UTC')?:0;
                 $refreshSupplementary=!$prior||$lastSupplementary<time()-30*86400;
                 $data=$provider->fetch($entry['listing'],(string)$settings['api_key'],$refreshSupplementary,$prior);
-                EquityDataStore::save($db,$data,max(86400,(int)$settings['refresh_minutes']*180));
+                EquityDataStore::save($db,$data,604800);
                 Events::log($db,'equities','quote_refreshed');
             }catch(\Throwable $e){
                 if($e->getMessage()==='web_time_budget'){$timeLimited=true;break;}
@@ -59,6 +59,7 @@ final class EquityDataJob
         if($timeLimited){return 'continuing';}
         if($processed===0&&$failed===0){return 'continuing';}
         if($failed>0){return 'partial';}
+        if($priorityOnly){return 'success';}
         $next=($offset+$cycleProcessed)%$total;
         return ($next===0||$processed<$batchSize)?'success':'continuing';
     }
