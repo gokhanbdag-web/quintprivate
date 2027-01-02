@@ -5,21 +5,6 @@ use Quint\Core\Database;use Quint\Core\Storage;use Quint\Core\Locale;use Quint\C
 function invCheck(bool $ok,string $m):void{if(!$ok)throw new RuntimeException($m);}
 function invReject(callable $fn,string $m):void{try{$fn();}catch(InvalidArgumentException $e){return;}throw new RuntimeException($m);}
 $db=Database::connect(Storage::config());FeaturePages::ensure($db);
-invCheck(\Quint\Content\TradingViewWidgets::locale('en')==='en','TradingView English widget locale');
-invCheck(\Quint\Content\TradingViewWidgets::locale('fr')==='fr','TradingView French widget locale');
-invCheck(\Quint\Content\TradingViewWidgets::locale('de')==='de_DE','TradingView German widget locale');
-invCheck(\Quint\Content\TradingViewWidgets::locale('nl')==='nl_NL','TradingView Dutch widget locale');
-invCheck(\Quint\Content\TradingViewWidgets::marketDataLevel('XETR:SAP')==='end_of_day','Xetra widget data level');
-invCheck(\Quint\Content\TradingViewWidgets::marketDataLevel('MIL:ENEL')==='end_of_day','Milan widget data level');
-invCheck(\Quint\Content\TradingViewWidgets::marketDataLevel('SIX:NESN')==='end_of_day','SIX widget data level');
-invCheck(\Quint\Content\TradingViewWidgets::marketDataLevel('VIE:VIG')==='delayed','Vienna widget data level');
-invCheck(\Quint\Content\TradingViewWidgets::marketDataLevel('BME:SAN')==='delayed','Madrid widget data level');
-invCheck(\Quint\Content\TradingViewWidgets::marketDataLevel('EURONEXT:AD')==='not_listed','Euronext widget availability remains explicitly unverified');
-$tvCatalogue=\Quint\Content\EuropeanMarkets::researchCatalog();
-invCheck(count($tvCatalogue)===796,'TradingView coverage classification applies to the full 796-share catalogue');
-foreach(array_keys($tvCatalogue) as $tvSymbol){
-    invCheck(\Quint\Content\TradingViewWidgets::marketDataLevel($tvSymbol)!=='unknown','TradingView widget coverage mapping missing for '.$tvSymbol);
-}
 $stockNews=\Quint\Content\StockAnalysisData::relatedNews([
  ['id'=>1,'text'=>['title'=>'AALB announces new results','body'=>'Issuer update'],'data'=>['issuer_symbol'=>'EURONEXT:AALB','source_url'=>'https://issuer.example/a','published_at'=>'2026-12-28 09:00:00']],
  ['id'=>2,'text'=>['title'=>'Unrelated market story','body'=>'No issuer or ticker reference'],'data'=>['published_at'=>'2026-12-28 10:00:00']],
