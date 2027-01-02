@@ -7,7 +7,7 @@ use Quint\Jobs\Scheduler;
 
 final class GleifIssuerDirectoryRunner
 {
-    public static function afterPage(PDO $db): void
+    public static function afterPage(PDO $db, ?string $prioritySymbol = null): void
     {
         try {
             GleifIssuerDirectoryJob::ensureSchema($db);
@@ -33,7 +33,7 @@ final class GleifIssuerDirectoryRunner
             }
             $http = new HttpClient(microtime(true) + 3.0);
             $scheduler = new Scheduler($db, [
-                'gleif.issuers' => static fn(): string => GleifIssuerDirectoryJob::run($db, $http, 1),
+                'gleif.issuers' => static fn(): string => GleifIssuerDirectoryJob::run($db, $http, 1, $prioritySymbol),
             ]);
             $scheduler->runOne('gleif.issuers');
         } catch (\Throwable $error) {
