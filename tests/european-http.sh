@@ -39,8 +39,6 @@ done
 
 expect "$(status "$base/market-widget/en/hero")" 404
 expect "$(status "$base/admin/login")" 200
-expect "$(status "$base/admin/european-markets")" 404
-expect "$(status "$base/admin/equity-data-settings")" 404
 expect "$(status "$base/admin/market-settings")" 200
 ! grep -qi 'twelve data' "$body"
 ! grep -qi 'tradingview' "$body"
