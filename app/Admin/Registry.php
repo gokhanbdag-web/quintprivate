@@ -81,12 +81,13 @@ final class Registry
             'market-settings'=>['Financial data settings','settings.manage',[
                 'enabled'=>['Market data enabled','bool',0],'provider'=>['Free data source','select',['ecb'=>'ECB reference rates']],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,60],
             ]],
-            'european-markets'=>['European equity markets','settings.manage',[
-                'enabled'=>['Enable free TradingView display widgets','bool',0],
-                'symbol_one'=>['Hero / first equity index','select',\Quint\Content\EuropeanMarkets::catalog()],
-                'symbol_two'=>['Second equity index','select',array_merge(['CBOEEU:BDE40G'=>'Cboe Germany 40 (gross return)'],\Quint\Content\EuropeanMarkets::catalog())],
-                'symbol_three'=>['Third equity index','select',array_merge(['CBOEEU:BFR40P'=>'Cboe France 40'],\Quint\Content\EuropeanMarkets::catalog())],
-                'symbol_four'=>['Fourth equity index','select',array_merge(['CBOEEU:BUK100P'=>'Cboe UK 100'],\Quint\Content\EuropeanMarkets::catalog())],
+            'equity-data-settings'=>['Licensed equity market data','settings.manage',[
+                'enabled'=>['Enable licensed equity price and research data','bool',0],
+                'provider'=>['Data provider','select',['twelve_data'=>'Twelve Data']],
+                'api_key'=>['Provider API key','secret'],
+                'external_display_authorized'=>['Confirm public website display and exchange redistribution rights are covered by the provider agreement','bool',0],
+                'refresh_minutes'=>['Refresh interval (minutes)','number',15,1440,60],
+                'batch_size'=>['Shares refreshed per cycle','number',1,100,10],
             ]],
             'privacy-preferences'=>['Privacy preferences','settings.manage',['version'=>['Policy version (increment after a material change)','number',1,100000,1]]],
             'smtp'=>['SMTP settings','settings.manage',[
