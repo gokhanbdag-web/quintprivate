@@ -104,6 +104,13 @@ final class GleifIssuerDirectoryJob
                 }
             }
         }
+        // GLEIF API v1 exposes CDF address lines as line1 through line4.
+        foreach (['line1','line2','line3','line4'] as $field) {
+            $value = $address[$field] ?? '';
+            if (is_string($value) && trim($value) !== '') {
+                $parts[] = trim($value);
+            }
+        }
         foreach (['addressNumber','addressNumberWithinBuilding','mailRouting','city','region','postalCode','country'] as $field) {
             $value = $address[$field] ?? '';
             if (is_string($value) && trim($value) !== '') {
@@ -128,8 +135,10 @@ final class GleifIssuerDirectoryJob
         $registeredAt = is_array($entity['registeredAt'] ?? null) ? $entity['registeredAt'] : [];
         $legalForm = is_array($entity['legalForm'] ?? null) ? $entity['legalForm'] : [];
         $jurisdiction = is_array($entity['legalJurisdiction'] ?? null)
-            ? $entity['legalJurisdiction']
-            : (is_array($entity['jurisdiction'] ?? null) ? $entity['jurisdiction'] : []);
+            ? (string)($entity['legalJurisdiction']['id'] ?? '')
+            : (is_array($entity['jurisdiction'] ?? null)
+                ? (string)($entity['jurisdiction']['id'] ?? '')
+                : (string)($entity['jurisdiction'] ?? ''));
         $legalAddress = is_array($entity['legalAddress'] ?? null) ? $entity['legalAddress'] : [];
         $headquarters = is_array($entity['headquartersAddress'] ?? null) ? $entity['headquartersAddress'] : [];
         return [
@@ -140,7 +149,7 @@ final class GleifIssuerDirectoryJob
             'registration_id' => mb_substr((string)($entity['registeredAs'] ?? ''), 0, 100, 'UTF-8') ?: null,
             'legal_form_code' => mb_substr((string)($legalForm['id'] ?? ''), 0, 16, 'UTF-8') ?: null,
             'legal_form_name' => mb_substr((string)($legalForm['other'] ?? ''), 0, 128, 'UTF-8') ?: null,
-            'legal_jurisdiction' => strtoupper(mb_substr((string)($jurisdiction['id'] ?? ''), 0, 2, 'UTF-8')) ?: null,
+            'legal_jurisdiction' => strtoupper(mb_substr($jurisdiction, 0, 2, 'UTF-8')) ?: null,
             'legal_country' => strtoupper(mb_substr((string)($legalAddress['country'] ?? ''), 0, 2, 'UTF-8')) ?: null,
             'legal_address' => self::address($legalAddress) ?: null,
             'headquarters_address' => self::address($headquarters) ?: null,
