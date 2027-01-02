@@ -38,6 +38,37 @@ const path=require('node:path');
     await page.goto(origin+prefix+stockSlug+'?symbol='+encodeURIComponent('EURONEXT:AALB'));
     const share=await page.locator('body').innerText();
     assert.ok(share.includes('EURONEXT:AALB'),'The same share must render for locale '+locale);
+    const sourceHeadings={
+     en:'Official company and filing sources',
+     fr:'Sources officielles de l’entreprise et des publications',
+     de:'Offizielle Unternehmens- und Offenlegungsquellen',
+     nl:'Officiële bedrijfs- en publicatiebronnen'
+    };
+    assert.ok(share.includes(sourceHeadings[locale]),'Official issuer source directory must be visible in '+locale);
+    assert.ok(await page.locator('.issuer-source-directory ul.issuer-source-list li').count()>0,'Official source links must render for '+locale);
+    assert.ok(await page.locator('.issuer-source-directory a[href^="https://"]').count()>0,'Official source links must use HTTPS for '+locale);
+    if(locale==='en'&&width===1440){
+     // Exercise every national source group once against the real stock route.
+     const issuerCases=[
+      ['EURONEXT:ACOMO','AFM — Register of financial reporting'],
+      ['EURONEXT:ABI','FSMA — STORI regulated information storage'],
+      ['EURONEXT:OR','AMF — BDIF financial disclosures database'],
+      ['XETR:SAP','Unternehmensregister — Company Register'],
+      ['MIL:UCG','CONSOB — Listed companies: shareholdings, share capital and voting rights'],
+      ['BME:ITX','CNMV — Companies Search and official registers'],
+      ['VIE:EBS','OeKB — OAM Issuer Info'],
+      ['SIX:RO','SIX — List of Equity Issuers'],
+      ['EURONEXT:EDP','CMVM — Issuer and regulated information'],
+      ['EURONEXT:RYA','Euronext Dublin — Company press releases']
+     ];
+     for(const [symbol,sourceTitle] of issuerCases){
+      await page.goto(origin+'/stock-analysis?symbol='+encodeURIComponent(symbol));
+      const issuerText=await page.locator('body').innerText();
+      assert.ok(issuerText.includes(symbol),'The issuer page must resolve '+symbol);
+      assert.ok(issuerText.includes(sourceTitle),'The correct national source group must render for '+symbol);
+      assert.ok(await page.locator('.issuer-source-directory a[href^="https://"]').count()>0,'HTTPS issuer links must render for '+symbol);
+     }
+    }
     assert.equal(await page.locator('a[href*="tradingview.com" i],iframe[src*="tradingview" i]').count(),0,'No TradingView link or embed on stock pages');
     assert.equal(await page.locator('.qp-equity-chart').count(),0,'No blank native chart placeholder without authorised data');
     const output=path.resolve('test-artifacts/site');fs.mkdirSync(output,{recursive:true});

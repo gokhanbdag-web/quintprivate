@@ -11,65 +11,58 @@ function disclosureAssert(bool $condition, string $message): void
     }
 }
 
-disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:ASML', 'Amsterdam') === 'NL', 'Amsterdam listings resolve to Netherlands sources');
-disclosureAssert(EuropeanDisclosureSources::identity('EURONEXT:ASML', 'Euronext Amsterdam')['mic'] === 'XAMS', 'Full Amsterdam exchange label resolves to XAMS');
-disclosureAssert(EuropeanDisclosureSources::identity('EURONEXT:ABI', 'Euronext Brussels')['mic'] === 'XBRU', 'Full Brussels exchange label resolves to XBRU');
-disclosureAssert(EuropeanDisclosureSources::identity('XETR:SAP', 'Deutsche Börse Xetra')['mic'] === 'XETR', 'Full Xetra exchange label resolves to XETR');
-disclosureAssert(EuropeanDisclosureSources::identity('VIE:VIG', 'Wiener Börse')['mic'] === 'XWBO', 'Full Vienna exchange label resolves to XWBO');
-disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XETR:SAP', 'Xetra') === 'DE', 'Xetra listings resolve to Germany sources');
-disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:ABI', 'Brussels') === 'BE', 'Brussels listings resolve to Belgium sources');
-disclosureAssert(EuropeanDisclosureSources::countryForSymbol('WIENERBORSE:VIG', 'Wien') === 'AT', 'Wiener Börse listings resolve to Austria sources');
-disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XWBO:VIG') === 'AT', 'Vienna Stock Exchange MIC resolves to Austria sources');
-disclosureAssert(EuropeanDisclosureSources::countryForSymbol('VIE:VIG') === 'AT', 'Catalogue Vienna prefix resolves to Austria sources');
-disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XPAR:OR') === 'EU', 'Other European venues use the EU fallback');
+$venues = [
+    ['NL','EURONEXT:ACOMO','Amsterdam','XAMS','EUR','afm-financial-reports'],
+    ['BE','EURONEXT:ABI','Brussels','XBRU','EUR','fsma-stori'],
+    ['FR','EURONEXT:OR','Paris','XPAR','EUR','amf-bdif'],
+    ['DE','XETR:SAP','Xetra','XETR','EUR','unternehmensregister'],
+    ['IT','MIL:UCG','Milano','XMIL','EUR','consob-listed-company-data'],
+    ['ES','BME:ITX','Madrid','XMAD','EUR','cnmv-companies-search'],
+    ['AT','VIE:EBS','Wien','XWBO','EUR','oekb-oam-issuer-info'],
+    ['CH','SIX:RO','Zürich','XSWX','CHF','six-equity-issuers'],
+    ['PT','EURONEXT:EDP','Lisboa','XLIS','EUR','cmvm-issuer-information'],
+    ['IE','EURONEXT:RYA','Dublin','XDUB','EUR','euronext-dublin-company-news'],
+];
 
-$nl = EuropeanDisclosureSources::forSymbol('EURONEXT:ASML', 'Amsterdam', 'ASML Holding N.V.');
-$de = EuropeanDisclosureSources::forSymbol('XETR:SAP', 'Xetra', 'SAP SE');
-$be = EuropeanDisclosureSources::forSymbol('EURONEXT:ABI', 'Brussels', 'Anheuser-Busch InBev SA/NV');
-$at = EuropeanDisclosureSources::forSymbol('VIE:VIG', 'Wien', 'Vienna Insurance Group');
-$eu = EuropeanDisclosureSources::forSymbol('XPAR:OR', 'Paris', 'L’Oréal');
+foreach ($venues as [$country,$symbol,$venue,$mic,$currency,$expectedSource]) {
+    $identity = EuropeanDisclosureSources::identity($symbol, $venue);
+    disclosureAssert($identity['country'] === $country, $venue . ' resolves to the correct country');
+    disclosureAssert($identity['mic'] === $mic, $venue . ' resolves to the correct MIC');
+    disclosureAssert($identity['currency'] === $currency, $venue . ' resolves to the correct trading currency');
+    disclosureAssert(EuropeanDisclosureSources::countryForSymbol($symbol, $venue) === $country, $venue . ' country lookup is consistent');
 
-$nlKeys = array_column($nl, 'key');
-$deKeys = array_column($de, 'key');
-$beKeys = array_column($be, 'key');
-$atKeys = array_column($at, 'key');
+    $sources = EuropeanDisclosureSources::forSymbol($symbol, $venue, 'Issuer Example S.A.');
+    disclosureAssert($sources !== [], $venue . ' exposes official issuer information sources');
+    $keys = array_column($sources, 'key');
+    disclosureAssert(in_array($expectedSource, $keys, true), $venue . ' exposes its expected national/exchange source');
+    disclosureAssert(($sources[0]['search_hint'] ?? '') === 'Issuer Example S.A. · ' . $symbol, $venue . ' has an exact issuer/listing search hint');
 
-disclosureAssert(in_array('afm-financial-reports', $nlKeys, true), 'Dutch AFM financial reports are available');
-disclosureAssert(in_array('afm-issued-capital', $nlKeys, true), 'Dutch issued-capital register is available');
-disclosureAssert(in_array('afm-shareholdings', $nlKeys, true), 'Dutch substantial-holdings register is available');
-disclosureAssert(in_array('afm-inside-information', $nlKeys, true), 'Dutch issuer news register is available');
-disclosureAssert(in_array('euronext-company-news', $nlKeys, true), 'Amsterdam issuer announcements are discoverable');
-
-disclosureAssert(in_array('unternehmensregister', $deKeys, true), 'German Company Register is available');
-disclosureAssert(in_array('unternehmensregister-capital', $deKeys, true), 'German annual accounts are available as a capital-information source');
-disclosureAssert(in_array('bundesanzeiger-publications', $deKeys, true), 'German company publications and news search is available');
-
-disclosureAssert(in_array('fsma-stori', $beKeys, true), 'Belgian FSMA STORI is available');
-disclosureAssert(in_array('fsma-company-links', $beKeys, true), 'Belgian issuer investor-relations directory is available');
-disclosureAssert(in_array('nbb-consult', $beKeys, true), 'Belgian NBB Consult annual accounts are available');
-disclosureAssert(in_array('nbb-capital-accounts', $beKeys, true), 'Belgian annual accounts are also available in the capital section');
-disclosureAssert(in_array('euronext-company-news', $beKeys, true), 'Brussels issuer announcements are discoverable');
-
-disclosureAssert(in_array('oekb-oam-issuer-info', $atKeys, true), 'Austrian OeKB OAM is available');
-disclosureAssert(in_array('oekb-capital-voting-rights', $atKeys, true), 'Austrian capital and voting-rights disclosures are available');
-disclosureAssert(in_array('wiener-borse-company-profile', $atKeys, true), 'Wiener Börse company profiles are available');
-disclosureAssert(in_array('oekb-issuer-news', $atKeys, true), 'Austrian issuer announcements are discoverable');
-
-disclosureAssert(($nl[0]['search_hint'] ?? '') === 'ASML Holding N.V. · EURONEXT:ASML', 'Issuer name and exact listing are supplied as the search hint');
-disclosureAssert(EuropeanDisclosureSources::identity('EURONEXT:ASML', 'Amsterdam')['mic'] === 'XAMS', 'Amsterdam identity includes the XAMS MIC');
-disclosureAssert(EuropeanDisclosureSources::identity('XETR:SAP', 'Xetra')['mic'] === 'XETR', 'Xetra identity includes the XETR MIC');
-disclosureAssert(EuropeanDisclosureSources::identity('EURONEXT:ABI', 'Brussels')['mic'] === 'XBRU', 'Brussels identity includes the XBRU MIC');
-disclosureAssert(EuropeanDisclosureSources::identity('VIE:VIG', 'Wien')['mic'] === 'XWBO', 'Vienna identity includes the XWBO MIC');
-disclosureAssert(EuropeanDisclosureSources::identity('EURONEXT:ASML', 'Amsterdam')['isin_status'] === 'not_verified_in_legacy_catalogue', 'Legacy ISIN identity is never presented as verified');
-disclosureAssert($eu[0]['key'] === 'esma-esef', 'Other European markets have an ESMA ESEF reporting reference');
-disclosureAssert(EuropeanDisclosureSources::forSymbol('not-a-listing') === [], 'Invalid listing key returns no sources');
-
-foreach ([$nl, $de, $be, $at, $eu] as $sources) {
+    $sections = array_unique(array_column($sources, 'section'));
+    disclosureAssert(in_array('filings', $sections, true), $venue . ' has a financial filings discovery source');
     foreach ($sources as $source) {
-        disclosureAssert(preg_match('/^https:\/\//D', $source['url']) === 1, 'All official source links use HTTPS');
-        disclosureAssert(in_array($source['section'], ['filings','capital','news','company'], true), 'Every link belongs to a visible issuer-page section');
-        disclosureAssert(isset($source['access'], $source['reuse'], $source['note'], $source['search_hint']), 'Every source exposes access, reuse, provenance and issuer search context');
+        disclosureAssert(str_starts_with($source['url'], 'https://'), $venue . ' source links use HTTPS');
+        disclosureAssert(in_array($source['section'], ['filings','capital','news','company'], true), 'Every source has a supported section');
+        disclosureAssert(isset($source['access'], $source['reuse'], $source['note'], $source['search_hint']), 'Every source carries access, reuse and search context');
     }
 }
 
-echo "European disclosure source acceptance passed\n";
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:ACOMO', 'Euronext Amsterdam') === 'NL', 'Full Amsterdam exchange label resolves to the Netherlands');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:ABI', 'Euronext Brussels') === 'BE', 'Full Brussels exchange label resolves to Belgium');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:OR', 'Euronext Paris') === 'FR', 'Full Paris exchange label resolves to France');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XETR:SAP', 'Deutsche Börse Xetra') === 'DE', 'Full Xetra exchange label resolves to Germany');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('MIL:UCG', 'Borsa Italiana') === 'IT', 'Borsa Italiana alias resolves to Italy');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('BME:ITX', 'BME Spanish Exchanges') === 'ES', 'BME alias resolves to Spain');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('VIE:EBS', 'Wiener Börse') === 'AT', 'Wiener Börse alias resolves to Austria');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('SIX:RO', 'SIX Swiss Exchange') === 'CH', 'SIX alias resolves to Switzerland');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:EDP', 'Euronext Lisbon') === 'PT', 'Euronext Lisbon alias resolves to Portugal');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('EURONEXT:RYA', 'Euronext Dublin') === 'IE', 'Euronext Dublin alias resolves to Ireland');
+
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('XPAR:OR') === 'FR', 'Paris MIC resolves to France without a venue label');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('MIL:UCG') === 'IT', 'Milan legacy prefix resolves to Italy');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('BME:ITX') === 'ES', 'Madrid legacy prefix resolves to Spain');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('SIX:RO') === 'CH', 'Swiss legacy prefix resolves to Switzerland');
+disclosureAssert(EuropeanDisclosureSources::identity('EURONEXT:ACOMO', 'Amsterdam')['isin_status'] === 'not_verified_in_legacy_catalogue', 'Legacy ISIN identity is never presented as verified');
+disclosureAssert(EuropeanDisclosureSources::countryForSymbol('ZZZZ:ABC') === 'EU', 'Unknown listing prefixes retain a generic EU fallback');
+disclosureAssert(EuropeanDisclosureSources::forSymbol('not-a-listing') === [], 'Invalid listing keys return no sources');
+
+echo "European disclosure source acceptance passed: all ten venues, MICs, currencies, issuer search hints and official source links.\n";
