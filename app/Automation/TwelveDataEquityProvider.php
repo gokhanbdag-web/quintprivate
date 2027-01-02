@@ -17,7 +17,7 @@ final class TwelveDataEquityProvider
         $this->http=$http??new HttpClient();
     }
 
-    public function fetch(array $listing,string $apiKey):array
+    public function fetch(array $listing,string $apiKey,bool $refreshSupplementary=true,?array $priorData=null):array
     {
         $ticker=strtoupper(trim((string)($listing['symbol']??'')));
         $mic=strtoupper(trim((string)($listing['mic']??'')));
@@ -29,24 +29,28 @@ final class TwelveDataEquityProvider
             throw new \InvalidArgumentException('equity_provider_mapping_invalid');
         }
 
-        $params=['symbol'=>$ticker,'exchange'=>$mic,'apikey'=>$apiKey];
+        $params=['symbol'=>$ticker,'exchange'=>$mic];
         $base='https://api.twelvedata.com/';
         $query=http_build_query($params,'','&',PHP_QUERY_RFC3986);
-        $seriesJson=$this->http->request($base.'time_series?'.$query.'&interval=1day&outputsize=120&order=ASC',['Accept: application/json']);
+        $headers=['Accept: application/json','Authorization: apikey '.$apiKey];
+        $seriesJson=$this->http->request($base.'time_series?'.$query.'&interval=1day&outputsize=120&order=ASC',$headers);
         $parsed=self::parseTimeSeries($seriesJson,$listing);
         $series=$parsed['series'];
 
-        $profile=[];
-        try{
-            $profileJson=$this->http->request($base.'profile?'.$query,['Accept: application/json']);
-            $profile=self::parseProfile($profileJson,$listing);
-        }catch(\Throwable $ignored){$profile=[];}
-
-        $statistics=[];
-        try{
-            $statisticsJson=$this->http->request($base.'statistics?'.$query,['Accept: application/json']);
-            $statistics=self::parseStatistics($statisticsJson);
-        }catch(\Throwable $ignored){$statistics=[];}
+        $profile=is_array($priorData['profile']??null)?$priorData['profile']:[];
+        $statistics=is_array($priorData['statistics']??null)?$priorData['statistics']:[];
+        $supplementaryFetchedAt=(string)($priorData['fundamentals_fetched_at']??'');
+        if($refreshSupplementary){
+            try{
+                $profileJson=$this->http->request($base.'profile?'.$query,$headers);
+                $profile=self::parseProfile($profileJson,$listing);
+            }catch(\Throwable $ignored){}
+            try{
+                $statisticsJson=$this->http->request($base.'statistics?'.$query,$headers);
+                $statistics=self::parseStatistics($statisticsJson);
+            }catch(\Throwable $ignored){}
+            $supplementaryFetchedAt=gmdate('Y-m-d H:i:s');
+        }
 
         $last=$series[count($series)-1];
         $prior=$series[count($series)-2];
@@ -63,6 +67,7 @@ final class TwelveDataEquityProvider
             'change_percent'=>$change,
             'observed_at'=>gmdate('Y-m-d H:i:s',$last['time']),
             'fetched_at'=>gmdate('Y-m-d H:i:s'),
+            'fundamentals_fetched_at'=>$supplementaryFetchedAt,
             'source_name'=>self::SOURCE,
             'source_url'=>self::HOME,
             'series'=>$series,
