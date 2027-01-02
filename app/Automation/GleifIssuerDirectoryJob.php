@@ -15,6 +15,12 @@ final class GleifIssuerDirectoryJob
     public const SEARCH_URL = 'https://api.gleif.org/api/v1/lei-records';
     public const RECORD_URL = 'https://api.gleif.org/api/v1/lei-records/';
 
+    public static function ensureSchedule(PDO $db): void
+    {
+        $q = $db->prepare('INSERT INTO scheduled_jobs(job_key,interval_seconds,enabled,next_run) VALUES (?,?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE next_run=CASE WHEN VALUES(enabled)=1 AND (enabled=0 OR interval_seconds<>VALUES(interval_seconds)) THEN UTC_TIMESTAMP() ELSE next_run END,interval_seconds=VALUES(interval_seconds),enabled=VALUES(enabled)');
+        $q->execute(['gleif.issuers',60,1]);
+    }
+
     public static function ensureSchema(PDO $db): void
     {
         $db->exec("CREATE TABLE IF NOT EXISTS issuer_legal_entities (
@@ -284,8 +290,9 @@ final class GleifIssuerDirectoryJob
                 );
                 self::store($db, $symbol, self::parseSearchResponse($json, $legalName));
             } catch (\Throwable $error) {
-                self::store($db, $symbol, ['status'=>'failed','record'=>null,'count'=>0]);
                 Events::log($db, 'gleif-issuers', $error instanceof HttpFailure && $error->status === 429 ? 'rate_limited' : 'lookup_failed');
+                // Keep a previously verified record visible when a temporary API request fails.
+                throw $error;
             }
         }
         return self::dueListings($db) ? 'continuing' : 'success';
