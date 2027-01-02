@@ -7,7 +7,6 @@ use Quint\Core\{Database,Storage};
 use Quint\Admin\Settings;
 use Quint\Content\EuropeanMarkets;
 use Quint\Content\EuropeanSecurityMaster;
-use Quint\Content\EquityDataStore;
 use Quint\Content\SiteData;
 
 function equityCheck(bool $ok,string $message):void
@@ -40,13 +39,6 @@ ksort($actual);ksort($expected);
 equityCheck($actual===$expected,'All ten European MIC groups retain their expected catalogue counts.');
 
 $settings=new Settings($db);
-$dataSettings=$settings->get('equity-data-settings');
-equityCheck(!$dataSettings['enabled'],'Licensed market data stays disabled until an administrator configures it.');
-equityCheck(!$dataSettings['external_display_authorized'],'Public display and redistribution rights must be explicitly confirmed.');
-equityCheck($dataSettings['provider']==='twelve_data','Twelve Data is the selected adapter for the licensed equity data path.');
-equityCheck(!EquityDataStore::enabled($db),'The public site must not call a personal or unlicensed API key.');
-equityCheck(EquityDataStore::load($db,'EURONEXT:AALB')===null,'No blank or unlicensed price panel should be synthesized.');
-
 foreach(['en','fr','de','nl'] as $locale){
     $labels=EuropeanMarkets::labels($locale);
     equityCheck(isset($labels['equities'],$labels['fx']), 'European market labels remain available in '.$locale);
@@ -55,4 +47,8 @@ foreach(['en','fr','de','nl'] as $locale){
     equityCheck(count($stocks)===40,'Existing four-language stock ticker catalogue remains intact in '.$locale);
 }
 
+$registry=\Quint\Admin\Registry::settings();
+equityCheck(!isset($registry['equity-data-settings']),'No paid or personal-use market-data provider may be configured for public prices.');
+equityCheck(!is_file(dirname(__DIR__).'/app/Automation/TwelveDataEquityProvider.php'),'No commercial market-data API adapter may be included.');
+equityCheck(!is_file(dirname(__DIR__).'/app/Automation/EquityDataJob.php'),'No paid-provider refresh job may remain.');
 echo "European equity catalogue acceptance passed: 796 shares, ten MICs, four locales and safe disabled data defaults\n";
