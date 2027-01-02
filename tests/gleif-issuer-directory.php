@@ -23,12 +23,12 @@ function gleifFixture(string $name,string $lei,string $entityStatus='ACTIVE',str
             'lei'=>$lei,
             'entity'=>[
                 'legalName'=>['name'=>$name,'language'=>'en'],
-                'legalAddress'=>['addressLines'=>['Beursplein 37','21e etage'],'city'=>'Rotterdam','postalCode'=>'3011 AA','country'=>'NL'],
-                'headquartersAddress'=>['addressLines'=>['Beursplein 37'],'city'=>'Rotterdam','postalCode'=>'3011 AA','country'=>'NL'],
+                'legalAddress'=>['line1'=>'Beursplein 37','line2'=>'21e etage','city'=>'Rotterdam','postalCode'=>'3011 AA','country'=>'NL'],
+                'headquartersAddress'=>['line1'=>'Beursplein 37','city'=>'Rotterdam','postalCode'=>'3011 AA','country'=>'NL'],
                 'registeredAt'=>['id'=>'RA000463','other'=>'The Netherlands Chamber of Commerce'],
                 'registeredAs'=>'24191858',
                 'legalForm'=>['id'=>'B5PM','other'=>'naamloze vennootschap'],
-                'legalJurisdiction'=>['id'=>'NL'],
+                'jurisdiction'=>'NL',
                 'status'=>$entityStatus,
                 'creationDate'=>'1908-01-09T00:00:00Z'
             ],
