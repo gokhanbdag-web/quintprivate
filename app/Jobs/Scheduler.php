@@ -44,7 +44,7 @@ final class Scheduler
             $status='success';
             try{
                 $result=($this->handlers[$key])();
-                if($key==='rss.import'&&in_array($result,['continuing','time_limit','partial','quota'],true)){$status=$result;}
+                if(in_array($key,['rss.import','equities.refresh'],true)&&in_array($result,['continuing','time_limit','partial','quota'],true)){$status=$result;}
             }catch(\Throwable $e){$status='failed';}
             $delay=match($status){
                 'success','quota'=>max(60,(int)$job['interval_seconds']),
