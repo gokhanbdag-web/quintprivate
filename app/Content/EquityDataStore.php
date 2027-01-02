@@ -25,7 +25,9 @@ final class EquityDataStore
     public static function load(PDO $db,string $symbol):?array
     {
         $symbol=strtoupper(trim($symbol));
-        if(!self::enabled($db)||!isset(EuropeanMarkets::researchCatalog()[$symbol])){return null;}
+        if(!self::enabled($db)){return null;}
+        $listing=EuropeanSecurityMaster::listingByCatalogSymbol($symbol);
+        if(!$listing){return null;}
         $key=self::cacheKey($symbol);
         $q=$db->prepare('SELECT payload FROM automation_cache WHERE cache_key=? AND expires_at>UTC_TIMESTAMP() LIMIT 1');
         $q->execute([$key]);$raw=$q->fetchColumn();
@@ -34,6 +36,10 @@ final class EquityDataStore
         if(!is_array($data)||($data['provider']??'')!=='twelve_data'||($data['symbol']??'')!==$symbol
             ||($data['source_name']??'')!==TwelveDataEquityProvider::SOURCE
             ||($data['source_url']??'')!==TwelveDataEquityProvider::HOME
+            ||($data['ticker']??'')!==$listing['symbol']
+            ||($data['mic']??'')!==$listing['mic']
+            ||($data['exchange_name']??'')!==$listing['exchange_name']
+            ||($data['issuer']??'')!==$listing['issuer']
             ||!preg_match('/^[A-Z]{4}$/D',(string)($data['mic']??''))
             ||!preg_match('/^[A-Z]{3}$/D',(string)($data['currency']??''))
             ||!is_numeric($data['price']??null)||!is_finite((float)$data['price'])||(float)$data['price']<=0
