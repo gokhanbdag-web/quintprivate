@@ -26,9 +26,11 @@ $marketLabels = \Quint\Content\EuropeanMarkets::labels($locale);
         </figure>
     </div>
 </section>
-<section class="market-strip" aria-label="<?= $e($marketLabels['equities']) ?>">
-    <?php $widgetKind='ticker'; require __DIR__.'/equity-widget.php'; ?>
+<?php $tickerQuotes=$site->equityQuotes(\\Quint\\Content\\EuropeanMarkets::tickerStocks($site)); if($tickerQuotes): ?>
+<section class="market-strip qp-equity-ticker" aria-label="<?= $e($marketLabels['equities']) ?>">
+<div class="qp-equity-ticker-track"><?php foreach($tickerQuotes as $symbol=>$quote): ?><a href="<?= $e($site->pageUrl('stock-analysis').'?symbol='.rawurlencode($symbol)) ?>"><span><?= $e($quote['label']??$symbol) ?></span><strong><?= $e(number_format((float)$quote['price'],2,'.',',')) ?> <?= $e($quote['currency']) ?></strong><?php if($quote['change_percent']!==null): ?><small class="<?= $quote['change_percent']>=0?'positive':'negative' ?>"><?= $e(number_format((float)$quote['change_percent'],2)) ?>%</small><?php endif; ?></a><?php endforeach; ?></div>
 </section>
+<?php endif; ?>
 
 <?php if ($insights): ?>
 <section class="site-section home-insights" id="insights">
@@ -98,16 +100,6 @@ $marketLabels = \Quint\Content\EuropeanMarkets::labels($locale);
 
 <section class="site-section market-overview">
     <div class="container-xl">
-        <?php if ($site->europeanMarkets['enabled']): ?>
-            <div class="market-feature">
-                <div>
-                    <p class="eyebrow"><?= $e($site->label('market.eyebrow')) ?></p>
-                    <h2><?= $e($marketLabels['equities']) ?></h2>
-                    <?php if ($homeLinks['markets'] !== ''): ?><a class="section-link" href="<?= $e($homeLinks['markets']) ?>"><?= $e($site->label('market.more')) ?> ↗</a><?php endif; ?>
-                </div>
-                <div class="market-index"><?php $widgetKind='hero'; require __DIR__.'/equity-widget.php'; ?></div>
-            </div>
-        <?php endif; ?>
         <h2><?= $e($marketLabels['fx']) ?></h2>
         <div class="market-grid">
             <?php
@@ -115,7 +107,7 @@ $marketLabels = \Quint\Content\EuropeanMarkets::labels($locale);
             foreach ($fx as $market) { require __DIR__.'/chart.php'; }
             if (!$fx): ?><div class="chart-empty"><p><?= $e($site->label('market.unavailable')) ?></p></div><?php endif; ?>
         </div>
-        <?php if (!$site->europeanMarkets['enabled'] && $homeLinks['markets'] !== ''): ?><a class="section-link" href="<?= $e($homeLinks['markets']) ?>"><?= $e($site->label('market.more')) ?> ↗</a><?php endif; ?>
+        <?php if ($homeLinks['markets'] !== ''): ?><a class="section-link" href="<?= $e($homeLinks['markets']) ?>"><?= $e($site->label('market.more')) ?> ↗</a><?php endif; ?>
     </div>
 </section>
 <section class="site-section home-news">
