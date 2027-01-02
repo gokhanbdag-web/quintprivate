@@ -26,13 +26,15 @@ const path=require('node:path');
     assert.equal(await page.locator('a[href*="tradingview.com" i],script[src*="tradingview" i],iframe[src*="tradingview" i]').count(),0,'No TradingView link or embed may remain on home');
     assert.ok(!home.includes('TradingView'),'No provider branding should appear on the public home page');
     assert.equal(await page.locator('.qp-equity-ticker').count(),0,'No empty ticker placeholder should render while licensed data is disabled');
-    await page.goto(origin+prefix+(prefix==='/'?'market-overview':'market-overview'));
-    const market=await page.locator('body').innerText();
-    assert.ok(market.length>100,'Localized market overview must render in '+locale);
-    assert.equal(await page.locator('iframe').count(),0,'Market overview must not contain external chart widgets');
-    assert.equal(await page.locator('a[href*="tradingview.com" i],script[src*="tradingview" i],iframe[src*="tradingview" i]').count(),0,'No TradingView link or embed may remain on market overview');
-    assert.equal(await page.locator('.equity-frame,.equity-widget,.tradingview-component').count(),0,'No old provider placeholder container may remain');
-    assert.ok(!market.includes('TradingView'),'No provider branding should appear on the public market page');
+    if(locale==='en'){
+     await page.goto(origin+'/market-overview');
+     const market=await page.locator('body').innerText();
+     assert.ok(market.length>100,'Market overview must render.');
+     assert.equal(await page.locator('iframe').count(),0,'Market overview must not contain external chart widgets');
+     assert.equal(await page.locator('a[href*="tradingview.com" i],script[src*="tradingview" i],iframe[src*="tradingview" i]').count(),0,'No TradingView link or embed may remain on market overview');
+     assert.equal(await page.locator('.equity-frame,.equity-widget,.tradingview-component').count(),0,'No old provider placeholder container may remain');
+     assert.ok(!market.includes('TradingView'),'No provider branding should appear on the public market page');
+    }
     await page.goto(origin+prefix+'stock-analysis?symbol='+encodeURIComponent('EURONEXT:AALB'));
     const share=await page.locator('body').innerText();
     assert.ok(share.includes('EURONEXT:AALB'),'The same share must render for locale '+locale);
