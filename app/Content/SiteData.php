@@ -14,7 +14,6 @@ final class SiteData
     public array $forms;
     public array $seo;
     public array $marketSettings;
-    public array $equityDataSettings;
     public array $privacyPreferences;
     private array $strings=[];
     private array $recordCache=[];
@@ -23,7 +22,7 @@ final class SiteData
         $this->db=$db;$this->locale=$locale;
         $settings=new Settings($db);
         $this->identity=$settings->get('identity');$this->appearance=$settings->get('appearance');
-        $this->forms=$settings->get('forms');$this->seo=$settings->get('seo');$this->marketSettings=$settings->get('market-settings');$this->equityDataSettings=$settings->get('equity-data-settings');$this->privacyPreferences=$settings->get('privacy-preferences');
+        $this->forms=$settings->get('forms');$this->seo=$settings->get('seo');$this->marketSettings=$settings->get('market-settings');$this->privacyPreferences=$settings->get('privacy-preferences');
         $q=$db->prepare('SELECT string_key,value FROM localized_strings WHERE locale=?');$q->execute([$locale]);$this->strings=$q->fetchAll(PDO::FETCH_KEY_PAIR);
         foreach($this->records('form-labels') as $row){$this->strings['form.'.$row['key']]=$row['text']['body']?:$row['text']['title'];}
     }
@@ -117,14 +116,6 @@ final class SiteData
         return ['facts'=>$facts,'fetched_at'=>$row['fetched_at'],'mapping_source_url'=>$mapping['mapping_source_url']??''];
     }
 
-    public function equityData(string $symbol):?array
-    {
-        return EquityDataStore::load($this->db,$symbol);
-    }
-    public function equityQuotes(array $symbols):array
-    {
-        return EquityDataStore::quotes($this->db,$symbols);
-    }
     public function markets(string $region):array
     {
         $rows=$this->group('markets','region',$region);
