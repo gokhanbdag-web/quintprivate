@@ -4,12 +4,12 @@ namespace Quint\Core;
 
 final class Http
 {
-    public static function headers(bool $equityFrames=false,bool $tradingViewWidgets=false): void
+    public static function headers(): void
     {
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: DENY');
         header('Referrer-Policy: strict-origin-when-cross-origin');
-        header("Content-Security-Policy: default-src 'self'; style-src 'self' https://cdn.jsdelivr.net".($tradingViewWidgets?" https://widgets.tradingview-widget.com https://*.tradingview.com 'unsafe-inline'":"")."; script-src 'self'".($tradingViewWidgets?" https://widgets.tradingview-widget.com https://*.tradingview.com":"")."; img-src 'self' data:".($tradingViewWidgets?" https://s3-symbol-logo.tradingview.com https://*.tradingview.com":"")."; font-src 'self'".($tradingViewWidgets?" https://fonts.gstatic.com https://*.tradingview.com":"").';'.($tradingViewWidgets?" connect-src 'self' https://*.tradingview.com https://*.tradingview-widget.com wss://*.tradingview.com;":"")." object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'".(($equityFrames||$tradingViewWidgets)?" https://www.tradingview-widget.com https://widgets.tradingview-widget.com https://*.tradingview.com":"").'');
+        header("Content-Security-Policy: default-src 'self'; style-src 'self' https://cdn.jsdelivr.net; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'");
         header('Cache-Control: no-store');
         if (self::secure()) {
             header('Strict-Transport-Security: max-age=31536000');
