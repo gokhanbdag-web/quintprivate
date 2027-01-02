@@ -70,6 +70,21 @@ final class EuropeanSecurityMaster
         return $listings;
     }
 
+    public static function listingByCatalogSymbol(string $catalogSymbol): ?array
+    {
+        static $index = null;
+        if ($index === null) {
+            $index = [];
+            foreach (self::legacyListings() as $listing) {
+                $key = (string)($listing['catalog_symbol'] ?? '');
+                if ($key !== '') {
+                    $index[$key] = $listing;
+                }
+            }
+        }
+        return $index[strtoupper(trim($catalogSymbol))] ?? null;
+    }
+
     public static function isValidIsin(string $isin): bool
     {
         $isin = strtoupper(trim($isin));
