@@ -53,6 +53,10 @@ gleifCheck($record['legal_address']==='Beursplein 37, 21e etage, Rotterdam, 3011
 gleifCheck($record['entity_created']==='1908-01-09'&&$record['record_updated']==='2026-02-04','GLEIF source dates were not preserved.');
 gleifCheck($record['source_url']===GleifIssuerDirectoryJob::RECORD_URL.$lei,'Official GLEIF record URL missing.');
 
+
+$badLei=GleifIssuerDirectoryJob::parseSearchResponse(gleifFixture('ACOMO N.V.','11111111111111111111'),'Acomo N.V.');
+gleifCheck($badLei['status']==='not_found','An LEI with an invalid ISO 17442 check digit was accepted.');
+
 $similar=GleifIssuerDirectoryJob::parseSearchResponse(gleifFixture('Acomo Group N.V.',$lei),'Acomo N.V.');
 gleifCheck($similar['status']==='not_found','A similar but non-identical legal name was accepted.');
 
