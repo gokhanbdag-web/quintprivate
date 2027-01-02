@@ -49,6 +49,7 @@ expect "$(status "$base/admin/market-settings")" 200
 ! grep -qi 'tradingview' "$body"
 expect "$(status "$base/admin/european-markets")" 404
 expect "$(status "$base/admin/equity-data-settings")" 404
+expect "$(status "$base/admin")" 200
 token="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$token" "$base/admin/logout")" 303
 
