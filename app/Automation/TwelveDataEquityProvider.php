@@ -33,7 +33,8 @@ final class TwelveDataEquityProvider
         $base='https://api.twelvedata.com/';
         $query=http_build_query($params,'','&',PHP_QUERY_RFC3986);
         $seriesJson=$this->http->request($base.'time_series?'.$query.'&interval=1day&outputsize=120&order=ASC',['Accept: application/json']);
-        $series=self::parseTimeSeries($seriesJson,$listing);
+        $parsed=self::parseTimeSeries($seriesJson,$listing);
+        $series=$parsed['series'];
 
         $profile=[];
         try{
@@ -57,7 +58,7 @@ final class TwelveDataEquityProvider
             'mic'=>$mic,
             'exchange_name'=>$exchange,
             'issuer'=>$issuer,
-            'currency'=>$seriesJson!==''?(string)($series['_currency']??''):'',
+            'currency'=>$parsed['currency'],
             'price'=>$last['close'],
             'change_percent'=>$change,
             'observed_at'=>gmdate('Y-m-d H:i:s',$last['time']),
@@ -116,8 +117,7 @@ final class TwelveDataEquityProvider
         }
         usort($points,static fn(array $a,array $b):int=>$a['time']<=>$b['time']);
         foreach($points as $i=>$point){if($i>0&&$point['time']<=$points[$i-1]['time']){throw new \RuntimeException('equity_provider_series_order_invalid');}}
-        $points['_currency']=$currency;
-        return $points;
+        return ['currency'=>$currency,'series'=>$points];
     }
 
     public static function parseProfile(string $json,array $listing):array
