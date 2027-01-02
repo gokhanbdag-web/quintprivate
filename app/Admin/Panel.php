@@ -137,6 +137,22 @@ final class Panel
             \Quint\Automation\MarketJob::refreshEcb($this->db);return $path.'?saved=1';
         }
         if(isset(Registry::settings()[$section])){
+            if($section==='equity-data-settings'&&$action==='refresh-equity'){
+                $settings=(new Settings($this->db))->get('equity-data-settings',true);
+                if(!$settings['enabled']||!$settings['external_display_authorized']||$settings['provider']!=='twelve_data'||trim((string)$settings['api_key'])===''){
+                    throw new \InvalidArgumentException('Save the provider API key, enable the data adapter and confirm external display rights before refreshing.');
+                }
+                $symbol=strtoupper(trim(Http::post('symbol')));
+                if(!\Quint\Content\EuropeanSecurityMaster::listingByCatalogSymbol($symbol)){
+                    throw new \InvalidArgumentException('Enter an exchange-qualified symbol from the 796-share catalogue, for example EURONEXT:ACOMO.');
+                }
+                if(!$this->auth->consume('equity-data-refresh',(string)$_SESSION['uid'],5)){
+                    throw new \InvalidArgumentException('Manual equity refresh rate limit reached. Try again later.');
+                }
+                $result=\Quint\Automation\EquityDataJob::run($this->db,null,$symbol,true);
+                Audit::log($this->db,'refresh','equity-data',$symbol.':'.$result);
+                return $path.'?refresh='.rawurlencode($result);
+            }
             if($action==='save'){
                 $input=is_array($_POST['data']??null)?$_POST['data']:[];$clear=is_array($_POST['clear']??null)?$_POST['clear']:[];
                 if(in_array($section,['news-settings','equity-data-settings'],true)){
