@@ -11,7 +11,7 @@ final class GleifIssuerDirectoryRunner
     {
         try {
             GleifIssuerDirectoryJob::ensureSchema($db);
-            Setup::sync($db);
+            GleifIssuerDirectoryJob::ensureSchedule($db);
             if (!GleifIssuerDirectoryJob::isDue($db)) {
                 return;
             }
