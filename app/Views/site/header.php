@@ -11,8 +11,17 @@ $renderFlag = static function (string $language) use ($e): void {
 <div class="utility"><div class="container-xl utility-inner">
 <ul class="utility-links"><?php $renderMenu($site->group('menus','location','utility')); ?></ul>
 <div class="utility-meta"><?php foreach($site->records('header') as $entry): ?><span><?= $e($entry['text']['title']) ?><?php if($entry['text']['body']!==''): ?> · <?= $e($entry['text']['body']) ?><?php endif; ?><?php if($entry['text']['url']!==''&&$entry['text']['button']!==''): ?> <a href="<?= $e($entry['text']['url']) ?>"><?= $e($entry['text']['button']) ?></a><?php endif; ?></span><?php endforeach; ?>
+<?php
+$languageQuery = '';
+if (($page['page_key'] ?? '') === 'stock-analysis' && is_string($_GET['symbol'] ?? null)) {
+    $requestedSymbol = strtoupper(trim($_GET['symbol']));
+    if (preg_match('/^[A-Z0-9]+:[A-Z0-9._-]+$/D', $requestedSymbol) === 1) {
+        $languageQuery = '?symbol=' . rawurlencode($requestedSymbol);
+    }
+}
+?>
 <details class="language-menu"><summary aria-label="<?= $e($site->label('language')) ?>"><?php $renderFlag($locale); ?> <?= $e(strtoupper($locale)) ?></summary>
-<ul><?php foreach($alternatives as $alt): $l=$alt['locale']; ?><li><a lang="<?= $e(\Quint\Core\Locale::HTML[$l]) ?>" href="<?= $e(\Quint\Core\Locale::url($l,$alt['slug'])) ?>" <?= $locale===$l?'aria-current="true"':'' ?>><?php $renderFlag($l); ?> <?= $e($names[$l]) ?></a></li><?php endforeach; ?></ul></details></div>
+<ul><?php foreach($alternatives as $alt): $l=$alt['locale']; ?><li><a lang="<?= $e(\Quint\Core\Locale::HTML[$l]) ?>" href="<?= $e(\Quint\Core\Locale::url($l,$alt['slug']).$languageQuery) ?>" <?= $locale===$l?'aria-current="true"':'' ?>><?php $renderFlag($l); ?> <?= $e($names[$l]) ?></a></li><?php endforeach; ?></ul></details></div>
 </div></div>
 <header class="site-header"><div class="container-xl nav-shell">
 <?php
