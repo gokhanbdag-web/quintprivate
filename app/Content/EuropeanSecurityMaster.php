@@ -53,6 +53,7 @@ final class EuropeanSecurityMaster
                     'isin' => null,
                     'issuer' => $issuer,
                     'symbol' => $symbol,
+                    'catalog_symbol' => (string)($group['exchange'] ?? '').':'.$symbol,
                     'mic' => $exchange['mic'],
                     'exchange_name' => $exchange['name'],
                     'country' => $exchange['country'],
