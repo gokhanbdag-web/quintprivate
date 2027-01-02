@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 
-use Quint\\Content\\EuropeanDisclosureSources;
+use Quint\Content\EuropeanDisclosureSources;
 
 function disclosureAssert(bool $condition, string $message): void
 {
@@ -40,7 +40,7 @@ foreach ($venues as [$country,$symbol,$venue,$mic,$currency,$expectedSource]) {
     $sections = array_unique(array_column($sources, 'section'));
     disclosureAssert(in_array('filings', $sections, true), $venue . ' has a financial filings discovery source');
     foreach ($sources as $source) {
-        disclosureAssert(preg_match('/^https:\\/\\//D', $source['url']) === 1, $venue . ' source links use HTTPS');
+        disclosureAssert(str_starts_with($source['url'], 'https://'), $venue . ' source links use HTTPS');
         disclosureAssert(in_array($source['section'], ['filings','capital','news','company'], true), 'Every source has a supported section');
         disclosureAssert(isset($source['access'], $source['reuse'], $source['note'], $source['search_hint']), 'Every source carries access, reuse and search context');
     }
@@ -65,4 +65,4 @@ disclosureAssert(EuropeanDisclosureSources::identity('EURONEXT:ACOMO', 'Amsterda
 disclosureAssert(EuropeanDisclosureSources::countryForSymbol('ZZZZ:ABC') === 'EU', 'Unknown listing prefixes retain a generic EU fallback');
 disclosureAssert(EuropeanDisclosureSources::forSymbol('not-a-listing') === [], 'Invalid listing keys return no sources');
 
-echo "European disclosure source acceptance passed: all ten venues, MICs, currencies, issuer search hints and official source links.\\n";
+echo "European disclosure source acceptance passed: all ten venues, MICs, currencies, issuer search hints and official source links.\n";
