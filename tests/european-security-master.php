@@ -18,6 +18,20 @@ securityAssert(!EuropeanSecurityMaster::isValidIsin('XX0378331005'), 'Malformed 
 
 $listings = EuropeanSecurityMaster::legacyListings();
 securityAssert(count($listings) === 796, 'All existing legacy listings represented');
+$catalogSymbols=[];
+$micCounts=[];
+foreach($listings as $listing){
+    $key=$listing['catalog_symbol']??'';
+    securityAssert((bool)preg_match('/^[A-Z]+:[A-Z0-9._-]+$/D',$key),'Legacy listing must have an exchange-qualified internal key');
+    securityAssert(!isset($catalogSymbols[$key]),'Legacy catalogue key must be unique: '.$key);
+    $catalogSymbols[$key]=true;
+    $micCounts[$listing['mic']]=($micCounts[$listing['mic']]??0)+1;
+    securityAssert(EuropeanSecurityMaster::listingByCatalogSymbol($key)['mic']===$listing['mic'],'Catalogue key must resolve to its exact MIC: '.$key);
+}
+securityAssert(count($catalogSymbols)===796,'All 796 legacy catalogue symbols must remain unique');
+foreach(['XAMS'=>91,'XBRU'=>100,'XPAR'=>100,'XETR'=>100,'XMIL'=>100,'XMAD'=>100,'XWBO'=>59,'XSWX'=>100,'XLIS'=>31,'XDUB'=>15] as $mic=>$expected){
+    securityAssert(($micCounts[$mic]??0)===$expected,'Legacy MIC mapping must remain correct for '.$mic);
+}
 securityAssert(count(Quint\Content\EuropeanMarkets::researchListings()) === 796, 'Normalized listings exposed through EuropeanMarkets');
 $byMic = [];
 foreach ($listings as $listing) {
