@@ -114,6 +114,7 @@ source tests/admin-http.sh
 if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node tests/admin-browser.cjs; fi
 php tests/site.php
 php tests/investor-platform.php
+php tests/equity-data-provider.php
 source tests/site-http.sh
 if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node tests/investor-browser.cjs; fi
 if [[ "${QUINT_BROWSER_TEST:-0}" == 1 ]]; then QUINT_TEST_ORIGIN="$base" node tests/news-browser.cjs; fi
