@@ -54,6 +54,23 @@ final class GleifIssuerDirectoryJob
         return self::SEARCH_URL . '?' . $query;
     }
 
+    private static function validLei(string $lei): bool
+    {
+        $lei = strtoupper(trim($lei));
+        if (!preg_match('/^[A-Z0-9]{18}[0-9]{2}$/D', $lei)) {
+            return false;
+        }
+        $expanded = '';
+        foreach (str_split($lei) as $character) {
+            $expanded .= ctype_alpha($character) ? (string)(ord($character) - 55) : $character;
+        }
+        $remainder = 0;
+        foreach (str_split($expanded) as $digit) {
+            $remainder = ($remainder * 10 + (int)$digit) % 97;
+        }
+        return $remainder === 1;
+    }
+
     private static function comparableName(string $name): string
     {
         $name = mb_strtoupper(trim($name), 'UTF-8');
@@ -99,7 +116,7 @@ final class GleifIssuerDirectoryJob
         }
         $lei = strtoupper((string)($attributes['lei'] ?? $row['id'] ?? ''));
         $legalName = trim((string)($entity['legalName']['name'] ?? ''));
-        if (!preg_match('/^[A-Z0-9]{20}$/D', $lei) || $legalName === '') {
+        if (!self::validLei($lei) || $legalName === '') {
             return null;
         }
         $registeredAt = is_array($entity['registeredAt'] ?? null) ? $entity['registeredAt'] : [];
