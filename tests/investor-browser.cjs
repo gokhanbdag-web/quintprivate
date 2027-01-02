@@ -55,7 +55,7 @@ fs.mkdirSync('test-artifacts/investor',{recursive:true});
     await page.goto(origin+href);
     const body=await page.locator('body').innerText();
     assert.ok(body.includes(selected),'Selected share disappeared after switching to '+locale);
-    assert.ok(body.includes('Company'),'Company context disappeared after switching to '+locale);
+    const localizedHeadings={en:'Company and listing profile',fr:'Profil de la société et de la cotation',de:'Unternehmens- und Börsenprofil',nl:'Bedrijfs- en beursprofiel'};assert.ok(body.includes(localizedHeadings[locale]),'Localized listing profile disappeared after switching to '+locale);
     assert.equal(await page.locator('a[href*="tradingview.com" i],iframe[src*="tradingview" i]').count(),0,'No provider links may appear after switching language');
    }
 
