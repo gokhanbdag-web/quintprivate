@@ -16,7 +16,7 @@ final class EquityDataRunner
         return (bool)$db->query("SELECT 1 FROM scheduled_jobs WHERE job_key='equities.refresh' AND enabled=1 AND next_run<=UTC_TIMESTAMP()")->fetchColumn();
     }
 
-    public static function afterPage(PDO $db):void
+    public static function afterPage(PDO $db,?string $prioritySymbol=null):void
     {
         try{
             if(!self::visitorDue($db)){return;}
@@ -31,7 +31,7 @@ final class EquityDataRunner
             }
             $old=ignore_user_abort(true);
             try{
-                $scheduler=new Scheduler($db,['equities.refresh'=>static fn():string=>EquityDataJob::run($db,$fallback)]);
+                $scheduler=new Scheduler($db,['equities.refresh'=>static fn():string=>EquityDataJob::run($db,$fallback,$prioritySymbol)]);
                 $scheduler->runOne('equities.refresh');
             }finally{ignore_user_abort((bool)$old);}
         }catch(\Throwable $e){
