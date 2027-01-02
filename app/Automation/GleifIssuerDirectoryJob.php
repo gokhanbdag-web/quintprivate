@@ -260,10 +260,16 @@ final class GleifIssuerDirectoryJob
         $q->execute($values);
     }
 
-    public static function run(PDO $db, ?Transport $transport = null, int $limit = 1): string
+    public static function run(PDO $db, ?Transport $transport = null, int $limit = 1, ?string $prioritySymbol = null): string
     {
         self::ensureSchema($db);
-        $due = array_slice(self::dueListings($db), 0, max(1, min(10, $limit)), true);
+        $pending = self::dueListings($db);
+        if ($prioritySymbol !== null && isset($pending[$prioritySymbol])) {
+            $priority = [$prioritySymbol => $pending[$prioritySymbol]];
+            unset($pending[$prioritySymbol]);
+            $pending = $priority + $pending;
+        }
+        $due = array_slice($pending, 0, max(1, min(10, $limit)), true);
         if (!$due) {
             return 'success';
         }
