@@ -6,11 +6,11 @@ const path=require('node:path');
 (async()=>{
  const browser=await chromium.launch({headless:true});
  const origin=process.env.QUINT_TEST_ORIGIN||'http://127.0.0.1:8099';
- const locales=[['en','/'],['fr','/fr/'],['de','/de/'],['nl','/nl/']];
+ const locales=[['en','/','stock-analysis'],['fr','/fr/','analyse-actions'],['de','/de/','aktienanalyse'],['nl','/nl/','aandelenanalyse']];
  const forbidden=[];
  try{
   for(const [width,height] of [[1440,960],[390,844]]){
-   for(const [locale,prefix] of locales){
+   for(const [locale,prefix,stockSlug] of locales){
     const context=await browser.newContext({viewport:{width,height}});
     const page=await context.newPage();
     page.on('request',request=>{
@@ -35,7 +35,7 @@ const path=require('node:path');
      assert.equal(await page.locator('.equity-frame,.equity-widget,.tradingview-component').count(),0,'No old provider placeholder container may remain');
      assert.ok(!market.includes('TradingView'),'No provider branding should appear on the public market page');
     }
-    await page.goto(origin+prefix+'stock-analysis?symbol='+encodeURIComponent('EURONEXT:AALB'));
+    await page.goto(origin+prefix+stockSlug+'?symbol='+encodeURIComponent('EURONEXT:AALB'));
     const share=await page.locator('body').innerText();
     assert.ok(share.includes('EURONEXT:AALB'),'The same share must render for locale '+locale);
     assert.equal(await page.locator('a[href*="tradingview.com" i],iframe[src*="tradingview" i]').count(),0,'No TradingView link or embed on stock pages');
