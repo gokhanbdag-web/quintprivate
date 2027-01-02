@@ -300,8 +300,8 @@ final class GleifIssuerDirectoryJob
                 self::store($db, $symbol, self::parseSearchResponse($json, $legalName));
             } catch (\Throwable $error) {
                 Events::log($db, 'gleif-issuers', $error instanceof HttpFailure && $error->status === 429 ? 'rate_limited' : 'lookup_failed');
-                // Keep a previously verified record visible when a temporary API request fails.
-                throw $error;
+                // Keep a previously verified record visible and retry after scheduler backoff.
+                return 'time_limit';
             }
         }
         return self::dueListings($db) ? 'continuing' : 'success';
