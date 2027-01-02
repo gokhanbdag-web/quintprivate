@@ -81,14 +81,6 @@ final class Registry
             'market-settings'=>['Financial data settings','settings.manage',[
                 'enabled'=>['Market data enabled','bool',0],'provider'=>['Free data source','select',['ecb'=>'ECB reference rates']],'refresh_minutes'=>['Refresh interval in minutes','number',1,1440,60],
             ]],
-            'equity-data-settings'=>['Licensed equity market data','settings.manage',[
-                'enabled'=>['Enable licensed equity price and research data','bool',0],
-                'provider'=>['Data provider','select',['twelve_data'=>'Twelve Data']],
-                'api_key'=>['Provider API key','secret'],
-                'external_display_authorized'=>['Confirm public website display and exchange redistribution rights are covered by the provider agreement','bool',0],
-                'refresh_minutes'=>['Refresh interval (minutes)','number',15,1440,30],
-                'batch_size'=>['Shares refreshed per cycle','number',1,100,20],
-            ]],
             'privacy-preferences'=>['Privacy preferences','settings.manage',['version'=>['Policy version (increment after a material change)','number',1,100000,1]]],
             'smtp'=>['SMTP settings','settings.manage',[
                 'enabled'=>['Notifications enabled','bool',0],'host'=>['SMTP host','text'],'port'=>['SMTP port','number',1,65535,587],'security'=>['TLS mode','select',['starttls'=>'STARTTLS','tls'=>'Implicit TLS']],'username'=>['SMTP username','text'],'password'=>['SMTP password','secret'],'from_email'=>['From email','email'],'from_name'=>['From name','text'],
