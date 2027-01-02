@@ -49,10 +49,4 @@ foreach($rows as $symbol=>$row){$quoteRows[$symbol]=$row[1];}
 <?php if($count): ?><span><?= $number ?> / <?= $pages ?></span><?php endif; ?>
 <?php if($number<$pages): ?><a rel="next" href="<?= $e($link($number+1)) ?>"><?= $e($next) ?> →</a><?php endif; ?>
 </nav></div>
-<div id="quotes">
-<?php if($chosen!==null): ?><h3><?= $e($rows[$chosen][1]) ?></h3>
-<?php if($site->europeanMarkets['enabled']): ?><p><?= $e($hint) ?></p><?php endif; ?>
-<?php endif; ?>
-<?php $widgetKind='overview';require __DIR__.'/equity-widget.php'; ?>
-<?php if($chosen!==null): ?><a class="qp-stock-detail qp-selected-profile" href="<?= $e($site->pageUrl('stock-analysis').'?symbol='.rawurlencode($chosen)) ?>"><?= $e($profileLabel) ?> · <?= $e($chosen) ?> →</a><?php endif; ?>
-</div></div></section>
+<?php if($chosen!==null): ?><div id="quotes"><h3><?= $e($rows[$chosen][1]) ?></h3><a class="qp-stock-detail qp-selected-profile" href="<?= $e($site->pageUrl('stock-analysis').'?symbol='.rawurlencode($chosen)) ?>"><?= $e($profileLabel) ?> · <?= $e($chosen) ?> →</a></div><?php endif; ?></div></section>

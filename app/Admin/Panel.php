@@ -139,7 +139,7 @@ final class Panel
         if(isset(Registry::settings()[$section])){
             if($action==='save'){
                 $input=is_array($_POST['data']??null)?$_POST['data']:[];$clear=is_array($_POST['clear']??null)?$_POST['clear']:[];
-                if($section==='news-settings'){
+                if(in_array($section,['news-settings'],true)){
                     $this->db->beginTransaction();
                     try{(new Settings($this->db))->save($section,$input,$clear,true);\Quint\Automation\Setup::sync($this->db);$this->db->commit();}
                     catch(\Throwable $e){$this->db->rollBack();throw $e;}

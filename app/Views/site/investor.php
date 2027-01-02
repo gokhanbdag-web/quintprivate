@@ -84,7 +84,7 @@ $pd=$profileVerified?$candidateData:[];
 <?php if(!empty($pd['source_url'])): ?><p class="investor-source"><?= $e($profileLabels['source']) ?>: <a href="<?= $e($pd['source_url']) ?>" rel="noopener noreferrer"><?= $e($pd['source_name']??'') ?> · <?= $e($pd['source_title']??'') ?> (<?= $e($pd['source_date']??'') ?>)</a></p><?php endif; ?>
 <?php endif; ?>
 </section>
-<?php require __DIR__.'/tradingview-equity-widgets.php'; ?>
+
 <?php $hasCapital=!empty($pd['share_capital'])||!empty($pd['shares_outstanding']); if($hasCapital): ?><section class="stock-terminal-panel">
 <h3><?= $e($profileLabels['capitalHeading']) ?></h3>
 <dl class="fundamental-grid"><?php if(!empty($pd['share_capital'])): ?><div><dt><?= $e($profileLabels['capital']) ?></dt><dd><?= $e((string)$pd['share_capital']) ?></dd></div><?php endif; ?><?php if(!empty($pd['shares_outstanding'])): ?><div><dt><?= $e($profileLabels['shares']) ?></dt><dd><?= $e((string)$pd['shares_outstanding']) ?></dd></div><?php endif; ?><?php if(!empty($pd['as_of'])): ?><div><dt><?= $e($profileLabels['asof']) ?></dt><dd><?= $e((string)$pd['as_of']) ?></dd></div><?php endif; ?></dl>
@@ -97,17 +97,12 @@ $pd=$profileVerified?$candidateData:[];
 <?php if($secFund): $secFacts=$secFund['facts'];$secKeys=['revenue','net_income','diluted_eps','total_assets','stockholders_equity','operating_cash_flow','capital_expenditure','free_cash_flow'];$hasSecFacts=false;foreach($secKeys as $secKey){$fact=$secFacts[$secKey]??null;if(is_array($fact)&&isset($fact['value'],$fact['unit'],$fact['period_end'],$fact['filed'],$fact['form'])){$hasSecFacts=true;break;}}if($hasSecFacts): ?><section class="stock-terminal-panel"><h3><?= $e($secLabels['heading']) ?></h3><dl class="fundamental-grid"><?php foreach($secKeys as $secKey):$fact=$secFacts[$secKey]??null;if(!is_array($fact)||!isset($fact['value'],$fact['unit'],$fact['period_end'],$fact['filed'],$fact['form'])){continue;}$precision=$secKey==='diluted_eps'?2:0; ?><div><dt><?= $e($secLabels[$secKey]) ?></dt><dd><?= $e(number_format((float)$fact['value'],$precision,'.',',')) ?> <?= $e($fact['unit']) ?></dd><small><?= $e($fact['period_end']) ?> · <?= $e($secLabels['filed']) ?> <?= $e($fact['filed']) ?> · <?= $e($secLabels['form']) ?> <?= $e($fact['form']) ?></small></div><?php endforeach; ?></dl><?php $derived=\Quint\Content\StockAnalysisData::derivedRatios($secFacts);if($derived): ?><h4><?= $e($secLabels['derived']) ?></h4><dl class="fundamental-grid"><?php foreach($derived as $key=>$value): ?><div><dt><?= $e($secLabels[$key]) ?></dt><dd><?= $e(number_format($value,2)) ?>%</dd></div><?php endforeach; ?></dl><?php endif; ?><p class="investor-source"><?= $e($secLabels['fetched']) ?>: <?= $e($secFund['fetched_at']) ?> UTC · <a href="<?= $e($secFacts['source_url']) ?>" rel="noopener noreferrer"><?= $e($secFacts['source_name']) ?></a></p></section><?php endif; endif; ?>
 
 
-<section class="stock-terminal-panel tradingview-news-panel">
-<h3><?= $e($terminalText['news']) ?></h3>
-<p class="tradingview-news-locale-note"><?= $e($tvLabels['news_note']) ?></p>
-<div class="tradingview-component tradingview-component-news">
-<tv-news-feed feed="symbol" symbol="<?= $e($symbol) ?>"></tv-news-feed>
-</div>
 <?php if($stockNews): ?>
-<h4><?= $e($tvLabels['verified_news']) ?></h4>
+<section class="stock-terminal-panel issuer-news-panel">
+<h3><?= $e($terminalText['news']) ?></h3>
 <div class="stock-news-list"><?php foreach($stockNews as $item): ?><article><time datetime="<?= $e(str_replace(' ','T',(string)$item['data']['published_at']).'Z') ?>"><?= $e($item['data']['published_at']) ?> UTC</time><h4><?php if(!empty($item['text']['slug'])): ?><a href="<?= $e(\Quint\Core\Locale::url($locale,'news/'.$item['text']['slug'])) ?>"><?= $e($item['text']['title']) ?></a><?php else: ?><?= $e($item['text']['title']) ?><?php endif; ?></h4><p><?= $e(mb_substr((string)$item['text']['body'],0,320,'UTF-8')) ?></p><small><?= $e($item['data']['source']) ?></small></article><?php endforeach; ?></div>
-<?php else: ?><p class="tradingview-news-source-note"><?= $e($tvLabels['no_verified_news']) ?></p><?php endif; ?>
 </section>
+<?php endif; ?>
 <?php endif; ?></div></section>
 <?php elseif($page['page_key']==='portfolio'): ?>
 <section class="inner-hero"><div class="container-xl"><h1><?= $e($page['title']) ?></h1><p><?= $e($page['body']) ?></p></div></section><section class="site-section"><div class="container-xl"><p class="investor-local-note"><?= $e($L['localOnly']) ?></p><div id="qp-portfolio" data-label-remove="<?= $e($L['remove']) ?>" data-label-market="<?= $e($L['market']) ?>" data-label-return="<?= $e($L['return']) ?>" data-label-basis="<?= $e($L['basis']) ?>" data-label-unavailable="<?= $e($L['unavailable']) ?>" data-label-currency-mismatch="<?= $e($L['mismatch']) ?>">

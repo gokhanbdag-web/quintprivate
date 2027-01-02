@@ -5,10 +5,11 @@ trap 'rc=$?; printf "Admin HTTP failure at %s:%s (exit %s): %s\\n" "${BASH_SOURC
 expect "$(status "$base/admin/login")" 200
 login_csrf="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$login_csrf" --data 'email=admin@example.test&password=test-password-12345' "$base/admin/login")" 303
-for section in pages blocks menus header footer categories news rss markets templates legal offices office-phones form-labels strings identity appearance forms translation news-settings market-settings smtp seo users roles callback contact audit automation site-maintenance european-markets; do
+for section in pages blocks menus header footer categories news rss markets templates legal offices office-phones form-labels strings identity appearance forms translation news-settings market-settings smtp seo users roles callback contact audit automation site-maintenance; do
   expect "$(status "$base/admin/$section")" 200
   grep -q 'panel-sidebar' "$body"
 done
+expect "$(status "$base/admin/european-markets")" 404
 expect "$(status "$base/admin/offices")" 200
 for section in research fundamentals events reports; do expect "$(status "$base/admin/$section")" 200; done
 # The preceding section checks overwrite the shared response body; reload offices
@@ -163,7 +164,7 @@ expect "$(status -X POST --data-urlencode "csrf=$token" --data 'email=web-editor
 expect "$(status "$base/admin/pages")" 200
 expect "$(status "$base/admin/offices")" 200
 expect "$(status "$base/admin/office-phones")" 200
-for section in users roles rss translation smtp identity callback contact audit automation european-markets; do expect "$(status "$base/admin/$section")" 403; done
+for section in users roles rss translation smtp identity callback contact audit automation; do expect "$(status "$base/admin/$section")" 403; done
 expect "$(status "$base/admin/pages/new")" 200
 token="$(csrf)"
 expect "$(status -X POST --data-urlencode "csrf=$token" --data 'action=save&data[enabled]=0' "$base/admin/translation")" 403

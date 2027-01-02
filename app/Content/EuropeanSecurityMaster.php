@@ -53,6 +53,7 @@ final class EuropeanSecurityMaster
                     'isin' => null,
                     'issuer' => $issuer,
                     'symbol' => $symbol,
+                    'catalog_symbol' => (string)($group['exchange'] ?? '').':'.$symbol,
                     'mic' => $exchange['mic'],
                     'exchange_name' => $exchange['name'],
                     'country' => $exchange['country'],
@@ -67,6 +68,21 @@ final class EuropeanSecurityMaster
         }
         self::assertUniqueListings($listings);
         return $listings;
+    }
+
+    public static function listingByCatalogSymbol(string $catalogSymbol): ?array
+    {
+        static $index = null;
+        if ($index === null) {
+            $index = [];
+            foreach (self::legacyListings() as $listing) {
+                $key = (string)($listing['catalog_symbol'] ?? '');
+                if ($key !== '') {
+                    $index[$key] = $listing;
+                }
+            }
+        }
+        return $index[strtoupper(trim($catalogSymbol))] ?? null;
     }
 
     public static function isValidIsin(string $isin): bool

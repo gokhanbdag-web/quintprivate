@@ -79,7 +79,7 @@ final class SiteController
         $csrf=Session::token();$e=[Http::class,'escape'];$language=Locale::HTML[$locale];
         header('Content-Type: text/html; charset=utf-8');
         if(!$seo->indexable){header('X-Robots-Tag: noindex, nofollow');}
-        if($page['page_key']==='stock-analysis'){Http::headers(true,true);}elseif($site->europeanMarkets['enabled']&&in_array($page['page_key'],['home','markets'],true)){Http::headers(true);}
+        Http::headers();
         require dirname(__DIR__).'/Views/site/layout.php';
         if(in_array($page['page_key'],['home','news'],true)){\Quint\Automation\NewsRunner::afterPage($this->db);}
     }
