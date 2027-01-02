@@ -24,3 +24,31 @@
 .qp-stock-entry{padding:.35rem 0;border-bottom:1px solid #e5eaf0}.qp-stock-entry .qp-stock{border-bottom:0}.qp-stock-detail{display:inline-block;margin:.15rem 0 .35rem 3.25rem;font-size:.78rem;font-weight:650;color:var(--navy);text-decoration:underline;text-underline-offset:3px}.qp-selected-profile{margin-top:1rem}
 
 .issuer-source-list{padding-left:1.25rem;margin:.75rem 0}.issuer-source-list li{margin:.75rem 0}.issuer-source-list p{margin:.25rem 0;color:var(--muted,#64748b);font-size:.9rem}
+
+
+/* TradingView-powered stock research layout. Official widgets retain provider branding. */
+.tradingview-equity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;align-items:start}
+.tradingview-equity-grid>*{min-width:0}
+.tradingview-component{width:100%;max-width:100%;min-width:0;display:block;overflow:hidden}
+.tradingview-component>tv-symbol-overview,
+.tradingview-component>tv-company-profile,
+.tradingview-component>tv-fundamental-data,
+.tradingview-component>tv-technical-analysis,
+.tradingview-component>tv-news-feed{display:block;width:100%;max-width:100%;min-width:0}
+.tradingview-component-overview{min-height:500px}
+.tradingview-component-profile{min-height:230px}
+.tradingview-component-technical{min-height:230px}
+.tradingview-component-fundamentals{min-height:360px}
+.tradingview-component-news{min-height:360px}
+.tradingview-coverage-note,.tradingview-news-locale-note,.tradingview-news-source-note{margin:1rem 0 0;padding:.8rem 1rem;background:var(--paper);border-left:3px solid var(--gold);color:#4c5969;font-size:.82rem;line-height:1.55;overflow-wrap:anywhere}
+.tradingview-news-locale-note{margin:0 0 1rem;border-left-color:#dbe2e8}
+.tradingview-news-source-note{border-left-color:#dbe2e8}
+.tradingview-fundamentals-panel{min-width:0}
+.tradingview-news-panel .stock-news-list{margin-top:1rem}
+@media(max-width:760px){
+ .tradingview-equity-grid{grid-template-columns:minmax(0,1fr)}
+ .tradingview-component-overview{min-height:460px}
+ .tradingview-component-profile,.tradingview-component-technical{min-height:180px}
+ .tradingview-component-fundamentals{min-height:320px}
+ .tradingview-component-news{min-height:320px}
+}
