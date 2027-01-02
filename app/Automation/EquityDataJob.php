@@ -9,7 +9,7 @@ use Quint\Content\EuropeanSecurityMaster;
 
 final class EquityDataJob
 {
-    public static function run(PDO $db,?Transport $transport=null,?string $prioritySymbol=null):string
+    public static function run(PDO $db,?Transport $transport=null,?string $prioritySymbol=null,bool $priorityOnly=false):string
     {
         $settings=(new Settings($db))->get('equity-data-settings',true);
         if(!$settings['enabled']||!$settings['external_display_authorized']||$settings['provider']!=='twelve_data'||trim((string)$settings['api_key'])===''){
@@ -22,12 +22,17 @@ final class EquityDataJob
         $offset=EquityDataStore::cursor($db)%$total;
         $batchSize=max(1,min(100,(int)$settings['batch_size']));
         $batch=[];
-        for($i=0;$i<min($batchSize,$total);$i++){
-            $index=($offset+$i)%$total;
-            $batch[]=['index'=>$index,'listing'=>$listings[$index]];
-        }
         $bySymbol=[];foreach($listings as $listing){$bySymbol[$listing['catalog_symbol']]=$listing;}
-        if(is_string($prioritySymbol)&&isset($bySymbol[$prioritySymbol])){
+        if($priorityOnly){
+            if(!is_string($prioritySymbol)||!isset($bySymbol[$prioritySymbol])){throw new \InvalidArgumentException('equity_symbol_not_in_catalogue');}
+            $batch=[['index'=>null,'listing'=>$bySymbol[$prioritySymbol]]];
+        }else{
+            for($i=0;$i<min($batchSize,$total);$i++){
+                $index=($offset+$i)%$total;
+                $batch[]=['index'=>$index,'listing'=>$listings[$index]];
+            }
+        }
+        if(!$priorityOnly&&is_string($prioritySymbol)&&isset($bySymbol[$prioritySymbol])){
             $present=false;foreach($batch as $entry){if($entry['listing']['catalog_symbol']===$prioritySymbol){$present=true;break;}}
             if(!$present&&!EquityDataStore::load($db,$prioritySymbol)){
                 array_unshift($batch,['index'=>null,'listing'=>$bySymbol[$prioritySymbol]]);
